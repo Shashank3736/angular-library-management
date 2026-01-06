@@ -1,0 +1,41 @@
+<section class="register-section" aria-labelledby="register-heading">
+    <h2 id="register-heading" class="form-title">Create Account</h2>
+    <p class="form-subtitle">Join our library community today</p>
+
+    @if (submitSuccess()) {
+    <app-alert type="success" title="Registration successful!" message="Welcome to the Library Management System." />
+    } @else {
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form" novalidate>
+        <app-form-input inputId="fullName" label="Full Name" type="text" placeholder="Enter your full name"
+            autocomplete="name" [control]="registerForm.controls.fullName" [errorMessages]="fullNameErrors" />
+
+        <app-form-input inputId="email" label="Email Address" type="email" placeholder="you@example.com"
+            autocomplete="email" [control]="registerForm.controls.email" [errorMessages]="emailErrors" />
+
+        <app-form-input inputId="password" label="Password" type="password" placeholder="Create a password"
+            autocomplete="new-password" [control]="registerForm.controls.password" [errorMessages]="passwordErrors" />
+
+        <div class="confirm-password-group">
+            <app-form-input inputId="confirmPassword" label="Confirm Password" type="password"
+                placeholder="Confirm your password" autocomplete="new-password"
+                [control]="registerForm.controls.confirmPassword" [errorMessages]="confirmPasswordErrors" />
+            @if (showPasswordMismatch) {
+            <span class="error-message" role="alert">Passwords do not match</span>
+            }
+        </div>
+
+        <app-button type="submit" variant="primary" [loading]="isSubmitting()" [fullWidth]="true">
+            @if (isSubmitting()) {
+            Creating account...
+            } @else {
+            Create Account
+            }
+        </app-button>
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a routerLink="/login" class="link">Sign in</a>
+    </p>
+    }
+</section>

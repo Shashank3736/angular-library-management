@@ -1,0 +1,12 @@
+<div class="form-group">
+    <label [for]="inputId()" class="form-label">{{ label() }}</label>
+    <input [id]="inputId()" [type]="type()" [formControl]="control()" class="form-input"
+        [class.input-error]="showError" [attr.aria-invalid]="showError"
+        [attr.aria-describedby]="showError ? inputId() + '-error' : null" [autocomplete]="autocomplete()"
+        [placeholder]="placeholder()" />
+    @if (showError) {
+    <span [id]="inputId() + '-error'" class="error-message" role="alert">
+        {{ errorMessage }}
+    </span>
+    }
+</div>

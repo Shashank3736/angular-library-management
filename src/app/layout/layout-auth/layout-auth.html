@@ -1,0 +1,28 @@
+<div class="auth-layout">
+    <div class="auth-background"></div>
+    <main class="auth-container">
+        <div class="auth-card">
+            <header class="auth-header">
+                <div class="logo" aria-hidden="true">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7V10C2 16.5 6.84 22.74 12 24C17.16 22.74 22 16.5 22 10V7L12 2Z"
+                            fill="url(#gradient)" />
+                        <path d="M9 12L11 14L15 10" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="gradient" x1="2" y1="2" x2="22" y2="24" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6366f1" />
+                                <stop offset="1" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1 class="app-title">Library Management</h1>
+                <p class="app-tagline">Your gateway to knowledge</p>
+            </header>
+            <div class="auth-content">
+                <router-outlet />
+            </div>
+        </div>
+    </main>
+</div>

@@ -1,0 +1,41 @@
+<div class="alert" [class.alert-success]="type() === 'success'" [class.alert-error]="type() === 'error'"
+    [class.alert-warning]="type() === 'warning'" [class.alert-info]="type() === 'info'" role="alert">
+    <div class="alert-icon" aria-hidden="true">
+        @switch (type()) {
+        @case ('success') {
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="currentColor" />
+            <path d="M8 12l2.5 2.5L16 9" stroke="white" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+        }
+        @case ('error') {
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="currentColor" />
+            <path d="M15 9l-6 6M9 9l6 6" stroke="white" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        }
+        @case ('warning') {
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 22h20L12 2z" fill="currentColor" />
+            <path d="M12 10v4M12 17v1" stroke="white" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        }
+        @case ('info') {
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="currentColor" />
+            <path d="M12 8v1M12 12v4" stroke="white" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        }
+        }
+    </div>
+    <div class="alert-content">
+        @if (title()) {
+        <strong class="alert-title">{{ title() }}</strong>
+        }
+        @if (message()) {
+        <p class="alert-message">{{ message() }}</p>
+        }
+        <ng-content />
+    </div>
+</div>
