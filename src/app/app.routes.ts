@@ -11,6 +11,11 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./auth/register/register').then((m) => m.Register),
             },
+            {
+                path: 'login',
+                loadComponent: () =>
+                    import('./auth/login/login').then((m) => m.Login),
+            }
         ],
     },
 ];

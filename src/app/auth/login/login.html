@@ -1,0 +1,32 @@
+<section class="login-section" aria-labelledby="login-heading">
+    <h2 id="login-heading" class="form-title">Welcome Back</h2>
+    <p class="form-subtitle">Sign in to your library account</p>
+
+    @if (submitSuccess()) {
+    <app-alert type="success" title="Login successful!" message="Redirecting to your dashboard..." />
+    } @else {
+    @if (loginError()) {
+    <app-alert type="error" [title]="loginError()!" message="Please check your credentials and try again." />
+    }
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+        <app-form-input inputId="email" label="Email Address" type="email" placeholder="you@example.com"
+            autocomplete="email" [control]="loginForm.controls.email" [errorMessages]="emailErrors" />
+
+        <app-form-input inputId="password" label="Password" type="password" placeholder="Enter your password"
+            autocomplete="current-password" [control]="loginForm.controls.password" [errorMessages]="passwordErrors" />
+
+        <app-button type="submit" variant="primary" [loading]="isSubmitting()" [fullWidth]="true">
+            @if (isSubmitting()) {
+            Signing in...
+            } @else {
+            Sign In
+            }
+        </app-button>
+    </form>
+
+    <p class="register-link">
+        Don't have an account?
+        <a routerLink="/register" class="link">Create one</a>
+    </p>
+    }
+</section>
