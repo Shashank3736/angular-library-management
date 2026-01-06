@@ -27,17 +27,105 @@
     gap: var(--space-5);
 }
 
+/* Fieldset Styles */
+.form-fieldset {
+    border: 1px solid var(--color-slate-200);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    margin: 0;
+    background: var(--color-slate-50);
+}
+
+.fieldset-legend {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-slate-700);
+    padding: 0 var(--space-2);
+}
+
+.fieldset-description {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-xs);
+    color: var(--color-slate-500);
+}
+
+/* Mobile Number Row */
+.mobile-number-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.country-code-wrapper,
+.mobile-input-wrapper {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Address Fields */
+.address-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.address-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 120px;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+/* Password Fields */
+.password-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
 .confirm-password-group {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
 }
 
+/* Secret Question Fields */
+.secret-question-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* Date of Birth */
+.dob-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.field-hint {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-slate-500);
+}
+
+/* Error Message */
 .error-message {
     font-size: var(--font-size-xs);
     color: var(--color-error-500);
 }
 
+/* Button Row */
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+/* Login Link */
 .login-link {
     margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
@@ -61,4 +149,19 @@
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
     border-radius: 2px;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+    .mobile-number-row {
+        grid-template-columns: 1fr;
+    }
+
+    .address-row {
+        grid-template-columns: 1fr;
+    }
+
+    .button-row {
+        grid-template-columns: 1fr;
+    }
 }

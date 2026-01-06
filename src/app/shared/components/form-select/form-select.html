@@ -1,0 +1,15 @@
+<div class="form-group">
+    <label [for]="inputId()" class="form-label">{{ label() }}</label>
+    <select [id]="inputId()" [formControl]="control()" class="form-select" [class.select-error]="showError"
+        [attr.aria-invalid]="showError" [attr.aria-describedby]="showError ? inputId() + '-error' : null">
+        <option value="" disabled>{{ placeholder() }}</option>
+        @for (option of options(); track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+        }
+    </select>
+    @if (showError) {
+    <span [id]="inputId() + '-error'" class="error-message" role="alert">
+        {{ errorMessage }}
+    </span>
+    }
+</div>
