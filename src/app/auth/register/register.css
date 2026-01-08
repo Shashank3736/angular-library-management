@@ -151,7 +151,65 @@
     border-radius: 2px;
 }
 
-/* Responsive Design */
+/* Desktop Layout - Two Column Grid */
+@media (min-width: 768px) {
+    .register-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-5);
+    }
+
+    /* Full width items spanning both columns */
+    .register-form>app-form-input:first-of-type,
+    .register-form>app-form-input:nth-of-type(2),
+    .register-form>.form-fieldset:nth-of-type(1),
+    .register-form>.form-fieldset:nth-of-type(2) {
+        grid-column: span 2;
+    }
+
+    /* Security question fieldset spans full width */
+    .register-form>.form-fieldset:has(.secret-question-fields) {
+        grid-column: span 2;
+    }
+
+    /* Make address fieldset span full width */
+    .register-form>.form-fieldset:has(.address-fields) {
+        grid-column: span 2;
+    }
+
+    /* Date of birth wrapper - first column */
+    .dob-wrapper {
+        grid-column: 1;
+    }
+
+    /* Password fieldset - spans both columns on desktop but uses internal grid */
+    .password-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-4);
+    }
+
+    /* Security question fields side by side */
+    .secret-question-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-4);
+    }
+
+    /* Buttons row spans both columns */
+    .button-row {
+        grid-column: span 2;
+    }
+}
+
+/* Larger desktop - wider layout adjustments */
+@media (min-width: 1024px) {
+    .address-row {
+        grid-template-columns: 1.5fr 1fr 100px;
+    }
+}
+
+/* Mobile Responsive Design */
 @media (max-width: 640px) {
     .mobile-number-row {
         grid-template-columns: 1fr;

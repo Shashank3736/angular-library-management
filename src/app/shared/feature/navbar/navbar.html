@@ -1,0 +1,76 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo & Brand -->
+        <a routerLink="/" class="navbar-brand">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Book Stack Icon -->
+                    <rect x="6" y="24" width="28" height="5" rx="1" fill="currentColor" opacity="0.9" />
+                    <rect x="8" y="17" width="24" height="5" rx="1" fill="currentColor" opacity="0.7" />
+                    <rect x="10" y="10" width="20" height="5" rx="1" fill="currentColor" opacity="0.5" />
+                    <!-- Open Book on Top -->
+                    <path d="M20 8 L12 5 L12 9 L20 12 L28 9 L28 5 Z" fill="currentColor" />
+                    <path d="M20 8 L20 12" stroke="currentColor" stroke-width="0.5" />
+                </svg>
+            </div>
+            <span class="brand-name">{{ libraryName }}</span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <ul class="nav-links">
+            @for (link of navLinks; track link.path) {
+            <li>
+                <a [routerLink]="link.path" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: link.path === '/' }" class="nav-link">
+                    {{ link.label }}
+                </a>
+            </li>
+            }
+        </ul>
+
+        <!-- Auth Section -->
+        <div class="auth-section">
+            @if (currentUser()) {
+            <div class="user-menu">
+                <button class="avatar-btn" type="button" aria-label="User menu">
+                    <span class="avatar">{{ getUserInitials() }}</span>
+                </button>
+            </div>
+            } @else {
+            <a routerLink="/login" class="btn btn-ghost">Sign In</a>
+            <a routerLink="/register" class="btn btn-primary">Sign Up</a>
+            }
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" type="button" aria-label="Toggle menu" (click)="toggleMobileMenu()">
+            <span class="hamburger" [class.open]="isMobileMenuOpen()"></span>
+        </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" [class.open]="isMobileMenuOpen()">
+        <ul class="mobile-nav-links">
+            @for (link of navLinks; track link.path) {
+            <li>
+                <a [routerLink]="link.path" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: link.path === '/' }" class="mobile-nav-link"
+                    (click)="toggleMobileMenu()">
+                    {{ link.label }}
+                </a>
+            </li>
+            }
+        </ul>
+        <div class="mobile-auth">
+            @if (currentUser()) {
+            <div class="mobile-user-info">
+                <span class="avatar avatar-sm">{{ getUserInitials() }}</span>
+                <span class="user-name">{{ currentUser()?.name }}</span>
+            </div>
+            } @else {
+            <a routerLink="/login" class="btn btn-ghost btn-block" (click)="toggleMobileMenu()">Sign In</a>
+            <a routerLink="/register" class="btn btn-primary btn-block" (click)="toggleMobileMenu()">Sign Up</a>
+            }
+        </div>
+    </div>
+</nav>

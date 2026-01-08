@@ -7,7 +7,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormInput, FormSelect, Button, Alert, SelectOption } from '../../shared';
 
 // Custom Validators
@@ -63,6 +63,7 @@ function digitsOnlyValidator(): ValidatorFn {
 })
 export class Register {
   private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
 
   protected readonly isSubmitting = signal(false);
   protected readonly submitSuccess = signal(false);
@@ -239,6 +240,8 @@ export class Register {
       this.isSubmitting.set(false);
       this.submitSuccess.set(true);
       console.log('Registration data:', this.registerForm.value);
+      // Navigate to login page after successful registration
+      this.router.navigate(['/login']);
     }, 1500);
   }
 

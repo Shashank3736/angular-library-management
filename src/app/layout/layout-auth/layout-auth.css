@@ -79,6 +79,13 @@
   padding: var(--space-8);
 }
 
+/* Desktop - wider container for forms with more fields */
+@media (min-width: 768px) {
+  .auth-container {
+    max-width: 720px;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 480px) {
   .auth-container {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormInput, Button, Alert } from '../../shared';
 
 @Component({
@@ -12,6 +12,7 @@ import { FormInput, Button, Alert } from '../../shared';
 })
 export class Login {
   private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
 
   protected readonly isSubmitting = signal(false);
   protected readonly submitSuccess = signal(false);
@@ -46,6 +47,8 @@ export class Login {
       this.isSubmitting.set(false);
       this.submitSuccess.set(true);
       console.log('Login data:', this.loginForm.value);
+      // Navigate to home page after successful login
+      this.router.navigate(['/']);
     }, 1500);
   }
 }
