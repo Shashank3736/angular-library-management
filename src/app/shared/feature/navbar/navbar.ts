@@ -17,8 +17,12 @@ export class Navbar {
   /** Navigation links displayed in the navbar */
   readonly navLinks: NavLink[] = [
     { label: 'Home', path: '/' },
-    { label: 'Search', path: '/search' },
-    { label: 'About Us', path: '/about' },
+    { label: 'View Books', path: '/books' },
+    { label: 'Borrow Books', path: '/borrow' },
+    { label: 'Borrowed And Returned Books', path: '/reservations' },
+    { label: 'Donate Books', path: '/donate' },
+    { label: 'Register Complaint', path: '/complaints' },
+    { label: 'Profile', path: '/profile' },
   ];
 
   /** Library name displayed in the navbar */

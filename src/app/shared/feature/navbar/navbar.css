@@ -65,7 +65,8 @@
 
 /* ----- Navigation Links ----- */
 .nav-links {
-    display: flex;
+    display: none;
+    /* Hidden - using hamburger menu for all sizes */
     align-items: center;
     gap: var(--space-1);
     list-style: none;
@@ -97,7 +98,8 @@
 
 /* ----- Auth Section ----- */
 .auth-section {
-    display: flex;
+    display: none;
+    /* Hidden - using hamburger menu for all sizes */
     align-items: center;
     gap: var(--space-3);
 }
@@ -184,7 +186,9 @@
 
 /* ----- Mobile Menu Toggle ----- */
 .mobile-menu-toggle {
-    display: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: var(--space-2);
     background: none;
     border: none;
@@ -235,27 +239,52 @@
     transform: rotate(-45deg);
 }
 
-/* ----- Mobile Navigation ----- */
+/* ----- Sidebar Navigation Drawer ----- */
 .mobile-nav {
-    display: none;
-    position: absolute;
-    top: 100%;
+    display: block;
+    position: fixed;
+    top: 0;
     left: 0;
-    right: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 80vw;
     background: var(--color-white);
-    border-bottom: 1px solid var(--color-slate-200);
-    box-shadow: var(--shadow-lg);
-    padding: var(--space-4) var(--space-6);
-    transform: translateY(-10px);
-    opacity: 0;
+    border-right: 1px solid var(--color-slate-200);
+    box-shadow: var(--shadow-xl, 0 25px 50px -12px rgba(0, 0, 0, 0.25));
+    padding: var(--space-6);
+    padding-top: var(--space-8);
+    transform: translateX(-100%);
+    opacity: 1;
     visibility: hidden;
-    transition: all var(--transition-normal);
+    transition: transform var(--transition-normal), visibility var(--transition-normal);
+    z-index: 200;
+    overflow-y: auto;
 }
 
 .mobile-nav.open {
-    transform: translateY(0);
+    transform: translateX(0);
+    visibility: visible;
+}
+
+/* Overlay backdrop */
+.mobile-nav::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 280px;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-normal), visibility var(--transition-normal);
+    pointer-events: none;
+}
+
+.mobile-nav.open::before {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
 }
 
 .mobile-nav-links {
@@ -273,6 +302,7 @@
     color: var(--color-slate-700);
     text-decoration: none;
     transition: all var(--transition-fast);
+    margin-bottom: var(--space-1);
 }
 
 .mobile-nav-link:hover {
@@ -289,7 +319,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    margin-top: var(--space-4);
+    margin-top: var(--space-6);
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-slate-200);
 }
@@ -308,22 +338,6 @@
 
 /* ----- Responsive ----- */
 @media (max-width: 768px) {
-
-    .nav-links,
-    .auth-section {
-        display: none;
-    }
-
-    .mobile-menu-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .mobile-nav {
-        display: block;
-    }
-
     .navbar-container {
         padding: var(--space-3) var(--space-4);
     }
