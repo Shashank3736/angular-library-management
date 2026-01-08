@@ -1,0 +1,221 @@
+/* Profile Container */
+.profile-container {
+    min-height: calc(100vh - 80px);
+    padding: var(--space-8);
+    background: linear-gradient(135deg, var(--color-slate-50) 0%, var(--color-primary-50) 100%);
+}
+
+/* Profile Card */
+.profile-card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--color-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+
+/* Profile Header */
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-8);
+    background: var(--gradient-auth-bg);
+    color: var(--color-white);
+}
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-4);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.avatar-initials {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--color-white);
+    text-transform: uppercase;
+}
+
+.profile-title {
+    margin: 0;
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+}
+
+/* Profile Content */
+.profile-content {
+    padding: var(--space-8);
+}
+
+.profile-section {
+    margin-bottom: var(--space-8);
+}
+
+.section-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-slate-700);
+    margin: 0 0 var(--space-6) 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 2px solid var(--color-primary-100);
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.info-item-full {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.info-value {
+    font-size: var(--font-size-base);
+    color: var(--color-slate-800);
+    font-weight: 500;
+}
+
+/* Profile Actions */
+.profile-actions {
+    display: flex;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-slate-200);
+}
+
+.btn-icon {
+    margin-right: var(--space-2);
+}
+
+/* Form Styles */
+.profile-form {
+    padding: var(--space-8);
+}
+
+.form-section {
+    margin-bottom: var(--space-6);
+}
+
+.form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.mobile-group {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: var(--space-4);
+}
+
+.address-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+}
+
+.form-actions {
+    display: flex;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-slate-200);
+}
+
+/* Spinner Animation */
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--color-white);
+    animation: spin 0.8s linear infinite;
+    margin-right: var(--space-2);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Alert spacing */
+app-alert {
+    display: block;
+    margin: var(--space-4) var(--space-8);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: var(--space-4);
+    }
+
+    .profile-card {
+        border-radius: var(--radius-lg);
+    }
+
+    .profile-header {
+        padding: var(--space-6);
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .avatar-initials {
+        font-size: 2rem;
+    }
+
+    .profile-title {
+        font-size: var(--font-size-2xl);
+    }
+
+    .profile-content,
+    .profile-form {
+        padding: var(--space-6);
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mobile-group {
+        grid-template-columns: 80px 1fr;
+    }
+
+    .address-row {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-actions,
+    .form-actions {
+        flex-direction: column;
+    }
+}

@@ -12,6 +12,11 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./home/home').then((m) => m.Home),
             },
+            {
+                path: 'profile',
+                loadComponent: () =>
+                    import('./pages/profile/profile').then((m) => m.Profile),
+            },
         ],
     },
     // Auth layout without navbar

@@ -1,0 +1,113 @@
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span class="avatar-initials">{{ memberData().name.charAt(0).toUpperCase() }}</span>
+            </div>
+            <h1 class="profile-title">My Profile</h1>
+        </div>
+
+        <!-- Success Alert -->
+        @if (updateSuccess()) {
+        <app-alert type="success">Profile updated successfully!</app-alert>
+        }
+
+        <!-- Error Alert -->
+        @if (updateError()) {
+        <app-alert type="error">{{ updateError() }}</app-alert>
+        }
+
+        <!-- View Mode -->
+        @if (!isEditing()) {
+        <div class="profile-content">
+            <div class="profile-section">
+                <h2 class="section-title">Personal Information</h2>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Full Name</span>
+                        <span class="info-value">{{ memberData().name }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Email Address</span>
+                        <span class="info-value">{{ memberData().email }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Mobile Number</span>
+                        <span class="info-value">{{ formattedMobile }}</span>
+                    </div>
+
+                    <div class="info-item info-item-full">
+                        <span class="info-label">Address</span>
+                        <span class="info-value">{{ formattedAddress }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <app-button variant="primary" (click)="startEditing()">
+                    <span class="btn-icon">✏️</span> Edit Profile
+                </app-button>
+                <app-button variant="danger" (click)="logout()">
+                    <span class="btn-icon">🚪</span> Logout
+                </app-button>
+            </div>
+        </div>
+        }
+
+        <!-- Edit Mode -->
+        @if (isEditing()) {
+        <form class="profile-form" [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+            <div class="form-section">
+                <h2 class="section-title">Edit Personal Information</h2>
+
+                <div class="form-grid">
+                    <app-form-input [control]="profileForm.controls.name" inputId="name" label="Full Name"
+                        placeholder="Enter your full name" [errorMessages]="nameErrors" />
+
+                    <app-form-input [control]="profileForm.controls.email" inputId="email" label="Email Address"
+                        type="email" placeholder="Enter your email" [errorMessages]="emailErrors" />
+
+                    <div class="mobile-group">
+                        <app-form-input [control]="profileForm.controls.countryCode" inputId="countryCode"
+                            label="Country" placeholder="+91" />
+                        <app-form-input [control]="profileForm.controls.mobileNumber" inputId="mobileNumber"
+                            label="Mobile Number" type="tel" placeholder="Enter mobile number"
+                            [errorMessages]="mobileErrors" />
+                    </div>
+
+                    <app-form-input [control]="profileForm.controls.addressLine1" inputId="addressLine1"
+                        label="Address Line 1" placeholder="Street address" [errorMessages]="addressErrors" />
+
+                    <app-form-input [control]="profileForm.controls.addressLine2" inputId="addressLine2"
+                        label="Address Line 2 (Optional)" placeholder="Apartment, suite, etc." />
+
+                    <div class="address-row">
+                        <app-form-input [control]="profileForm.controls.city" inputId="city" label="City"
+                            placeholder="City" [errorMessages]="addressErrors" />
+                        <app-form-input [control]="profileForm.controls.state" inputId="state" label="State"
+                            placeholder="State" [errorMessages]="addressErrors" />
+                        <app-form-input [control]="profileForm.controls.pincode" inputId="pincode" label="Pincode"
+                            placeholder="Pincode" [errorMessages]="pincodeErrors" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <app-button type="submit" variant="primary" [disabled]="profileForm.invalid || isSubmitting()">
+                    @if (isSubmitting()) {
+                    <span class="spinner"></span> Saving...
+                    } @else {
+                    Save Changes
+                    }
+                </app-button>
+                <app-button type="button" variant="secondary" (click)="cancelEditing()" [disabled]="isSubmitting()">
+                    Cancel
+                </app-button>
+            </div>
+        </form>
+        }
+    </div>
+</div>

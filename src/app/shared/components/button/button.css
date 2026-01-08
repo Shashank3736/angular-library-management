@@ -62,6 +62,21 @@
     background: var(--color-primary-50);
 }
 
+/* Danger variant */
+.btn-danger {
+    color: var(--color-white);
+    background: linear-gradient(135deg, var(--color-error-500) 0%, var(--color-error-600) 100%);
+}
+
+.btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+.btn-danger:active:not(:disabled) {
+    transform: translateY(0);
+}
+
 /* Full width */
 .btn-full-width {
     width: 100%;
