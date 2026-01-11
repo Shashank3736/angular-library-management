@@ -1,0 +1,56 @@
+/**
+ * Book availability status enum
+ */
+export enum AvailabilityStatus {
+    AVAILABLE = 'AVAILABLE',
+    UNAVAILABLE = 'UNAVAILABLE',
+    BORROWED = 'BORROWED'
+}
+
+/**
+ * Book interface representing a library book
+ */
+export interface Book {
+    bookId: string;
+    title: string;
+    author: string;
+    category: string;
+    availabilityStatus: AvailabilityStatus;
+    borrowedUntil?: string; // ISO date string, only present when status is BORROWED
+    coverImage?: string; // Optional book cover URL
+}
+
+/**
+ * Search filters interface for book search
+ */
+export interface BookSearchFilters {
+    author?: string;
+    title?: string;
+    category?: string;
+    bookId?: string;
+}
+
+/**
+ * Category interface for dropdown options
+ */
+export interface BookCategory {
+    value: string;
+    label: string;
+}
+
+/**
+ * Interface for tracking books borrowed by the current user
+ */
+export interface BorrowedBook {
+    bookId: string;
+    borrowedDate: string; // ISO date string
+}
+
+/**
+ * Result of a borrow operation
+ */
+export interface BorrowResult {
+    success: boolean;
+    message: string;
+    book?: Book;
+}

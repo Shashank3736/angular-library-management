@@ -17,6 +17,11 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./pages/profile/profile').then((m) => m.Profile),
             },
+            {
+                path: 'books',
+                loadComponent: () =>
+                    import('./pages/books/books').then((m) => m.Books),
+            }
         ],
     },
     // Auth layout without navbar

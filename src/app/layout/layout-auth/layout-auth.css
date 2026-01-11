@@ -20,14 +20,7 @@
   z-index: 0;
 }
 
-.auth-background::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 40%);
-}
+
 
 .auth-container {
   position: relative;
@@ -58,7 +51,7 @@
 }
 
 .logo svg {
-  filter: drop-shadow(0 4px 6px rgba(99, 102, 241, 0.3));
+  filter: drop-shadow(0 4px 6px rgba(71, 85, 105, 0.25));
 }
 
 .app-title {
