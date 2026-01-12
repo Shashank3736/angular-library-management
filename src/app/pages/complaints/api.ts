@@ -29,7 +29,7 @@ const MOCK_COMPLAINTS: Complaint[] = [
 export class ComplaintsApiService {
 
     static getComplaints(): Observable<Complaint[]> {
-        return of([...MOCK_COMPLAINTS]).pipe(delay(300));
+        return of([...MOCK_COMPLAINTS]).pipe(delay(50));
     }
 
     static createComplaint(request: CreateComplaintRequest): Observable<Complaint> {
@@ -40,7 +40,7 @@ export class ComplaintsApiService {
             createdAt: new Date().toISOString()
         };
         MOCK_COMPLAINTS.unshift(newComplaint);
-        return of(newComplaint).pipe(delay(500));
+        return of(newComplaint).pipe(delay(100));
     }
 
     static updateComplaint(id: string, request: UpdateComplaintRequest): Observable<Complaint> {
@@ -54,11 +54,11 @@ export class ComplaintsApiService {
             ...request
         };
         MOCK_COMPLAINTS[index] = updatedComplaint;
-        return of(updatedComplaint).pipe(delay(400));
+        return of(updatedComplaint).pipe(delay(100));
     }
 
     static getComplaintById(id: string): Observable<Complaint | undefined> {
         const complaint = MOCK_COMPLAINTS.find(c => c.id === id);
-        return of(complaint).pipe(delay(200));
+        return of(complaint).pipe(delay(50));
     }
 }
