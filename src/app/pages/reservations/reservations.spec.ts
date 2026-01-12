@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Reservations } from './reservations';
 import { BookApiService } from '../books/api';
 import { of } from 'rxjs';
-import { Book, AvailabilityStatus } from '../books/models';
+import { Book, AvailabilityStatus, PageResult } from '../books/models';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 
 describe('Reservations', () => {
@@ -26,6 +26,14 @@ describe('Reservations', () => {
         }
     ];
 
+    const mockPageResult: PageResult<Book> = {
+        content: mockBooks,
+        totalElements: mockBooks.length,
+        totalPages: 1,
+        size: 10,
+        number: 0
+    };
+
     beforeAll(() => {
         TestBed.resetTestEnvironment();
         TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
@@ -37,7 +45,7 @@ describe('Reservations', () => {
         }).compileComponents();
 
         // Mock API calls
-        vi.spyOn(BookApiService, 'getAllBooks').mockReturnValue(of(mockBooks));
+        vi.spyOn(BookApiService, 'getAllBooks').mockReturnValue(of(mockPageResult));
         vi.spyOn(BookApiService, 'getUserBorrowedBooks').mockReturnValue(of([
             { bookId: 'B002', borrowedDate: new Date().toISOString() }
         ]));

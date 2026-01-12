@@ -1,0 +1,110 @@
+<div class="complaints-container">
+  <h1>Complaint Registration</h1>
+
+  <div class="actions">
+    <button class="btn-primary" (click)="openForm()" *ngIf="!showForm">Register Complaint</button>
+  </div>
+
+  <div *ngIf="showForm" class="complaint-form-container">
+    <h2>{{ isEditing ? 'Edit Complaint' : 'New Complaint' }}</h2>
+    <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="category">Complaint Category</label>
+        <select id="category" formControlName="category">
+          <option value="">Select Category</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{cat}}</option>
+        </select>
+        <div class="error" *ngIf="complaintForm.get('category')?.touched && complaintForm.get('category')?.errors?.['required']">
+          Complaint Category is required.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="membershipId">Membership ID</label>
+        <input type="text" id="membershipId" formControlName="membershipId" placeholder="6-12 alphanumeric characters">
+        <div class="error" *ngIf="complaintForm.get('membershipId')?.touched">
+          <span *ngIf="complaintForm.get('membershipId')?.errors?.['required']">Membership ID is required.</span>
+          <span *ngIf="complaintForm.get('membershipId')?.errors?.['pattern'] || complaintForm.get('membershipId')?.errors?.['minlength'] || complaintForm.get('membershipId')?.errors?.['maxlength']">
+            Membership ID must be 6–12 alphanumeric characters.
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="title">Complaint Title</label>
+        <input type="text" id="title" formControlName="title" placeholder="10–100 characters">
+        <div class="error" *ngIf="complaintForm.get('title')?.touched">
+            <span *ngIf="complaintForm.get('title')?.errors?.['required']">Please fill in all required fields.</span>
+            <span *ngIf="complaintForm.get('title')?.errors?.['minlength'] || complaintForm.get('title')?.errors?.['maxlength']">
+                Please provide more details to help us resolve your issue.
+            </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Complaint Description</label>
+        <textarea id="description" formControlName="description" rows="5" placeholder="20–500 characters"></textarea>
+        <div class="error" *ngIf="complaintForm.get('description')?.touched">
+            <span *ngIf="complaintForm.get('description')?.errors?.['required']">Please fill in all required fields.</span>
+            <span *ngIf="complaintForm.get('description')?.errors?.['minlength'] || complaintForm.get('description')?.errors?.['maxlength']">
+                Please provide more details to help us resolve your issue.
+            </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Contact Preference</label>
+        <div class="radio-group">
+          <label *ngFor="let pref of contactPreferences">
+            <input type="radio" formControlName="contactPreference" [value]="pref"> {{pref}}
+          </label>
+        </div>
+        <div class="error" *ngIf="complaintForm.get('contactPreference')?.touched && complaintForm.get('contactPreference')?.errors?.['required']">
+          Contact Preference is required.
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="complaintForm.invalid || isSubmitting" class="btn-submit">
+            {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+        </button>
+        <button type="button" (click)="onReset()" class="btn-reset">Reset</button>
+        <button type="button" (click)="closeForm()" class="btn-cancel">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="view-complaints-section" *ngIf="!showForm">
+    <h2>View Complaints</h2>
+
+    <div *ngIf="isLoading">Loading complaints...</div>
+
+    <div *ngIf="!isLoading && complaints.length === 0">No complaints found.</div>
+
+    <div class="complaints-list" *ngIf="!isLoading && complaints.length > 0">
+      <div class="complaint-card" *ngFor="let complaint of complaints">
+        <div class="complaint-header">
+          <span class="complaint-id">#{{complaint.id}}</span>
+          <span class="complaint-status" [ngClass]="complaint.status.toLowerCase()">{{complaint.status}}</span>
+        </div>
+        <h3>{{complaint.title}}</h3>
+        <p class="category">Category: {{complaint.category}}</p>
+        <p class="description">{{complaint.description}}</p>
+        <p class="meta">Membership ID: {{complaint.membershipId}} | Contact: {{complaint.contactPreference}}</p>
+        <div class="card-actions" *ngIf="complaint.status === 'Open'">
+          <button (click)="editComplaint(complaint)" class="btn-edit">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal/Message -->
+  <div class="modal-overlay" *ngIf="successMessage">
+    <div class="modal">
+      <h3>Success</h3>
+      <p>{{successMessage}}</p>
+      <button (click)="closeSuccessModal()" class="btn-primary">OK</button>
+    </div>
+  </div>
+</div>
