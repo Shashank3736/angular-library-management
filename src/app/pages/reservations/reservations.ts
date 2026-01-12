@@ -20,7 +20,7 @@ export class Reservations implements OnInit {
     borrowingHistory: ExtendedBorrowedBook[] = [];
     isLoading = true;
 
-    constructor(private cdr: ChangeDetectorRef) {}
+    constructor(private cdr: ChangeDetectorRef) { }
 
     ngOnInit() {
         this.loadData();
@@ -35,7 +35,7 @@ export class Reservations implements OnInit {
             history: BookApiService.getUserBorrowHistory()
         }).subscribe({
             next: (data) => {
-                const bookMap = new Map(data.books.map(b => [b.bookId, b]));
+                const bookMap = new Map(data.books.content.map(b => [b.bookId, b]));
 
                 this.currentlyBorrowed = data.borrowed
                     .map(b => this.mapToExtended(b, bookMap))
