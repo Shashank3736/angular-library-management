@@ -44,6 +44,7 @@ export interface BookCategory {
 export interface BorrowedBook {
     bookId: string;
     borrowedDate: string; // ISO date string
+    returnedDate?: string; // ISO date string, optional
 }
 
 /**

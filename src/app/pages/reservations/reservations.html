@@ -1,0 +1,110 @@
+<div class="reservations-container">
+    <div class="header">
+        <h1 class="title">My Reservations</h1>
+        <p class="subtitle">View your currently borrowed books and borrowing history</p>
+    </div>
+
+    <!-- Currently Borrowed Section -->
+    <div class="section">
+        <h2 class="section-title">Currently Borrowed</h2>
+
+        <div class="books-grid" *ngIf="currentlyBorrowed.length > 0">
+            <div *ngFor="let item of currentlyBorrowed" class="book-card">
+                <div class="book-header">
+                    <span class="book-id">{{ item.book.bookId }}</span>
+                    <span class="status-badge status-active">Active</span>
+                </div>
+
+                <div class="book-content">
+                    <h3 class="book-title">{{ item.book.title }}</h3>
+                    <div class="book-detail">
+                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>{{ item.book.author }}</span>
+                    </div>
+                    <div class="book-detail">
+                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>{{ item.book.category }}</span>
+                    </div>
+                </div>
+
+                <div class="date-info">
+                    <div class="date-row">
+                        <span class="date-label">Borrowed on:</span>
+                        <span class="date-value">{{ item.borrowedDate | date:'mediumDate' }}</span>
+                    </div>
+                    <div class="date-row">
+                        <span class="date-label">Due date:</span>
+                        <span class="date-value">{{ getDueDate(item.borrowedDate) | date:'mediumDate' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="currentlyBorrowed.length === 0">
+            <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <h3 class="empty-title">No Active Reservations</h3>
+            <p class="empty-message">You haven't borrowed any books recently.</p>
+        </div>
+    </div>
+
+    <!-- Borrowing History Section -->
+    <div class="section">
+        <h2 class="section-title">Borrowing History</h2>
+
+        <div class="books-grid" *ngIf="borrowingHistory.length > 0">
+            <div *ngFor="let item of borrowingHistory" class="book-card">
+                <div class="book-header">
+                    <span class="book-id">{{ item.book.bookId }}</span>
+                    <span class="status-badge status-returned">Returned</span>
+                </div>
+
+                <div class="book-content">
+                    <h3 class="book-title">{{ item.book.title }}</h3>
+                    <div class="book-detail">
+                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>{{ item.book.author }}</span>
+                    </div>
+                    <div class="book-detail">
+                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>{{ item.book.category }}</span>
+                    </div>
+                </div>
+
+                <div class="date-info">
+                    <div class="date-row">
+                        <span class="date-label">Borrowed:</span>
+                        <span class="date-value">{{ item.borrowedDate | date:'mediumDate' }}</span>
+                    </div>
+                    <div class="date-row">
+                        <span class="date-label">Returned:</span>
+                        <span class="date-value">{{ item.returnedDate | date:'mediumDate' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="borrowingHistory.length === 0">
+            <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h3 class="empty-title">No Borrowing History</h3>
+            <p class="empty-message">Your past borrowed books will appear here.</p>
+        </div>
+    </div>
+</div>
