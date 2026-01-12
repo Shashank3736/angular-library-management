@@ -24,7 +24,7 @@ export class Complaints implements OnInit {
   categories = COMPLAINT_CATEGORIES;
   contactPreferences = CONTACT_PREFERENCES;
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder) { }
 
   ngOnInit() {
     this.initForm();
@@ -56,14 +56,19 @@ export class Complaints implements OnInit {
 
   loadComplaints() {
     this.isLoading = true;
+    console.log('Component: loadComplaints started');
     ComplaintsApiService.getComplaints().subscribe({
       next: (data) => {
+        console.log('Component: Complaints loaded', data);
         this.complaints = data;
         this.isLoading = false;
       },
       error: (err) => {
         console.error('Error loading complaints', err);
         this.isLoading = false;
+      },
+      complete: () => {
+        console.log('Component: Subscription completed');
       }
     });
   }
@@ -139,8 +144,8 @@ export class Complaints implements OnInit {
           this.closeForm();
         },
         error: (err) => {
-            console.error('Error updating complaint', err);
-            this.isSubmitting = false;
+          console.error('Error updating complaint', err);
+          this.isSubmitting = false;
         }
       });
     } else {
@@ -160,8 +165,8 @@ export class Complaints implements OnInit {
           this.closeForm();
         },
         error: (err) => {
-            console.error('Error creating complaint', err);
-            this.isSubmitting = false;
+          console.error('Error creating complaint', err);
+          this.isSubmitting = false;
         }
       });
     }

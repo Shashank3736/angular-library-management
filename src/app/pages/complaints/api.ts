@@ -1,5 +1,5 @@
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { Complaint, CreateComplaintRequest, UpdateComplaintRequest, ComplaintStatus } from './models';
 
 // Mock data
@@ -29,7 +29,7 @@ const MOCK_COMPLAINTS: Complaint[] = [
 export class ComplaintsApiService {
 
     static getComplaints(): Observable<Complaint[]> {
-        return of([...MOCK_COMPLAINTS]).pipe(delay(50));
+        return of([...MOCK_COMPLAINTS]).pipe(tap(() => console.log('API: getComplaints emitted')));
     }
 
     static createComplaint(request: CreateComplaintRequest): Observable<Complaint> {
@@ -40,7 +40,7 @@ export class ComplaintsApiService {
             createdAt: new Date().toISOString()
         };
         MOCK_COMPLAINTS.unshift(newComplaint);
-        return of(newComplaint).pipe(delay(100));
+        return of(newComplaint).pipe(tap(() => console.log('API: createComplaint emitted')));
     }
 
     static updateComplaint(id: string, request: UpdateComplaintRequest): Observable<Complaint> {
@@ -54,11 +54,11 @@ export class ComplaintsApiService {
             ...request
         };
         MOCK_COMPLAINTS[index] = updatedComplaint;
-        return of(updatedComplaint).pipe(delay(100));
+        return of(updatedComplaint).pipe(tap(() => console.log('API: updateComplaint emitted')));
     }
 
     static getComplaintById(id: string): Observable<Complaint | undefined> {
         const complaint = MOCK_COMPLAINTS.find(c => c.id === id);
-        return of(complaint).pipe(delay(50));
+        return of(complaint).pipe(tap(() => console.log('API: getComplaintById emitted')));
     }
 }
