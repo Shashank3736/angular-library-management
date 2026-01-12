@@ -223,6 +223,14 @@ export class BookApiService {
     }
 
     /**
+     * Get the history of books borrowed by the current user
+     * @returns Observable of borrowed books history
+     */
+    static getUserBorrowHistory(): Observable<BorrowedBook[]> {
+        return of([...USER_BORROW_HISTORY]).pipe(delay(200));
+    }
+
+    /**
      * Check if the current user has already borrowed a specific book
      * @param bookId - The book ID to check
      * @returns Observable of boolean
@@ -291,3 +299,18 @@ export class BookApiService {
  */
 const USER_BORROWED_BOOKS: BorrowedBook[] = [];
 
+/**
+ * Mock data for book borrowing history
+ */
+const USER_BORROW_HISTORY: BorrowedBook[] = [
+    {
+        bookId: 'B001',
+        borrowedDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days ago
+        returnedDate: new Date(Date.now() - 16 * 24 * 60 * 60 * 1000).toISOString() // 16 days ago
+    },
+    {
+        bookId: 'B003',
+        borrowedDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(), // 60 days ago
+        returnedDate: new Date(Date.now() - 53 * 24 * 60 * 60 * 1000).toISOString() // 53 days ago
+    }
+];
