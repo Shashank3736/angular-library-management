@@ -41,6 +41,11 @@ export const routes: Routes = [
                 path: 'payment-receipt/:paymentId',
                 loadComponent: () =>
                     import('./pages/fines/payment-receipt').then((m) => m.PaymentReceiptComponent),
+            },
+            {
+                path: 'complaints',
+                loadComponent: () =>
+                    import('./pages/complaints/complaints').then((m) => m.Complaints),
             }
         ],
     },
