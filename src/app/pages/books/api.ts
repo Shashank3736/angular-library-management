@@ -1,6 +1,6 @@
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook } from './models';
+import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult } from './models';
 
 /**
  * Mock book data - you can easily update this in the future
@@ -140,11 +140,14 @@ export class BookApiService {
     /**
      * Search books based on provided filters
      * @param filters - Search criteria (author, title, category, bookId)
-     * @returns Observable of filtered books
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of filtered books
      */
-    static searchBooks(filters: BookSearchFilters): Observable<Book[]> {
+    static searchBooks(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        const filtered = this.filterBooks(filters);
+        const paginated = this.paginate(filtered, pageRequest);
         // Simulate network delay (300ms)
-        return of(this.filterBooks(filters)).pipe(delay(300));
+        return of(paginated).pipe(delay(300));
     }
 
     /**
@@ -159,10 +162,12 @@ export class BookApiService {
 
     /**
      * Get all books
-     * @returns Observable of all books
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of all books
      */
-    static getAllBooks(): Observable<Book[]> {
-        return of([...MOCK_BOOKS]).pipe(delay(300));
+    static getAllBooks(pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        const paginated = this.paginate([...MOCK_BOOKS], pageRequest);
+        return of(paginated).pipe(delay(300));
     }
 
     /**
@@ -204,6 +209,31 @@ export class BookApiService {
         }
 
         return results;
+    }
+
+    /**
+     * Paginate the results
+     * @param items - Array of items to paginate
+     * @param pageRequest - Pagination parameters
+     * @returns PageResult containing the slice of items and metadata
+     */
+    private static paginate<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
+        const page = pageRequest?.page || 0;
+        const size = pageRequest?.size || 1000; // Default to return all if no pagination
+        const totalElements = items.length;
+        const totalPages = Math.ceil(totalElements / size);
+
+        const startIndex = page * size;
+        const endIndex = Math.min(startIndex + size, totalElements);
+        const content = items.slice(startIndex, endIndex);
+
+        return {
+            content,
+            totalElements,
+            totalPages,
+            size,
+            number: page
+        };
     }
 
     /**
@@ -290,4 +320,3 @@ export class BookApiService {
  * In a real app, this would come from the backend based on user session
  */
 const USER_BORROWED_BOOKS: BorrowedBook[] = [];
-
