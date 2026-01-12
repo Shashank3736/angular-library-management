@@ -21,6 +21,11 @@ export const routes: Routes = [
                 path: 'books',
                 loadComponent: () =>
                     import('./pages/books/books').then((m) => m.Books),
+            },
+            {
+                path: 'donate',
+                loadComponent: () =>
+                    import('./pages/donations/donations').then((m) => m.Donations),
             }
         ],
     },

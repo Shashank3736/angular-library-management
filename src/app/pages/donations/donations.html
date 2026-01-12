@@ -1,0 +1,130 @@
+<div class="donations-container">
+  <div class="page-header">
+    <h1>Book Donations</h1>
+    <p>Submit books for donation and track their status.</p>
+  </div>
+
+  <div class="content-grid">
+    <!-- Donation Form -->
+    <div class="donation-form-card">
+      <h2 class="card-title">Donate a Book</h2>
+
+      @if (successMessage()) {
+        <div class="success-message">
+          {{ successMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="donationForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="bookTitle">Book Title</label>
+          <input
+            id="bookTitle"
+            type="text"
+            formControlName="bookTitle"
+            class="form-control"
+            placeholder="Enter book title"
+          >
+          @if (donationForm.get('bookTitle')?.invalid && donationForm.get('bookTitle')?.touched) {
+            <div class="error-message">Title is required</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="author">Author</label>
+          <input
+            id="author"
+            type="text"
+            formControlName="author"
+            class="form-control"
+            placeholder="Enter author name"
+          >
+          @if (donationForm.get('author')?.invalid && donationForm.get('author')?.touched) {
+            <div class="error-message">Author is required</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="condition">Condition</label>
+          <select id="condition" formControlName="condition" class="form-control">
+            @for (condition of conditions; track condition) {
+              <option [value]="condition">{{ condition }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">Quantity</label>
+          <input
+            id="quantity"
+            type="number"
+            formControlName="quantity"
+            class="form-control"
+            min="1"
+          >
+          @if (donationForm.get('quantity')?.invalid && donationForm.get('quantity')?.touched) {
+            <div class="error-message">Quantity must be at least 1</div>
+          }
+        </div>
+
+        <div class="form-group">
+            <label for="photo">Photo (Optional)</label>
+            <input
+              id="photo"
+              type="file"
+              (change)="onFileSelected($event)"
+              accept="image/*"
+              class="form-control"
+            >
+            @if (photoPreview()) {
+                <div class="mt-2">
+                    <img [src]="photoPreview()" alt="Book preview" style="max-height: 150px; border-radius: 4px;">
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="donationForm.invalid || isSubmitting()">
+          @if (isSubmitting()) {
+            Submitting...
+          } @else {
+            Submit Donation
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Donations List -->
+    <div class="donations-list-card">
+      <h2 class="card-title">My Donations</h2>
+
+      @if (isLoading()) {
+        <div class="empty-state">Loading donations...</div>
+      } @else if (donations().length === 0) {
+        <div class="empty-state">
+          No donations found. Start by donating a book!
+        </div>
+      } @else {
+        <div class="donations-list">
+          @for (donation of donations(); track donation.id) {
+            <div class="donation-item">
+              <div class="donation-header">
+                <div>
+                  <div class="donation-title">{{ donation.bookTitle }}</div>
+                  <div class="donation-meta">by {{ donation.author }}</div>
+                </div>
+                <span class="status-badge" [class]="'status-' + donation.status.toLowerCase()">
+                  {{ donation.status }}
+                </span>
+              </div>
+              <div class="donation-meta">
+                Submitted on {{ donation.submissionDate | date }} •
+                Condition: {{ donation.condition }} •
+                Qty: {{ donation.quantity }}
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

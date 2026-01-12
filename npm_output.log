@@ -1,0 +1,49 @@
+
+> library-management@0.0.0 start
+> ng serve
+
+❯ Building...
+✔ Building...
+Browser bundles
+Initial chunk files  | Names            |  Raw size
+main.js              | main             |   3.63 kB |
+styles.css           | styles           |   3.23 kB |
+chunk-CZJLB7T5.js    | -                |   1.08 kB |
+
+                     | Initial total    |   7.94 kB
+
+Lazy chunk files     | Names            |  Raw size
+chunk-SYTZDPQ6.js    | books            |  85.46 kB |
+chunk-3VYABUTO.js    | -                |  41.45 kB |
+chunk-4RWEJ3PI.js    | register         |  36.34 kB |
+chunk-3ZQJ45EA.js    | profile          |  30.71 kB |
+chunk-ZKNYDEKZ.js    | layout-main      |  30.33 kB |
+chunk-46DLMP74.js    | donations        |  29.27 kB |
+chunk-ZLWD5WES.js    | home             |  17.09 kB |
+chunk-3PZDRS2M.js    | login            |  11.35 kB |
+chunk-NARBIBT3.js    | layout-auth      |   9.07 kB |
+
+
+Server bundles
+Initial chunk files  | Names            |  Raw size
+main.server.mjs      | main.server      |   4.90 kB |
+server.mjs           | server           |   1.81 kB |
+chunk-XZXRA2IB.mjs   | -                |   1.11 kB |
+polyfills.server.mjs | polyfills.server | 243 bytes |
+
+Lazy chunk files     | Names            |  Raw size
+chunk-MMNIRQPH.mjs   | books            |  85.50 kB |
+chunk-IJ43VM3D.mjs   | -                |  41.49 kB |
+chunk-742ETT6K.mjs   | register         |  36.37 kB |
+chunk-4LATN2BG.mjs   | profile          |  30.75 kB |
+chunk-ZHHO5OHO.mjs   | layout-main      |  30.36 kB |
+chunk-RE4BUYDE.mjs   | donations        |  29.30 kB |
+chunk-GXMSQRYB.mjs   | home             |  17.13 kB |
+chunk-Z2SRKKYO.mjs   | login            |  11.38 kB |
+chunk-2AWBS5OW.mjs   | layout-auth      |   9.11 kB |
+
+Application bundle generation complete. [5.177 seconds] - 2026-01-12T14:48:49.465Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4200/
