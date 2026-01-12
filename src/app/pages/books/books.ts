@@ -26,6 +26,12 @@ export class Books implements OnInit, OnDestroy {
   hasSearched = false;
   categories = BOOK_CATEGORIES;
 
+  // Pagination state
+  currentPage = 0;
+  pageSize = 6;
+  totalElements = 0;
+  totalPages = 0;
+
   // Modal state
   modalState: ModalState = {
     isOpen: false,
@@ -84,6 +90,7 @@ export class Books implements OnInit, OnDestroy {
         distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
       )
       .subscribe(filters => {
+        this.currentPage = 0; // Reset to first page on new search
         this.performSearch(filters);
       });
   }
@@ -107,20 +114,8 @@ export class Books implements OnInit, OnDestroy {
    * Load all books initially
    */
   private loadAllBooks() {
-    this.isLoading = true;
-    this.cdr.markForCheck();
-    BookApiService.getAllBooks().subscribe({
-      next: (books) => {
-        this.books = books;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Error loading books:', error);
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+    // Just use performSearch with empty filters
+    this.performSearch({});
   }
 
   /**
@@ -140,9 +135,41 @@ export class Books implements OnInit, OnDestroy {
     if (this.hasAnyFilterValue(filters)) {
       this.searchSubject.next(filters);
     } else {
-      // If all fields are empty, load all books
+      // If all fields are empty, load all books (reset search)
+      this.currentPage = 0;
       this.loadAllBooks();
     }
+  }
+
+  /**
+   * Handle page change
+   */
+  onPageChange(page: number) {
+    if (page >= 0 && page < this.totalPages && page !== this.currentPage) {
+      this.currentPage = page;
+      this.performSearch(this.getFiltersFromForm());
+    }
+  }
+
+  /**
+   * Get array of page numbers for pagination controls
+   */
+  getPages(): number[] {
+    const pages: number[] = [];
+    // Show limited range of pages
+    const maxPagesToShow = 5;
+    let startPage = Math.max(0, this.currentPage - Math.floor(maxPagesToShow / 2));
+    let endPage = startPage + maxPagesToShow - 1;
+
+    if (endPage >= this.totalPages) {
+      endPage = this.totalPages - 1;
+      startPage = Math.max(0, endPage - maxPagesToShow + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
   }
 
   /**
@@ -171,12 +198,32 @@ export class Books implements OnInit, OnDestroy {
    */
   private performSearch(filters: BookSearchFilters) {
     this.isLoading = true;
-    this.hasSearched = true;
+    this.hasSearched = true; // TODO: Logic might need refinement if loading all books considered "searching"
+
+    // If no filters, it's conceptually "not searched" in terms of showing empty state for "Start Searching",
+    // but here we are loading all books by default so we always show books.
+    // The original code set hasSearched=true inside performSearch.
+
+    // Correction: In original code, `loadAllBooks` set `isLoading`, but didn't set `hasSearched`.
+    // `performSearch` set `hasSearched = true`.
+    // If I use `performSearch` for initial load, `hasSearched` becomes true.
+    // Let's keep `hasSearched` logic consistent with intent: user explicit search vs default load.
+    // However, since `loadAllBooks` is called on init, and I'm reusing `performSearch`,
+    // maybe I should check if filters are empty to decide `hasSearched`.
+
+    if (!this.hasAnyFilterValue(filters)) {
+        this.hasSearched = false;
+    } else {
+        this.hasSearched = true;
+    }
+
     this.cdr.markForCheck();
 
-    BookApiService.searchBooks(filters).subscribe({
-      next: (books) => {
-        this.books = books;
+    BookApiService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+      next: (pageResult) => {
+        this.books = pageResult.content;
+        this.totalElements = pageResult.totalElements;
+        this.totalPages = pageResult.totalPages;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -193,6 +240,7 @@ export class Books implements OnInit, OnDestroy {
    */
   clearFilters() {
     this.searchForm.reset();
+    this.currentPage = 0;
     this.hasSearched = false;
     this.loadAllBooks();
   }
@@ -398,4 +446,3 @@ export class Books implements OnInit, OnDestroy {
     }
   }
 }
-
