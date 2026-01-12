@@ -26,6 +26,21 @@ export const routes: Routes = [
                 path: 'reservations',
                 loadComponent: () =>
                     import('./pages/reservations/reservations').then((m) => m.Reservations),
+            },
+            {
+                path: 'fines',
+                loadComponent: () =>
+                    import('./pages/fines/fines').then((m) => m.Fines),
+            },
+            {
+                path: 'payment-history',
+                loadComponent: () =>
+                    import('./pages/fines/payment-history').then((m) => m.PaymentHistory),
+            },
+            {
+                path: 'payment-receipt/:paymentId',
+                loadComponent: () =>
+                    import('./pages/fines/payment-receipt').then((m) => m.PaymentReceiptComponent),
             }
         ],
     },

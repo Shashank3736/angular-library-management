@@ -5,6 +5,7 @@ import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Book, BookSearchFilters, AvailabilityStatus } from './models';
 import { BookApiService, BOOK_CATEGORIES } from './api';
+import { FineApiService } from '../fines/api';
 
 interface ModalState {
   isOpen: boolean;
@@ -212,9 +213,9 @@ export class Books implements OnInit, OnDestroy {
     // maybe I should check if filters are empty to decide `hasSearched`.
 
     if (!this.hasAnyFilterValue(filters)) {
-        this.hasSearched = false;
+      this.hasSearched = false;
     } else {
-        this.hasSearched = true;
+      this.hasSearched = true;
     }
 
     this.cdr.markForCheck();
@@ -288,14 +289,43 @@ export class Books implements OnInit, OnDestroy {
    * Show borrow confirmation modal
    */
   private showBorrowConfirmationModal(book: Book) {
-    this.selectedBook = book;
-    this.modalState = {
-      isOpen: true,
-      title: 'Borrow Book',
-      message: `Would you like to borrow "${book.title}" by ${book.author}?`,
-      type: 'borrow'
-    };
-    this.cdr.markForCheck();
+    // Check if user has unpaid fines before allowing to borrow
+    FineApiService.hasUnpaidFines().subscribe({
+      next: (hasUnpaidFines) => {
+        if (hasUnpaidFines) {
+          // Show error modal with link to fines page
+          this.modalState = {
+            isOpen: true,
+            title: 'Cannot Borrow - Unpaid Fines',
+            message: 'You have unpaid fines. Please pay all fines before borrowing books. Click OK to go to the fines page.',
+            type: 'unavailable'
+          };
+          this.cdr.markForCheck();
+        } else {
+          // Proceed with borrow confirmation
+          this.selectedBook = book;
+          this.modalState = {
+            isOpen: true,
+            title: 'Borrow Book',
+            message: `Would you like to borrow "${book.title}" by ${book.author}?`,
+            type: 'borrow'
+          };
+          this.cdr.markForCheck();
+        }
+      },
+      error: (err) => {
+        console.error('Error checking for unpaid fines:', err);
+        // On error, allow borrowing (fail open)
+        this.selectedBook = book;
+        this.modalState = {
+          isOpen: true,
+          title: 'Borrow Book',
+          message: `Would you like to borrow "${book.title}" by ${book.author}?`,
+          type: 'borrow'
+        };
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   /**

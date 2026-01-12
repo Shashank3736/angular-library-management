@@ -1,0 +1,140 @@
+<div class="receipt-container">
+    <!-- Actions Bar (no-print) -->
+    <div class="actions-bar no-print">
+        <button class="btn-back" (click)="goBack()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to History</span>
+        </button>
+
+        @if (receipt()) {
+        <div class="action-buttons">
+            <button class="btn-action" (click)="downloadReceipt()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download PDF</span>
+            </button>
+            <button class="btn-action" (click)="emailReceipt()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>Email Receipt</span>
+            </button>
+        </div>
+        }
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading receipt...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="error-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <h2>{{ errorMessage() }}</h2>
+        <button class="btn-primary" (click)="goToFines()">Go to Fines</button>
+    </div>
+    }
+
+    <!-- Receipt -->
+    @if (!isLoading() && receipt()) {
+    <div class="receipt">
+        <!-- Receipt Header -->
+        <div class="receipt-header">
+            <h1>Library Management System</h1>
+            <p class="receipt-type">PAYMENT RECEIPT</p>
+        </div>
+
+        <!-- Receipt Info -->
+        <div class="receipt-info">
+            <div class="info-row">
+                <span class="label">Receipt Number:</span>
+                <span class="value">{{ receipt()!.receiptNumber }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Transaction ID:</span>
+                <span class="value">{{ receipt()!.transactionId }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Payment Date:</span>
+                <span class="value">{{ receipt()!.paymentDate | date: 'MMM d, y, h:mm a' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Payment Method:</span>
+                <span class="value">{{ getPaymentMethodName(receipt()!.paymentMethod) }}</span>
+            </div>
+        </div>
+
+        <!-- Customer Details -->
+        <div class="customer-section">
+            <h2>Customer Details</h2>
+            <div class="customer-details">
+                <p><strong>Name:</strong> {{ receipt()!.userName }}</p>
+                <p><strong>Email:</strong> {{ receipt()!.userEmail }}</p>
+                <p><strong>Mobile:</strong> {{ receipt()!.userMobile }}</p>
+            </div>
+        </div>
+
+        <!-- Payment Items -->
+        <div class="items-section">
+            <h2>Fine Details</h2>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th class="text-center">Days Overdue</th>
+                        <th class="text-right">Fine Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of receipt()!.items; track item.bookId) {
+                    <tr>
+                        <td><span class="book-id">{{ item.bookId }}</span></td>
+                        <td><strong>{{ item.bookTitle }}</strong></td>
+                        <td>{{ item.bookAuthor }}</td>
+                        <td class="text-center">{{ item.daysOverdue }}</td>
+                        <td class="text-right">{{ formatCurrency(item.fineAmount) }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Total -->
+        <div class="total-section">
+            <div class="total-row">
+                <span class="total-label">Total Amount Paid:</span>
+                <span class="total-amount">{{ formatCurrency(receipt()!.totalAmount) }}</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="receipt-footer">
+            <p class="thank-you">Thank you for your payment!</p>
+            <p class="note">This is a computer-generated receipt and does not require a signature.</p>
+            <p class="footer-info">For any queries, please contact the library administration.</p>
+        </div>
+    </div>
+    }
+</div>

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FormInput, Button, Alert } from '../../shared';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -10,21 +11,22 @@ import { FormInput, Button, Alert } from '../../shared';
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Profile {
+export class Profile implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
-  // Member data (this would come from the api)
+  // Member data from auth service
   protected readonly memberData = signal({
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    countryCode: '+91',
-    mobileNumber: '9876543210',
-    addressLine1: '123 Main Street',
-    addressLine2: 'Apartment 4B',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    pincode: '400001',
+    name: '',
+    email: '',
+    countryCode: '',
+    mobileNumber: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    pincode: '',
   });
 
   protected readonly isEditing = signal(false);
@@ -68,6 +70,30 @@ export class Profile {
     required: 'Pincode is required',
     minlength: 'Pincode must be at least 4 digits',
   };
+
+  ngOnInit(): void {
+    this.loadUserData();
+  }
+
+  private loadUserData(): void {
+    const user = this.authService.currentUser();
+    if (user) {
+      this.memberData.set({
+        name: user.name,
+        email: user.email,
+        countryCode: user.countryCode,
+        mobileNumber: user.mobileNumber,
+        addressLine1: user.addressLine1,
+        addressLine2: user.addressLine2,
+        city: user.city,
+        state: user.state,
+        pincode: user.pincode,
+      });
+    } else {
+      // Redirect to login if not authenticated
+      this.router.navigate(['/login']);
+    }
+  }
 
   protected get formattedAddress(): string {
     const data = this.memberData();
@@ -118,36 +144,39 @@ export class Profile {
     this.isSubmitting.set(true);
     this.updateError.set(null);
 
-    // Simulate API call
+    // Simulate API delay
     setTimeout(() => {
-      this.memberData.set({
-        name: this.profileForm.value.name!,
-        email: this.profileForm.value.email!,
-        countryCode: this.profileForm.value.countryCode!,
-        mobileNumber: this.profileForm.value.mobileNumber!,
-        addressLine1: this.profileForm.value.addressLine1!,
-        addressLine2: this.profileForm.value.addressLine2 || '',
-        city: this.profileForm.value.city!,
-        state: this.profileForm.value.state!,
-        pincode: this.profileForm.value.pincode!,
+      const formValue = this.profileForm.getRawValue();
+      const result = this.authService.updateProfile({
+        name: formValue.name,
+        email: formValue.email,
+        countryCode: formValue.countryCode,
+        mobileNumber: formValue.mobileNumber,
+        addressLine1: formValue.addressLine1,
+        addressLine2: formValue.addressLine2 || '',
+        city: formValue.city,
+        state: formValue.state,
+        pincode: formValue.pincode,
       });
+
       this.isSubmitting.set(false);
-      this.isEditing.set(false);
-      this.updateSuccess.set(true);
-      console.log('Profile updated:', this.profileForm.value);
-    }, 1500);
+
+      if (result.success) {
+        // Reload user data
+        this.loadUserData();
+        this.isEditing.set(false);
+        this.updateSuccess.set(true);
+        console.log('Profile updated successfully');
+      } else {
+        this.updateError.set(result.error || 'Failed to update profile. Please try again.');
+      }
+    }, 800);
   }
 
   protected logout(): void {
-    // Clear session data (in a real app, this would clear tokens, user data, etc.)
     console.log('Logging out...');
-
-    // Clear any stored session data
-    sessionStorage.clear();
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userData');
-
-    // Navigate to login page
+    this.authService.logout();
     this.router.navigate(['/login']);
   }
 }
+

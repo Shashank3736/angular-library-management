@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { FormInput, FormSelect, Button, Alert, SelectOption } from '../../shared';
+import { AuthService } from '../auth.service';
 
 // Custom Validators
 function alphabetsOnlyValidator(): ValidatorFn {
@@ -64,9 +65,11 @@ function digitsOnlyValidator(): ValidatorFn {
 export class Register {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   protected readonly isSubmitting = signal(false);
   protected readonly submitSuccess = signal(false);
+  protected readonly registerError = signal<string | null>(null);
 
   // Country codes for dropdown
   protected readonly countryCodes: SelectOption[] = [
@@ -234,15 +237,38 @@ export class Register {
     }
 
     this.isSubmitting.set(true);
+    this.registerError.set(null);
 
-    // Simulate API call
+    // Simulate API delay
     setTimeout(() => {
+      const formValue = this.registerForm.getRawValue();
+      const result = this.authService.register({
+        email: formValue.email,
+        password: formValue.password,
+        name: formValue.memberName,
+        countryCode: formValue.countryCode,
+        mobileNumber: formValue.mobileNumber,
+        addressLine1: formValue.addressLine1,
+        addressLine2: formValue.addressLine2,
+        city: formValue.city,
+        state: formValue.state,
+        pincode: formValue.pincode,
+        dateOfBirth: formValue.dateOfBirth,
+        secretQuestion: formValue.secretQuestion,
+        secretAnswer: formValue.secretAnswer,
+      });
+
       this.isSubmitting.set(false);
-      this.submitSuccess.set(true);
-      console.log('Registration data:', this.registerForm.value);
-      // Navigate to login page after successful registration
-      this.router.navigate(['/login']);
-    }, 1500);
+
+      if (result.success) {
+        this.submitSuccess.set(true);
+        console.log('Registration successful for:', formValue.email);
+        // Navigate to login page after successful registration
+        this.router.navigate(['/login']);
+      } else {
+        this.registerError.set(result.error || 'Registration failed. Please try again.');
+      }
+    }, 800);
   }
 
   protected onReset(): void {

@@ -48,6 +48,9 @@
         </button>
     </div>
 
+    <!-- Mobile Navigation Overlay -->
+    <div class="mobile-nav-overlay" [class.open]="isMobileMenuOpen()" (click)="toggleMobileMenu()"></div>
+
     <!-- Mobile Navigation -->
     <div class="mobile-nav" [class.open]="isMobileMenuOpen()">
         <ul class="mobile-nav-links">
@@ -63,10 +66,10 @@
         </ul>
         <div class="mobile-auth">
             @if (currentUser()) {
-            <div class="mobile-user-info">
+            <a routerLink="/profile" class="mobile-user-info" (click)="toggleMobileMenu()">
                 <span class="avatar avatar-sm">{{ getUserInitials() }}</span>
                 <span class="user-name">{{ currentUser()?.name }}</span>
-            </div>
+            </a>
             } @else {
             <a routerLink="/login" class="btn btn-ghost btn-block" (click)="toggleMobileMenu()">Sign In</a>
             <a routerLink="/register" class="btn btn-primary btn-block" (click)="toggleMobileMenu()">Sign Up</a>
