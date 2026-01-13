@@ -1,6 +1,6 @@
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult } from './models';
+import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult, BookUpdateRequest, UpdateResult, BookBorrower } from './models';
 
 /**
  * Mock book data - you can easily update this in the future
@@ -11,6 +11,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Great Gatsby',
         author: 'F. Scott Fitzgerald',
         category: 'Fiction',
+        description: 'A classic American novel set in the Jazz Age, exploring themes of wealth, love, and the American Dream.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -18,6 +19,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'To Kill a Mockingbird',
         author: 'Harper Lee',
         category: 'Fiction',
+        description: 'A powerful story of racial injustice and childhood innocence in the American South.',
         availabilityStatus: AvailabilityStatus.BORROWED,
         borrowedUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
     },
@@ -26,6 +28,7 @@ const MOCK_BOOKS: Book[] = [
         title: '1984',
         author: 'George Orwell',
         category: 'Science Fiction',
+        description: 'A dystopian masterpiece depicting a totalitarian society under constant surveillance.',
         availabilityStatus: AvailabilityStatus.UNAVAILABLE,
     },
     {
@@ -33,6 +36,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'Pride and Prejudice',
         author: 'Jane Austen',
         category: 'Romance',
+        description: 'A timeless romance novel exploring love, class, and social expectations in early 19th-century England.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -40,6 +44,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Catcher in the Rye',
         author: 'J.D. Salinger',
         category: 'Fiction',
+        description: 'A coming-of-age story following the experiences of a teenage protagonist in New York City.',
         availabilityStatus: AvailabilityStatus.BORROWED,
         borrowedUntil: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days from now
     },
@@ -48,6 +53,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Hobbit',
         author: 'J.R.R. Tolkien',
         category: 'Fantasy',
+        description: 'An epic fantasy adventure following Bilbo Baggins on a quest to reclaim treasure from a dragon.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -55,6 +61,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'Harry Potter and the Philosopher\'s Stone',
         author: 'J.K. Rowling',
         category: 'Fantasy',
+        description: 'The first book in the magical series following a young wizard discovering his destiny.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -62,6 +69,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Da Vinci Code',
         author: 'Dan Brown',
         category: 'Mystery',
+        description: 'A thrilling mystery involving secret societies, religious history, and ancient codes.',
         availabilityStatus: AvailabilityStatus.UNAVAILABLE,
     },
     {
@@ -69,6 +77,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'A Brief History of Time',
         author: 'Stephen Hawking',
         category: 'Science',
+        description: 'An exploration of cosmology, black holes, and the nature of time and the universe.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -76,6 +85,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Art of War',
         author: 'Sun Tzu',
         category: 'Philosophy',
+        description: 'An ancient Chinese military treatise offering strategic wisdom applicable to various fields.',
         availabilityStatus: AvailabilityStatus.BORROWED,
         borrowedUntil: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days from now
     },
@@ -84,6 +94,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'Sapiens',
         author: 'Yuval Noah Harari',
         category: 'History',
+        description: 'A comprehensive history of humankind from the Stone Age to the modern era.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -91,6 +102,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Lord of the Rings',
         author: 'J.R.R. Tolkien',
         category: 'Fantasy',
+        description: 'An epic fantasy trilogy about the quest to destroy a powerful ring and save Middle-earth.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -98,6 +110,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'Brave New World',
         author: 'Aldous Huxley',
         category: 'Science Fiction',
+        description: 'A dystopian novel depicting a futuristic society controlled through technology and conditioning.',
         availabilityStatus: AvailabilityStatus.UNAVAILABLE,
     },
     {
@@ -105,6 +118,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'The Alchemist',
         author: 'Paulo Coelho',
         category: 'Fiction',
+        description: 'A philosophical novel about a shepherd\'s journey to find treasure and discover his personal legend.',
         availabilityStatus: AvailabilityStatus.AVAILABLE,
     },
     {
@@ -112,6 +126,7 @@ const MOCK_BOOKS: Book[] = [
         title: 'Think and Grow Rich',
         author: 'Napoleon Hill',
         category: 'Self-Help',
+        description: 'A motivational personal development book outlining principles for achieving success and wealth.',
         availabilityStatus: AvailabilityStatus.BORROWED,
         borrowedUntil: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days from now
     },
@@ -351,3 +366,132 @@ const USER_BORROW_HISTORY: BorrowedBook[] = [
         returnedDate: new Date(Date.now() - 53 * 24 * 60 * 60 * 1000).toISOString() // 53 days ago
     }
 ];
+
+/**
+ * Mock data for current book borrowers (for admin view)
+ */
+const MOCK_BORROWERS: { [bookId: string]: BookBorrower[] } = {
+    'B002': [
+        {
+            memberId: 'M001',
+            memberName: 'John Smith',
+            borrowedDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+            expectedReturnDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+        }
+    ],
+    'B005': [
+        {
+            memberId: 'M002',
+            memberName: 'Emily Johnson',
+            borrowedDate: new Date(Date.now() - 11 * 24 * 60 * 60 * 1000).toISOString(),
+            expectedReturnDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+        }
+    ],
+    'B010': [
+        {
+            memberId: 'M003',
+            memberName: 'Michael Brown',
+            borrowedDate: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+            expectedReturnDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
+        }
+    ],
+    'B015': [
+        {
+            memberId: 'M004',
+            memberName: 'Sarah Davis',
+            borrowedDate: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
+            expectedReturnDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString()
+        }
+    ]
+};
+
+/**
+ * Admin API service for book management operations
+ */
+export class AdminBookApiService {
+    /**
+     * Get all books for admin view (no pagination by default)
+     * @param pageRequest - Optional pagination parameters
+     * @returns Observable of paginated result of all books
+     */
+    static getAllBooksForAdmin(pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        const paginated = BookApiService['paginate']([...MOCK_BOOKS], pageRequest);
+        return of(paginated).pipe(delay(300));
+    }
+
+    /**
+     * Search books for admin (uses same logic as regular search)
+     * @param filters - Search criteria
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of filtered books
+     */
+    static searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        return BookApiService.searchBooks(filters, pageRequest);
+    }
+
+    /**
+     * Check if a book can be edited (no active borrowers)
+     * @param bookId - The book ID to check
+     * @returns Observable of boolean indicating if book can be edited
+     */
+    static canEditBook(bookId: string): Observable<boolean> {
+        const hasBorrowers = MOCK_BORROWERS[bookId] && MOCK_BORROWERS[bookId].length > 0;
+        return of(!hasBorrowers).pipe(delay(100));
+    }
+
+    /**
+     * Get list of members currently borrowing a book
+     * @param bookId - The book ID
+     * @returns Observable of array of borrowers
+     */
+    static getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
+        const borrowers = MOCK_BORROWERS[bookId] || [];
+        return of([...borrowers]).pipe(delay(200));
+    }
+
+    /**
+     * Update book details (admin only)
+     * @param bookId - The book ID to update
+     * @param updateData - The updated book information
+     * @returns Observable of update result
+     */
+    static updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
+        // Find the book
+        const bookIndex = MOCK_BOOKS.findIndex(b => b.bookId === bookId);
+        if (bookIndex === -1) {
+            return of({
+                success: false,
+                message: 'Book not found.'
+            }).pipe(delay(300));
+        }
+
+        // Check if book has active borrowers
+        const hasBorrowers = MOCK_BORROWERS[bookId] && MOCK_BORROWERS[bookId].length > 0;
+        if (hasBorrowers) {
+            return of({
+                success: false,
+                message: 'Cannot edit book details while it is currently borrowed by members.'
+            }).pipe(delay(300));
+        }
+
+        const existingBook = MOCK_BOOKS[bookIndex];
+
+        // Update the book
+        MOCK_BOOKS[bookIndex] = {
+            ...existingBook,
+            title: updateData.title,
+            author: updateData.author,
+            category: updateData.category,
+            description: updateData.description
+        };
+
+        const updatedBook = MOCK_BOOKS[bookIndex];
+
+        return of({
+            success: true,
+            message: `${updatedBook.bookId}, (${updatedBook.title}, ${updatedBook.author}) details are updated successfully.`,
+            book: updatedBook
+        }).pipe(delay(500));
+    }
+}
+

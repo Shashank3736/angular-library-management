@@ -1,0 +1,42 @@
+<div class="page">
+    <div class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">👤 Admin Profile</h1>
+            <p class="page-subtitle">Manage your admin account</p>
+        </header>
+
+        <div class="placeholder-content">
+            @if (currentUser(); as user) {
+            <div class="profile-preview">
+                <h3>Current Profile Information:</h3>
+                <dl class="profile-details">
+                    <dt>Name:</dt>
+                    <dd>{{ user.name }}</dd>
+
+                    <dt>Email:</dt>
+                    <dd>{{ user.email }}</dd>
+
+                    <dt>Role:</dt>
+                    <dd>{{ user.role }}</dd>
+
+                    <dt>Mobile:</dt>
+                    <dd>{{ user.countryCode }} {{ user.mobileNumber }}</dd>
+                </dl>
+            </div>
+            }
+
+            <div class="feature-list">
+                <h3>Coming Soon:</h3>
+                <ul>
+                    <li>✏️ Edit profile information</li>
+                    <li>🔒 Change password</li>
+                    <li>📧 Update email address</li>
+                    <li>📞 Update contact details</li>
+                    <li>🚪 Logout functionality</li>
+                </ul>
+            </div>
+
+            <a routerLink="/admin" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+</div>

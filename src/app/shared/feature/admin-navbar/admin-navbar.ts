@@ -20,11 +20,14 @@ export class AdminNavbar {
     private readonly router = inject(Router);
 
     readonly navLinks: NavLink[] = [
-        { label: 'Dashboard', path: '/admin' },
-        { label: 'Manage Books', path: '/admin/books' },
-        { label: 'Manage Members', path: '/admin/members' },
-        { label: 'View Complaints', path: '/admin/complaints' },
-        { label: 'Reports', path: '/admin/reports' },
+        { label: 'Dashboard', path: '/admin', icon: '🏠' },
+        { label: 'Book Management', path: '/admin/books', icon: '📖' },
+        { label: 'Borrowed Books', path: '/admin/borrowed-books', icon: '📚' },
+        { label: 'Members Management', path: '/admin/members', icon: '👥' },
+        { label: 'Reports & Analytics', path: '/admin/reports', icon: '📊' },
+        { label: 'Book Donations', path: '/admin/donations', icon: '🎁' },
+        { label: 'Manage Complaints', path: '/admin/complaints', icon: '📋' },
+        { label: 'Profile', path: '/admin/profile', icon: '👤' },
     ];
 
     /** Library name displayed in the navbar */

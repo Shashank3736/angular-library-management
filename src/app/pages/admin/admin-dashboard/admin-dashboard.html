@@ -4,13 +4,29 @@
         <header class="dashboard-header">
             <div>
                 <h1 class="dashboard-title">Welcome back, {{ currentUser()?.name }}!</h1>
-                <p class="dashboard-subtitle">Here's what's happening in your library today.</p>
+                <p class="dashboard-subtitle">Here's what's happening in your library.</p>
+            </div>
+
+            <!-- Time Period Filters -->
+            <div class="period-filters">
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'daily'"
+                    (click)="selectPeriod('daily')">
+                    Daily
+                </button>
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'weekly'"
+                    (click)="selectPeriod('weekly')">
+                    Weekly
+                </button>
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'monthly'"
+                    (click)="selectPeriod('monthly')">
+                    Monthly
+                </button>
             </div>
         </header>
 
         <!-- Statistics Cards -->
         <section class="stats-section">
-            @for (stat of stats; track stat.title) {
+            @for (stat of stats(); track stat.title) {
             <div class="stat-card" [attr.data-color]="stat.color">
                 <div class="stat-icon">{{ stat.icon }}</div>
                 <div class="stat-content">
@@ -20,6 +36,26 @@
                 </div>
             </div>
             }
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <h2 class="chart-title">📈 Borrowed Books Trend</h2>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="borrowedBooksChartData()" [options]="borrowedBooksChartOptions"
+                        type="line">
+                    </canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">📊 Complaints Status</h2>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="complaintsChartData" [options]="complaintsChartOptions" type="doughnut">
+                    </canvas>
+                </div>
+            </div>
         </section>
 
         <!-- Quick Actions -->
@@ -41,14 +77,6 @@
                     </div>
                 </a>
                 }
-            </div>
-        </section>
-
-        <!-- Recent Activity (Placeholder) -->
-        <section class="activity-section">
-            <h2 class="section-title">Recent Activity</h2>
-            <div class="activity-placeholder">
-                <p>Activity tracking coming soon...</p>
             </div>
         </section>
     </div>

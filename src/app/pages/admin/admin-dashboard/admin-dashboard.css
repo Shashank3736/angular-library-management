@@ -15,7 +15,12 @@
 
 /* ----- Header ----- */
 .dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: var(--space-8);
+    gap: var(--space-6);
+    flex-wrap: wrap;
 }
 
 .dashboard-title {
@@ -30,6 +35,39 @@
     margin: var(--space-2) 0 0;
     font-size: var(--font-size-base);
     color: var(--color-slate-600);
+}
+
+/* ----- Time Period Filters ----- */
+.period-filters {
+    display: flex;
+    gap: var(--space-2);
+    background: var(--color-white);
+    padding: var(--space-1);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-btn {
+    padding: var(--space-2) var(--space-4);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-slate-600);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.filter-btn:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+}
+
+.filter-btn.active {
+    background: var(--color-slate-700);
+    color: var(--color-white);
+    box-shadow: var(--shadow-sm);
 }
 
 /* ----- Statistics Section ----- */
@@ -105,6 +143,34 @@
     color: var(--color-slate-500);
 }
 
+/* ----- Charts Section ----- */
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: var(--space-6);
+    margin-bottom: var(--space-10);
+}
+
+.chart-container {
+    background: var(--color-white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+}
+
+.chart-title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-slate-800);
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
 /* ----- Quick Actions Section ----- */
 .actions-section {
     margin-bottom: var(--space-10);
@@ -175,38 +241,39 @@
     transform: translateX(4px);
 }
 
-/* ----- Activity Section ----- */
-.activity-section {
-    margin-bottom: var(--space-8);
-}
-
-.activity-placeholder {
-    padding: var(--space-10);
-    background: var(--color-white);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    text-align: center;
-}
-
-.activity-placeholder p {
-    margin: 0;
-    color: var(--color-slate-500);
-    font-size: var(--font-size-base);
-}
-
 /* ----- Responsive ----- */
 @media (max-width: 768px) {
     .dashboard-container {
         padding: var(--space-6) var(--space-4);
     }
 
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
     .dashboard-title {
         font-size: var(--font-size-xl);
+    }
+
+    .period-filters {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .filter-btn {
+        flex: 1;
+        text-align: center;
     }
 
     .stats-section {
         grid-template-columns: 1fr;
         gap: var(--space-4);
+    }
+
+    .charts-section {
+        grid-template-columns: 1fr;
+        gap: var(--space-5);
     }
 
     .actions-grid {

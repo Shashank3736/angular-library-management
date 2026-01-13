@@ -95,6 +95,12 @@
     border-bottom: 2px solid var(--color-slate-700);
 }
 
+.nav-icon {
+    display: inline-block;
+    margin-right: var(--space-2);
+    font-size: var(--font-size-base);
+}
+
 /* ----- Auth Section ----- */
 .auth-section {
     display: none;
