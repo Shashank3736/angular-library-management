@@ -15,6 +15,10 @@
         <app-form-input inputId="password" label="Password" type="password" placeholder="Enter your password"
             autocomplete="current-password" [control]="loginForm.controls.password" [errorMessages]="passwordErrors" />
 
+        <div class="forgot-password-link">
+            <a routerLink="/forgot-password" class="link">Forgot Password?</a>
+        </div>
+
         <app-button type="submit" variant="primary" [loading]="isSubmitting()" [fullWidth]="true">
             @if (isSubmitting()) {
             Signing in...
