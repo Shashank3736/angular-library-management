@@ -71,20 +71,6 @@ export class Register {
   protected readonly submitSuccess = signal(false);
   protected readonly registerError = signal<string | null>(null);
 
-  // Country codes for dropdown
-  protected readonly countryCodes: SelectOption[] = [
-    { value: '+91', label: '+91 (India)' },
-    { value: '+1', label: '+1 (USA)' },
-    { value: '+44', label: '+44 (UK)' },
-    { value: '+61', label: '+61 (Australia)' },
-    { value: '+81', label: '+81 (Japan)' },
-    { value: '+86', label: '+86 (China)' },
-    { value: '+49', label: '+49 (Germany)' },
-    { value: '+33', label: '+33 (France)' },
-    { value: '+971', label: '+971 (UAE)' },
-    { value: '+65', label: '+65 (Singapore)' },
-  ];
-
   // Secret questions for dropdown
   protected readonly secretQuestions: SelectOption[] = [
     { value: 'birthplace', label: 'What is your birthplace?' },
@@ -107,15 +93,13 @@ export class Register {
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
       ],
     ],
-    countryCode: ['', [Validators.required]],
+    countryCode: ['+91', [Validators.required]],
     mobileNumber: [
       '',
-      [Validators.required, digitsOnlyValidator(), Validators.minLength(8), Validators.maxLength(10)],
+      [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
     ],
     addressLine1: ['', [Validators.required]],
     addressLine2: [''],
-    city: ['', [Validators.required]],
-    state: ['', [Validators.required]],
     pincode: ['', [Validators.required, digitsOnlyValidator(), Validators.minLength(4)]],
     dateOfBirth: ['', [Validators.required, minimumAgeValidator(14)]],
     password: ['', [Validators.required, Validators.minLength(8), passwordStrengthValidator()]],
@@ -139,25 +123,11 @@ export class Register {
 
   protected readonly mobileNumberErrors: Record<string, string> = {
     required: 'Enter a valid mobile number.',
-    digitsOnly: 'Enter a valid mobile number.',
-    minlength: 'Enter a valid mobile number.',
-    maxlength: 'Enter a valid mobile number.',
-  };
-
-  protected readonly countryCodeErrors: Record<string, string> = {
-    required: 'Please select a country code.',
+    pattern: 'Mobile number must be 10 digits and start with 6, 7, 8, or 9.',
   };
 
   protected readonly addressErrors: Record<string, string> = {
     required: 'Address must be at least 10 characters long.',
-  };
-
-  protected readonly cityErrors: Record<string, string> = {
-    required: 'City is required.',
-  };
-
-  protected readonly stateErrors: Record<string, string> = {
-    required: 'State is required.',
   };
 
   protected readonly pincodeErrors: Record<string, string> = {
@@ -210,8 +180,6 @@ export class Register {
     return (
       (form.addressLine1.value?.length || 0) +
       (form.addressLine2.value?.length || 0) +
-      (form.city.value?.length || 0) +
-      (form.state.value?.length || 0) +
       (form.pincode.value?.length || 0)
     );
   }
@@ -250,8 +218,8 @@ export class Register {
         mobileNumber: formValue.mobileNumber,
         addressLine1: formValue.addressLine1,
         addressLine2: formValue.addressLine2,
-        city: formValue.city,
-        state: formValue.state,
+        city: '',
+        state: '',
         pincode: formValue.pincode,
         dateOfBirth: formValue.dateOfBirth,
         secretQuestion: formValue.secretQuestion,
