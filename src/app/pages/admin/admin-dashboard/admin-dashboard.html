@@ -1,0 +1,55 @@
+<div class="dashboard">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">Welcome back, {{ currentUser()?.name }}!</h1>
+                <p class="dashboard-subtitle">Here's what's happening in your library today.</p>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="stats-section">
+            @for (stat of stats; track stat.title) {
+            <div class="stat-card" [attr.data-color]="stat.color">
+                <div class="stat-icon">{{ stat.icon }}</div>
+                <div class="stat-content">
+                    <p class="stat-title">{{ stat.title }}</p>
+                    <p class="stat-value">{{ stat.value }}</p>
+                    <p class="stat-description">{{ stat.description }}</p>
+                </div>
+            </div>
+            }
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="actions-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="actions-grid">
+                @for (action of quickActions; track action.path) {
+                <a [routerLink]="action.path" class="action-card">
+                    <div class="action-icon">{{ action.icon }}</div>
+                    <div class="action-content">
+                        <h3 class="action-title">{{ action.title }}</h3>
+                        <p class="action-description">{{ action.description }}</p>
+                    </div>
+                    <div class="action-arrow">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </a>
+                }
+            </div>
+        </section>
+
+        <!-- Recent Activity (Placeholder) -->
+        <section class="activity-section">
+            <h2 class="section-title">Recent Activity</h2>
+            <div class="activity-placeholder">
+                <p>Activity tracking coming soon...</p>
+            </div>
+        </section>
+    </div>
+</div>

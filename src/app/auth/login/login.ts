@@ -35,7 +35,7 @@ export class Login {
     required: 'Password is required',
   };
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -45,17 +45,22 @@ export class Login {
     this.loginError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
+    setTimeout(async () => {
       const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
+      const result = await this.authService.login(email, password);
 
       this.isSubmitting.set(false);
 
       if (result.success) {
         this.submitSuccess.set(true);
         console.log('Login successful for:', email);
-        // Navigate to home page after successful login
-        this.router.navigate(['/']);
+
+        // Navigate based on user role
+        if (this.authService.isAdmin()) {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/']);
+        }
       } else {
         this.loginError.set(result.error || 'Login failed. Please try again.');
       }

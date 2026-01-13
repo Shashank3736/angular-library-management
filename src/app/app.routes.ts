@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './auth/guards/admin.guard';
 
 export const routes: Routes = [
     // Main layout with navbar (home and other public pages)
@@ -49,6 +50,21 @@ export const routes: Routes = [
             }
         ],
     },
+    // Admin layout (protected by admin guard)
+    {
+        path: 'admin',
+        loadComponent: () =>
+            import('./layout/layout-admin/layout-admin').then((m) => m.LayoutAdmin),
+        canActivate: [adminGuard],
+        children: [
+            {
+                path: '',
+                loadComponent: () =>
+                    import('./pages/admin/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+            },
+            // Future admin routes will be added here
+        ],
+    },
     // Auth layout without navbar
     {
         path: '',
@@ -68,3 +84,4 @@ export const routes: Routes = [
         ],
     },
 ];
+

@@ -230,7 +230,7 @@ export class Register {
     return maxDate.toISOString().split('T')[0];
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (!this.isFormValid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -240,9 +240,9 @@ export class Register {
     this.registerError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
+    setTimeout(async () => {
       const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
+      const result = await this.authService.register({
         email: formValue.email,
         password: formValue.password,
         name: formValue.memberName,

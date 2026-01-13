@@ -1,0 +1,383 @@
+/* ============================================
+   Admin Navbar Component Styles
+   (Based on member navbar with admin-specific styling)
+   ============================================ */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-slate-200);
+    box-shadow: var(--shadow-sm);
+}
+
+.navbar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-6);
+    gap: var(--space-6);
+}
+
+/* ----- Logo & Brand ----- */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: var(--color-slate-900);
+    transition: opacity var(--transition-fast);
+}
+
+.navbar-brand:hover {
+    opacity: 0.85;
+    color: var(--color-slate-900);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--color-slate-700) 0%, var(--color-slate-600) 100%);
+    border-radius: var(--radius-lg);
+    color: var(--color-white);
+    box-shadow: 0 4px 12px rgba(71, 85, 105, 0.35);
+}
+
+.logo-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.brand-name {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-slate-800);
+}
+
+/* ----- Navigation Links ----- */
+.nav-links {
+    display: none;
+    /* Hidden - using hamburger menu for all sizes */
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-slate-600);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.nav-link:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+}
+
+.nav-link.active {
+    background: var(--color-slate-50);
+    color: var(--color-slate-800);
+    border-bottom: 2px solid var(--color-slate-700);
+}
+
+/* ----- Auth Section ----- */
+.auth-section {
+    display: none;
+    /* Hidden - using hamburger menu for all sizes */
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.user-name-desktop {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-slate-700);
+}
+
+.logout-btn {
+    padding: var(--space-2) var(--space-4);
+    background: transparent;
+    color: var(--color-slate-600);
+    border: 1px solid var(--color-slate-300);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.logout-btn:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+    border-color: var(--color-slate-400);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--color-slate-600);
+    border: 1px solid var(--color-slate-300);
+}
+
+.btn-ghost:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* ----- Avatar ----- */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-slate-700) 0%, var(--color-slate-600) 100%);
+    color: var(--color-white);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: var(--font-size-xs);
+}
+
+.avatar-btn {
+    padding: 0;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.avatar-btn:hover {
+    border-color: var(--color-slate-300);
+}
+
+.avatar-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15);
+}
+
+/* ----- Mobile Menu Toggle ----- */
+.mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.hamburger {
+    display: block;
+    position: relative;
+    width: 22px;
+    height: 2px;
+    background: var(--color-slate-700);
+    border-radius: 2px;
+    transition: all var(--transition-fast);
+}
+
+.hamburger::before,
+.hamburger::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 22px;
+    height: 2px;
+    background: var(--color-slate-700);
+    border-radius: 2px;
+    transition: all var(--transition-fast);
+}
+
+.hamburger::before {
+    top: -7px;
+}
+
+.hamburger::after {
+    top: 7px;
+}
+
+.hamburger.open {
+    background: transparent;
+}
+
+.hamburger.open::before {
+    top: 0;
+    transform: rotate(45deg);
+}
+
+.hamburger.open::after {
+    top: 0;
+    transform: rotate(-45deg);
+}
+
+/* ----- Overlay Backdrop ----- */
+.mobile-nav-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-normal), visibility var(--transition-normal);
+    z-index: 150;
+    cursor: default;
+}
+
+.mobile-nav-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ----- Sidebar Navigation Drawer ----- */
+.mobile-nav {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 80vw;
+    background: var(--color-white);
+    border-right: 1px solid var(--color-slate-200);
+    box-shadow: var(--shadow-xl, 0 25px 50px -12px rgba(0, 0, 0, 0.25));
+    padding: var(--space-6);
+    padding-top: var(--space-8);
+    transform: translateX(-100%);
+    opacity: 1;
+    visibility: hidden;
+    transition: transform var(--transition-normal), visibility var(--transition-normal);
+    z-index: 200;
+    overflow-y: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
+
+.mobile-nav-link,
+.mobile-nav .btn {
+    cursor: pointer;
+}
+
+.mobile-nav.open {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.mobile-nav-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-nav-link {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    color: var(--color-slate-700);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    margin-bottom: var(--space-1);
+}
+
+.mobile-nav-link:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+}
+
+.mobile-nav-link.active {
+    background: var(--color-slate-50);
+    color: var(--color-slate-800);
+    font-weight: 600;
+}
+
+.mobile-auth {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-slate-200);
+}
+
+.mobile-user-info-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.mobile-user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    background: var(--color-slate-50);
+}
+
+.user-name {
+    font-weight: 500;
+    color: var(--color-slate-800);
+}
+
+/* ----- Responsive ----- */
+@media (max-width: 768px) {
+    .navbar-container {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .brand-name {
+        font-size: var(--font-size-base);
+    }
+}
