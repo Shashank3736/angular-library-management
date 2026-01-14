@@ -61,3 +61,43 @@ Application bundle generation complete. [6.675 seconds] - 2026-01-13T15:25:24.86
 Watch mode enabled. Watching for file changes...
 NOTE: Raw file sizes do not reflect development server per-request transformations.
   ➜  Local:   http://localhost:4200/
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Browser bundles
+Initial chunk files | Names       | Raw size
+main.js             | main        |  4.18 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-5EM3MKD4.js   | register    | 36.91 kB |
+
+
+Server bundles
+Initial chunk files | Names       | Raw size
+main.server.mjs     | main.server |  5.54 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-763GY44P.mjs  | register    | 36.95 kB |
+
+Application bundle generation complete. [8.344 seconds] - 2026-01-14T14:57:38.360Z
+
+Component update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Browser bundles
+Initial chunk files | Names       | Raw size
+main.js             | main        |  4.18 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-J4324ODH.js   | register    | 36.64 kB |
+
+
+Server bundles
+Initial chunk files | Names       | Raw size
+main.server.mjs     | main.server |  5.54 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-NJSF3TA7.mjs  | register    | 36.68 kB |
+
+Application bundle generation complete. [0.804 seconds] - 2026-01-14T14:57:48.340Z
+
+Component update sent to client(s).

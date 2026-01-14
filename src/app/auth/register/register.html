@@ -20,9 +20,9 @@
         <fieldset class="form-fieldset">
             <legend class="fieldset-legend">Mobile Number</legend>
             <div class="mobile-number-row">
-                <div class="mobile-input-wrapper" style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
-                    <span style="font-size: 1rem; color: var(--text-color); font-weight: 500; white-space: nowrap;">+91</span>
-                    <app-form-input style="flex: 1;" inputId="mobileNumber" label="Number" type="tel"
+                <div class="mobile-input-wrapper">
+                    <span class="country-code-text">+91</span>
+                    <app-form-input class="mobile-input-field" inputId="mobileNumber" label="Number" type="tel"
                         placeholder="Enter 10-digit mobile number" autocomplete="tel"
                         [control]="registerForm.controls.mobileNumber" [errorMessages]="mobileNumberErrors"
                         [showErrorOnDirty]="true" />
