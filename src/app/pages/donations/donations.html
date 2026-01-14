@@ -6,200 +6,214 @@
   </div>
 
   <!-- Actions -->
-  @if (!showForm) {
-    <div class="actions-section">
-      <button class="btn btn-primary" (click)="openForm()">
-        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        Donate Book
-      </button>
-    </div>
+  @if (!showForm()) {
+  <div class="actions-section">
+    <button class="btn btn-primary" (click)="openForm()">
+      <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Donate Book
+    </button>
+  </div>
   }
 
   <!-- Donation Form -->
-  @if (showForm) {
-    <div class="form-section">
-      <h2 class="section-title">New Donation</h2>
-      <form [formGroup]="donationForm" (ngSubmit)="onSubmit()">
+  @if (showForm()) {
+  <div class="form-section">
+    <h2 class="section-title">New Donation</h2>
+    <form [formGroup]="donationForm" (ngSubmit)="onSubmit()">
 
-        <div class="form-grid">
-          <!-- Book Title -->
-          <div class="form-group full-width">
-            <label for="bookTitle" class="form-label">Book Title</label>
-            <input type="text" id="bookTitle" formControlName="bookTitle" class="form-input"
-                  [class.error-border]="donationForm.get('bookTitle')?.touched && donationForm.get('bookTitle')?.invalid"
-                  placeholder="Enter book title">
-            @if (donationForm.get('bookTitle')?.touched && donationForm.get('bookTitle')?.errors?.['required']) {
-              <div class="error-message">
-                Book Title is required.
-              </div>
-            }
+      <div class="form-grid">
+        <!-- Book Title -->
+        <div class="form-group full-width">
+          <label for="bookTitle" class="form-label">Book Title</label>
+          <input type="text" id="bookTitle" formControlName="bookTitle" class="form-input"
+            [class.error-border]="donationForm.get('bookTitle')?.touched && donationForm.get('bookTitle')?.invalid"
+            placeholder="Enter book title">
+          @if (donationForm.get('bookTitle')?.touched && donationForm.get('bookTitle')?.errors?.['required']) {
+          <div class="error-message">
+            Book Title is required.
           </div>
-
-          <!-- Author -->
-          <div class="form-group">
-            <label for="author" class="form-label">Author</label>
-            <input type="text" id="author" formControlName="author" class="form-input"
-                  [class.error-border]="donationForm.get('author')?.touched && donationForm.get('author')?.invalid"
-                  placeholder="Enter author name">
-            @if (donationForm.get('author')?.touched && donationForm.get('author')?.errors?.['required']) {
-              <div class="error-message">
-                Author is required.
-              </div>
-            }
-          </div>
-
-          <!-- Condition -->
-          <div class="form-group">
-            <label for="condition" class="form-label">Condition</label>
-            <select id="condition" formControlName="condition" class="form-select" [class.error-border]="donationForm.get('condition')?.touched && donationForm.get('condition')?.invalid">
-              <option value="">Select Condition</option>
-              @for (cond of conditions; track cond) {
-                <option [value]="cond">{{cond}}</option>
-              }
-            </select>
-            @if (donationForm.get('condition')?.touched && donationForm.get('condition')?.errors?.['required']) {
-              <div class="error-message">
-                Condition is required.
-              </div>
-            }
-          </div>
-
-          <!-- Quantity -->
-          <div class="form-group">
-            <label for="quantity" class="form-label">Quantity</label>
-            <input type="number" id="quantity" formControlName="quantity" class="form-input"
-                  [class.error-border]="donationForm.get('quantity')?.touched && donationForm.get('quantity')?.invalid"
-                  min="1">
-            @if (donationForm.get('quantity')?.touched) {
-              <div class="error-message">
-                @if (donationForm.get('quantity')?.errors?.['required']) {
-                  <span>Quantity is required.</span>
-                }
-                @if (donationForm.get('quantity')?.errors?.['min']) {
-                  <span>Quantity must be at least 1.</span>
-                }
-              </div>
-            }
-          </div>
-
-          <!-- Photo Upload (Optional) -->
-          <div class="form-group full-width">
-              <label for="photo" class="form-label">Book Photo (Optional)</label>
-              <input type="file" id="photo" (change)="onFileSelected($event)" accept="image/*" class="form-input">
-              @if (fileError) {
-                  <div class="error-message">{{fileError}}</div>
-              }
-              @if (selectedFile) {
-                  <div class="file-info">Selected: {{selectedFile.name}}</div>
-              }
-          </div>
+          }
         </div>
 
-        <div class="form-actions">
-          <button type="button" (click)="closeForm()" class="btn btn-secondary">Cancel</button>
-          <button type="button" (click)="onReset()" class="btn btn-reset">
-            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-            Reset
-          </button>
-          <button type="submit" [disabled]="donationForm.invalid || isSubmitting" class="btn btn-primary">
-              @if (!isSubmitting) {
-                <span>Submit Donation</span>
-              }
-              @if (isSubmitting) {
-                <span>Submitting...</span>
-              }
-          </button>
+        <!-- Author -->
+        <div class="form-group">
+          <label for="author" class="form-label">Author</label>
+          <input type="text" id="author" formControlName="author" class="form-input"
+            [class.error-border]="donationForm.get('author')?.touched && donationForm.get('author')?.invalid"
+            placeholder="Enter author name">
+          @if (donationForm.get('author')?.touched && donationForm.get('author')?.errors?.['required']) {
+          <div class="error-message">
+            Author is required.
+          </div>
+          }
         </div>
-      </form>
-    </div>
+
+        <!-- Condition -->
+        <div class="form-group">
+          <label for="condition" class="form-label">Condition</label>
+          <select id="condition" formControlName="condition" class="form-select"
+            [class.error-border]="donationForm.get('condition')?.touched && donationForm.get('condition')?.invalid">
+            <option value="">Select Condition</option>
+            @for (cond of conditions; track cond) {
+            <option [value]="cond">{{cond}}</option>
+            }
+          </select>
+          @if (donationForm.get('condition')?.touched && donationForm.get('condition')?.errors?.['required']) {
+          <div class="error-message">
+            Condition is required.
+          </div>
+          }
+        </div>
+
+        <!-- Quantity -->
+        <div class="form-group">
+          <label for="quantity" class="form-label">Quantity</label>
+          <input type="number" id="quantity" formControlName="quantity" class="form-input"
+            [class.error-border]="donationForm.get('quantity')?.touched && donationForm.get('quantity')?.invalid"
+            min="1">
+          @if (donationForm.get('quantity')?.touched) {
+          <div class="error-message">
+            @if (donationForm.get('quantity')?.errors?.['required']) {
+            <span>Quantity is required.</span>
+            }
+            @if (donationForm.get('quantity')?.errors?.['min']) {
+            <span>Quantity must be at least 1.</span>
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Photo Upload (Optional) -->
+        <div class="form-group full-width">
+          <label for="photo" class="form-label">Book Photo (Optional)</label>
+          <input type="file" id="photo" (change)="onFileSelected($event)" accept="image/*" class="form-input">
+          @if (fileError()) {
+          <div class="error-message">{{fileError()}}</div>
+          }
+          @if (selectedFile()) {
+          <div class="file-info">Selected: {{selectedFile()?.name}}</div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" (click)="closeForm()" class="btn btn-secondary">Cancel</button>
+        <button type="button" (click)="onReset()" class="btn btn-reset">
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Reset
+        </button>
+        <button type="submit" [disabled]="donationForm.invalid || isSubmitting()" class="btn btn-primary">
+          @if (!isSubmitting()) {
+          <span>Submit Donation</span>
+          }
+          @if (isSubmitting()) {
+          <span>Submitting...</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
   }
 
   <!-- View Donations Section -->
-  @if (!showForm) {
-    <div class="list-section">
-      @if (donations.length > 0) {
-        <div class="list-header">
-          <h2 class="list-title">My Donations</h2>
+  @if (!showForm()) {
+  <div class="list-section">
+    @if (donations().length > 0) {
+    <div class="list-header">
+      <h2 class="list-title">My Donations</h2>
+    </div>
+    }
+
+    @if (isLoading()) {
+    <div class="empty-state">
+      <p>Loading donations...</p>
+    </div>
+    }
+
+    @if (!isLoading() && donations().length === 0) {
+    <div class="empty-state">
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <h3 class="empty-title">No Donations Found</h3>
+      <p class="empty-message">You haven't submitted any book donations yet.</p>
+    </div>
+    }
+
+    @if (!isLoading() && donations().length > 0) {
+    <div class="donations-grid">
+      @for (donation of donations(); track donation.id) {
+      <div class="donation-card">
+        <div class="card-header">
+          <span class="donation-id">#{{donation.id}}</span>
+          <span class="status-badge" [ngClass]="'status-' + donation.status.toLowerCase()">
+            <span class="badge-dot"></span>
+            {{donation.status}}
+          </span>
         </div>
-      }
 
-      @if (isLoading) {
-        <div class="empty-state">
-          <p>Loading donations...</p>
-        </div>
-      }
+        <div class="card-content">
+          <h3 class="card-title">{{donation.bookTitle}}</h3>
+          <p class="card-author">by {{donation.author}}</p>
 
-      @if (!isLoading && donations.length === 0) {
-        <div class="empty-state">
-          <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-          <h3 class="empty-title">No Donations Found</h3>
-          <p class="empty-message">You haven't submitted any book donations yet.</p>
-        </div>
-      }
-
-      @if (!isLoading && donations.length > 0) {
-        <div class="donations-grid">
-          @for (donation of donations; track donation.id) {
-            <div class="donation-card">
-              <div class="card-header">
-                <span class="donation-id">#{{donation.id}}</span>
-                <span class="status-badge" [ngClass]="'status-' + donation.status.toLowerCase()">
-                  <span class="badge-dot"></span>
-                  {{donation.status}}
-                </span>
-              </div>
-
-              <div class="card-content">
-                <h3 class="card-title">{{donation.bookTitle}}</h3>
-                <p class="card-author">by {{donation.author}}</p>
-
-                <div class="card-details">
-                  <div class="detail-item">
-                      <span class="label">Condition:</span>
-                      <span class="value">{{donation.condition}}</span>
-                  </div>
-                  <div class="detail-item">
-                      <span class="label">Quantity:</span>
-                      <span class="value">{{donation.quantity}}</span>
-                  </div>
-                  <div class="detail-item">
-                      <span class="label">Submitted:</span>
-                      <span class="value">{{donation.submissionDate | date:'mediumDate'}}</span>
-                  </div>
-                </div>
-
-                @if (donation.photoUrl) {
-                  <div class="card-photo">
-                      <img [src]="donation.photoUrl" alt="Book photo" (error)="donation.photoUrl = undefined">
-                  </div>
-                }
-              </div>
+          <div class="card-details">
+            <div class="detail-item">
+              <span class="label">Condition:</span>
+              <span class="value">{{donation.condition}}</span>
             </div>
+            <div class="detail-item">
+              <span class="label">Quantity:</span>
+              <span class="value">{{donation.quantity}}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Submitted:</span>
+              <span class="value">{{donation.submissionDate | date:'mediumDate'}}</span>
+            </div>
+          </div>
+
+          @if (donation.photoUrl) {
+          <div class="card-photo">
+            <img [src]="donation.photoUrl" alt="Book photo" (error)="donation.photoUrl = undefined">
+          </div>
           }
         </div>
+      </div>
       }
     </div>
+    }
+  </div>
   }
 
   <!-- Success Modal -->
-  @if (successMessage) {
-    <div class="modal-overlay">
-      <div class="modal">
-        <div class="modal-header">
-          <h3 class="modal-title">Success</h3>
+  @if (successMessage()) {
+  <div class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Success</h3>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
         </div>
-        <div class="modal-body">
-          <div class="modal-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </div>
-          <p class="modal-message">{{successMessage}}</p>
-        </div>
-        <div class="modal-footer">
-          <button (click)="closeSuccessModal()" class="btn btn-primary">Got it</button>
-        </div>
+        <p class="modal-message">{{successMessage()}}</p>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeSuccessModal()" class="btn btn-primary">Got it</button>
       </div>
     </div>
+  </div>
   }
 </div>

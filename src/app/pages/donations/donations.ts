@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Donation, BOOK_CONDITIONS, CreateDonationRequest } from './models';
@@ -12,18 +12,19 @@ import { DonationsApiService } from './api';
   styleUrl: './donations.css',
 })
 export class DonationsComponent implements OnInit {
-  donations: Donation[] = [];
+  private fb = inject(FormBuilder);
+  private donationsService = inject(DonationsApiService);
+
+  donations = signal<Donation[]>([]);
   donationForm!: FormGroup;
-  isLoading = false;
-  isSubmitting = false;
-  showForm = false;
-  successMessage: string | null = null;
-  selectedFile: File | null = null;
-  fileError: string | null = null;
+  isLoading = signal(false);
+  isSubmitting = signal(false);
+  showForm = signal(false);
+  successMessage = signal<string | null>(null);
+  selectedFile = signal<File | null>(null);
+  fileError = signal<string | null>(null);
 
   conditions = BOOK_CONDITIONS;
-
-  constructor(private fb: FormBuilder) { }
 
   ngOnInit() {
     this.initForm();
@@ -41,23 +42,23 @@ export class DonationsComponent implements OnInit {
   }
 
   loadDonations() {
-    this.isLoading = true;
-    DonationsApiService.getDonations().subscribe({
+    this.isLoading.set(true);
+    this.donationsService.getDonations().subscribe({
       next: (data) => {
-        this.donations = data;
-        this.isLoading = false;
+        this.donations.set(data);
+        this.isLoading.set(false);
       },
       error: (err) => {
         console.error('Error loading donations', err);
-        this.isLoading = false;
+        this.isLoading.set(false);
       }
     });
   }
 
   openForm() {
-    this.showForm = true;
-    this.selectedFile = null;
-    this.fileError = null;
+    this.showForm.set(true);
+    this.selectedFile.set(null);
+    this.fileError.set(null);
     this.donationForm.reset({
       bookTitle: '',
       author: '',
@@ -68,15 +69,15 @@ export class DonationsComponent implements OnInit {
   }
 
   closeForm() {
-    this.showForm = false;
-    this.selectedFile = null;
-    this.fileError = null;
+    this.showForm.set(false);
+    this.selectedFile.set(null);
+    this.fileError.set(null);
     this.donationForm.reset();
   }
 
   onReset() {
-    this.selectedFile = null;
-    this.fileError = null;
+    this.selectedFile.set(null);
+    this.fileError.set(null);
     this.donationForm.reset({
       bookTitle: '',
       author: '',
@@ -89,13 +90,13 @@ export class DonationsComponent implements OnInit {
   onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
-        if (file.type.match(/image\/*/) == null) {
-            this.fileError = "Only images are supported.";
-            this.selectedFile = null;
-            return;
-        }
-        this.fileError = null;
-        this.selectedFile = file;
+      if (file.type.match(/image\/*/) == null) {
+        this.fileError.set("Only images are supported.");
+        this.selectedFile.set(null);
+        return;
+      }
+      this.fileError.set(null);
+      this.selectedFile.set(file);
     }
   }
 
@@ -105,49 +106,50 @@ export class DonationsComponent implements OnInit {
       return;
     }
 
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
     const formValue = this.donationForm.value;
 
-    if (this.selectedFile) {
-        const reader = new FileReader();
-        reader.readAsDataURL(this.selectedFile);
-        reader.onload = () => {
-            this.submitDonation(formValue, reader.result as string);
-        };
-        reader.onerror = (error) => {
-            console.error('Error reading file:', error);
-            this.isSubmitting = false;
-            this.fileError = "Failed to process image.";
-        };
+    const currentFile = this.selectedFile();
+    if (currentFile) {
+      const reader = new FileReader();
+      reader.readAsDataURL(currentFile);
+      reader.onload = () => {
+        this.submitDonation(formValue, reader.result as string);
+      };
+      reader.onerror = (error) => {
+        console.error('Error reading file:', error);
+        this.isSubmitting.set(false);
+        this.fileError.set("Failed to process image.");
+      };
     } else {
-        this.submitDonation(formValue);
+      this.submitDonation(formValue);
     }
   }
 
   private submitDonation(formValue: any, photoUrl?: string) {
     const createRequest: CreateDonationRequest = {
-        bookTitle: formValue.bookTitle,
-        author: formValue.author,
-        condition: formValue.condition,
-        quantity: formValue.quantity,
-        photoUrl: photoUrl
+      bookTitle: formValue.bookTitle,
+      author: formValue.author,
+      condition: formValue.condition,
+      quantity: formValue.quantity,
+      photoUrl: photoUrl
     };
 
-    DonationsApiService.createDonation(createRequest).subscribe({
+    this.donationsService.createDonation(createRequest).subscribe({
       next: (newDonation) => {
-        this.isSubmitting = false;
-        this.successMessage = `Donation submitted successfully! Reference ID: ${newDonation.id}`;
+        this.isSubmitting.set(false);
+        this.successMessage.set(`Donation submitted successfully! Reference ID: ${newDonation.id}`);
         this.loadDonations();
         this.closeForm();
       },
       error: (err) => {
         console.error('Error creating donation', err);
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
       }
     });
   }
 
   closeSuccessModal() {
-    this.successMessage = null;
+    this.successMessage.set(null);
   }
 }

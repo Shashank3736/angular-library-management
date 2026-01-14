@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { tap, delay } from 'rxjs/operators';
 import { Donation, CreateDonationRequest } from './models';
@@ -24,16 +25,19 @@ const MOCK_DONATIONS: Donation[] = [
     }
 ];
 
+@Injectable({
+    providedIn: 'root'
+})
 export class DonationsApiService {
 
-    static getDonations(): Observable<Donation[]> {
+    getDonations(): Observable<Donation[]> {
         return of([...MOCK_DONATIONS]).pipe(
             delay(500), // Simulate network delay
             tap(() => console.log('API: getDonations emitted'))
         );
     }
 
-    static createDonation(request: CreateDonationRequest): Observable<Donation> {
+    createDonation(request: CreateDonationRequest): Observable<Donation> {
         const newDonation: Donation = {
             id: `D${Date.now()}`,
             ...request,

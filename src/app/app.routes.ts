@@ -48,7 +48,7 @@ export const routes: Routes = [
                     import('./pages/complaints/complaints').then((m) => m.Complaints),
             },
             {
-                path: 'donations',
+                path: 'donate',
                 loadComponent: () =>
                     import('./pages/donations/donations').then((m) => m.DonationsComponent),
             }
