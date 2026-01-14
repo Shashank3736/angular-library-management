@@ -212,9 +212,9 @@
 
                     <div class="form-group">
                         <label for="upiId">UPI ID</label>
-                        <input type="text" id="upiId" placeholder="yourname@upi" [ngModel]="upiId()"
+                        <input type="text" id="upiId" placeholder="yourname&#64;upi" [ngModel]="upiId()"
                             (ngModelChange)="upiId.set($event)" [class.error]="formErrors()['upiId']" />
-                        <span class="hint-text">Enter your UPI ID (e.g., yourname@okicici, mobile@paytm)</span>
+                        <span class="hint-text">Enter your UPI ID (e.g., yourname&#64;okicici, mobile&#64;paytm)</span>
                         @if (formErrors()['upiId']) {
                         <span class="error-text">{{ formErrors()['upiId'] }}</span>
                         }
