@@ -5,6 +5,7 @@ import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Book, BookSearchFilters, AvailabilityStatus } from './models';
 import { BookApiService, BOOK_CATEGORIES } from './api';
+import { FineApiService } from '../fines/api';
 
 interface ModalState {
   isOpen: boolean;
@@ -25,6 +26,12 @@ export class Books implements OnInit, OnDestroy {
   isLoading = false;
   hasSearched = false;
   categories = BOOK_CATEGORIES;
+
+  // Pagination state
+  currentPage = 0;
+  pageSize = 6;
+  totalElements = 0;
+  totalPages = 0;
 
   // Modal state
   modalState: ModalState = {
@@ -84,6 +91,7 @@ export class Books implements OnInit, OnDestroy {
         distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
       )
       .subscribe(filters => {
+        this.currentPage = 0; // Reset to first page on new search
         this.performSearch(filters);
       });
   }
@@ -107,20 +115,8 @@ export class Books implements OnInit, OnDestroy {
    * Load all books initially
    */
   private loadAllBooks() {
-    this.isLoading = true;
-    this.cdr.markForCheck();
-    BookApiService.getAllBooks().subscribe({
-      next: (books) => {
-        this.books = books;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Error loading books:', error);
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+    // Just use performSearch with empty filters
+    this.performSearch({});
   }
 
   /**
@@ -140,9 +136,41 @@ export class Books implements OnInit, OnDestroy {
     if (this.hasAnyFilterValue(filters)) {
       this.searchSubject.next(filters);
     } else {
-      // If all fields are empty, load all books
+      // If all fields are empty, load all books (reset search)
+      this.currentPage = 0;
       this.loadAllBooks();
     }
+  }
+
+  /**
+   * Handle page change
+   */
+  onPageChange(page: number) {
+    if (page >= 0 && page < this.totalPages && page !== this.currentPage) {
+      this.currentPage = page;
+      this.performSearch(this.getFiltersFromForm());
+    }
+  }
+
+  /**
+   * Get array of page numbers for pagination controls
+   */
+  getPages(): number[] {
+    const pages: number[] = [];
+    // Show limited range of pages
+    const maxPagesToShow = 5;
+    let startPage = Math.max(0, this.currentPage - Math.floor(maxPagesToShow / 2));
+    let endPage = startPage + maxPagesToShow - 1;
+
+    if (endPage >= this.totalPages) {
+      endPage = this.totalPages - 1;
+      startPage = Math.max(0, endPage - maxPagesToShow + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
   }
 
   /**
@@ -171,12 +199,32 @@ export class Books implements OnInit, OnDestroy {
    */
   private performSearch(filters: BookSearchFilters) {
     this.isLoading = true;
-    this.hasSearched = true;
+    this.hasSearched = true; // TODO: Logic might need refinement if loading all books considered "searching"
+
+    // If no filters, it's conceptually "not searched" in terms of showing empty state for "Start Searching",
+    // but here we are loading all books by default so we always show books.
+    // The original code set hasSearched=true inside performSearch.
+
+    // Correction: In original code, `loadAllBooks` set `isLoading`, but didn't set `hasSearched`.
+    // `performSearch` set `hasSearched = true`.
+    // If I use `performSearch` for initial load, `hasSearched` becomes true.
+    // Let's keep `hasSearched` logic consistent with intent: user explicit search vs default load.
+    // However, since `loadAllBooks` is called on init, and I'm reusing `performSearch`,
+    // maybe I should check if filters are empty to decide `hasSearched`.
+
+    if (!this.hasAnyFilterValue(filters)) {
+      this.hasSearched = false;
+    } else {
+      this.hasSearched = true;
+    }
+
     this.cdr.markForCheck();
 
-    BookApiService.searchBooks(filters).subscribe({
-      next: (books) => {
-        this.books = books;
+    BookApiService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+      next: (pageResult) => {
+        this.books = pageResult.content;
+        this.totalElements = pageResult.totalElements;
+        this.totalPages = pageResult.totalPages;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -193,6 +241,7 @@ export class Books implements OnInit, OnDestroy {
    */
   clearFilters() {
     this.searchForm.reset();
+    this.currentPage = 0;
     this.hasSearched = false;
     this.loadAllBooks();
   }
@@ -240,14 +289,43 @@ export class Books implements OnInit, OnDestroy {
    * Show borrow confirmation modal
    */
   private showBorrowConfirmationModal(book: Book) {
-    this.selectedBook = book;
-    this.modalState = {
-      isOpen: true,
-      title: 'Borrow Book',
-      message: `Would you like to borrow "${book.title}" by ${book.author}?`,
-      type: 'borrow'
-    };
-    this.cdr.markForCheck();
+    // Check if user has unpaid fines before allowing to borrow
+    FineApiService.hasUnpaidFines().subscribe({
+      next: (hasUnpaidFines) => {
+        if (hasUnpaidFines) {
+          // Show error modal with link to fines page
+          this.modalState = {
+            isOpen: true,
+            title: 'Cannot Borrow - Unpaid Fines',
+            message: 'You have unpaid fines. Please pay all fines before borrowing books. Click OK to go to the fines page.',
+            type: 'unavailable'
+          };
+          this.cdr.markForCheck();
+        } else {
+          // Proceed with borrow confirmation
+          this.selectedBook = book;
+          this.modalState = {
+            isOpen: true,
+            title: 'Borrow Book',
+            message: `Would you like to borrow "${book.title}" by ${book.author}?`,
+            type: 'borrow'
+          };
+          this.cdr.markForCheck();
+        }
+      },
+      error: (err) => {
+        console.error('Error checking for unpaid fines:', err);
+        // On error, allow borrowing (fail open)
+        this.selectedBook = book;
+        this.modalState = {
+          isOpen: true,
+          title: 'Borrow Book',
+          message: `Would you like to borrow "${book.title}" by ${book.author}?`,
+          type: 'borrow'
+        };
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   /**
@@ -398,4 +476,3 @@ export class Books implements OnInit, OnDestroy {
     }
   }
 }
-

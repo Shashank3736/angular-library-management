@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { FormInput, FormSelect, Button, Alert, SelectOption } from '../../shared';
+import { AuthService } from '../auth.service';
 
 // Custom Validators
 function alphabetsOnlyValidator(): ValidatorFn {
@@ -64,23 +65,11 @@ function digitsOnlyValidator(): ValidatorFn {
 export class Register {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   protected readonly isSubmitting = signal(false);
   protected readonly submitSuccess = signal(false);
-
-  // Country codes for dropdown
-  protected readonly countryCodes: SelectOption[] = [
-    { value: '+91', label: '+91 (India)' },
-    { value: '+1', label: '+1 (USA)' },
-    { value: '+44', label: '+44 (UK)' },
-    { value: '+61', label: '+61 (Australia)' },
-    { value: '+81', label: '+81 (Japan)' },
-    { value: '+86', label: '+86 (China)' },
-    { value: '+49', label: '+49 (Germany)' },
-    { value: '+33', label: '+33 (France)' },
-    { value: '+971', label: '+971 (UAE)' },
-    { value: '+65', label: '+65 (Singapore)' },
-  ];
+  protected readonly registerError = signal<string | null>(null);
 
   // Secret questions for dropdown
   protected readonly secretQuestions: SelectOption[] = [
@@ -104,15 +93,13 @@ export class Register {
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
       ],
     ],
-    countryCode: ['', [Validators.required]],
+    countryCode: ['+91', [Validators.required]],
     mobileNumber: [
       '',
-      [Validators.required, digitsOnlyValidator(), Validators.minLength(8), Validators.maxLength(10)],
+      [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
     ],
     addressLine1: ['', [Validators.required]],
     addressLine2: [''],
-    city: ['', [Validators.required]],
-    state: ['', [Validators.required]],
     pincode: ['', [Validators.required, digitsOnlyValidator(), Validators.minLength(4)]],
     dateOfBirth: ['', [Validators.required, minimumAgeValidator(14)]],
     password: ['', [Validators.required, Validators.minLength(8), passwordStrengthValidator()]],
@@ -136,25 +123,11 @@ export class Register {
 
   protected readonly mobileNumberErrors: Record<string, string> = {
     required: 'Enter a valid mobile number.',
-    digitsOnly: 'Enter a valid mobile number.',
-    minlength: 'Enter a valid mobile number.',
-    maxlength: 'Enter a valid mobile number.',
-  };
-
-  protected readonly countryCodeErrors: Record<string, string> = {
-    required: 'Please select a country code.',
+    pattern: 'Mobile number must be 10 digits and start with 6, 7, 8, or 9.',
   };
 
   protected readonly addressErrors: Record<string, string> = {
     required: 'Address must be at least 10 characters long.',
-  };
-
-  protected readonly cityErrors: Record<string, string> = {
-    required: 'City is required.',
-  };
-
-  protected readonly stateErrors: Record<string, string> = {
-    required: 'State is required.',
   };
 
   protected readonly pincodeErrors: Record<string, string> = {
@@ -207,8 +180,6 @@ export class Register {
     return (
       (form.addressLine1.value?.length || 0) +
       (form.addressLine2.value?.length || 0) +
-      (form.city.value?.length || 0) +
-      (form.state.value?.length || 0) +
       (form.pincode.value?.length || 0)
     );
   }
@@ -234,15 +205,38 @@ export class Register {
     }
 
     this.isSubmitting.set(true);
+    this.registerError.set(null);
 
-    // Simulate API call
+    // Simulate API delay
     setTimeout(() => {
+      const formValue = this.registerForm.getRawValue();
+      const result = this.authService.register({
+        email: formValue.email,
+        password: formValue.password,
+        name: formValue.memberName,
+        countryCode: formValue.countryCode,
+        mobileNumber: formValue.mobileNumber,
+        addressLine1: formValue.addressLine1,
+        addressLine2: formValue.addressLine2,
+        city: '',
+        state: '',
+        pincode: formValue.pincode,
+        dateOfBirth: formValue.dateOfBirth,
+        secretQuestion: formValue.secretQuestion,
+        secretAnswer: formValue.secretAnswer,
+      });
+
       this.isSubmitting.set(false);
-      this.submitSuccess.set(true);
-      console.log('Registration data:', this.registerForm.value);
-      // Navigate to login page after successful registration
-      this.router.navigate(['/login']);
-    }, 1500);
+
+      if (result.success) {
+        this.submitSuccess.set(true);
+        console.log('Registration successful for:', formValue.email);
+        // Navigate to login page after successful registration
+        this.router.navigate(['/login']);
+      } else {
+        this.registerError.set(result.error || 'Registration failed. Please try again.');
+      }
+    }, 800);
   }
 
   protected onReset(): void {

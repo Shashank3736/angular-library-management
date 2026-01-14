@@ -44,6 +44,7 @@ export interface BookCategory {
 export interface BorrowedBook {
     bookId: string;
     borrowedDate: string; // ISO date string
+    returnedDate?: string; // ISO date string, optional
 }
 
 /**
@@ -53,4 +54,23 @@ export interface BorrowResult {
     success: boolean;
     message: string;
     book?: Book;
+}
+
+/**
+ * Pagination request parameters
+ */
+export interface PageRequest {
+    page: number;
+    size: number;
+}
+
+/**
+ * Generic pagination result
+ */
+export interface PageResult<T> {
+    content: T[];
+    totalElements: number;
+    totalPages: number;
+    size: number;
+    number: number;
 }

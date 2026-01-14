@@ -1,0 +1,248 @@
+<div class="fines-container">
+    <div class="header">
+        <h1>Overdue Fines</h1>
+        <p class="subtitle">Pay your fines to continue borrowing books</p>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading your fines...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="alert alert-error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+    </div>
+    }
+
+    <!-- Success Message -->
+    @if (successMessage()) {
+    <div class="alert alert-success">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>{{ successMessage() }}</span>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading() && !hasOverdueBooks()) {
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <h2>No Overdue Books</h2>
+        <p>You don't have any overdue fines. Great job!</p>
+        <button class="btn-primary" (click)="goToBooks()">Browse Books</button>
+    </div>
+    }
+
+    <!-- Overdue Books List -->
+    @if (!isLoading() && hasOverdueBooks()) {
+    <div class="content">
+        <!-- Overdue Books Table -->
+        <div class="books-section">
+            <h2>Overdue Books ({{ overdueBooks().length }})</h2>
+
+            <div class="books-table">
+                <div class="table-header">
+                    <div class="col-book">Book Details</div>
+                    <div class="col-dates">Borrowed</div>
+                    <div class="col-dates">Due Date</div>
+                    <div class="col-days">Days Overdue</div>
+                    <div class="col-fine">Fine Amount</div>
+                </div>
+
+                @for (book of overdueBooks(); track book.bookId) {
+                <div class="table-row">
+                    <div class="col-book">
+                        <div class="book-info">
+                            <span class="book-id">{{ book.bookId }}</span>
+                            <h3>{{ book.book.title }}</h3>
+                            <p class="author">by {{ book.book.author }}</p>
+                        </div>
+                    </div>
+                    <div class="col-dates">
+                        <span class="date">{{ book.borrowedDate | date: 'MMM d, y' }}</span>
+                    </div>
+                    <div class="col-dates">
+                        <span class="date overdue">{{ book.dueDate | date: 'MMM d, y' }}</span>
+                    </div>
+                    <div class="col-days">
+                        <span class="days-badge">{{ book.daysOverdue }} {{ book.daysOverdue === 1 ? 'day' : 'days'
+                            }}</span>
+                    </div>
+                    <div class="col-fine">
+                        <span class="fine-amount">{{ formatCurrency(book.fineAmount) }}</span>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div class="payment-section">
+            <div class="payment-card">
+                <h2>Payment Summary</h2>
+
+                <div class="summary-row">
+                    <span>Total Books Overdue:</span>
+                    <strong>{{ overdueBooks().length }}</strong>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Total Amount Due:</span>
+                    <strong class="total-amount">{{ formatCurrency(totalFineAmount()) }}</strong>
+                </div>
+
+                <div class="divider"></div>
+
+                <h3>Select Payment Method</h3>
+                <div class="payment-methods">
+                    <label class="payment-option" [class.selected]="selectedPaymentMethod() === PaymentMethod.CARD">
+                        <input type="radio" name="paymentMethod" [value]="PaymentMethod.CARD"
+                            [checked]="selectedPaymentMethod() === PaymentMethod.CARD"
+                            (change)="selectPaymentMethod(PaymentMethod.CARD)" />
+                        <div class="option-content">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                <line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                            <span>Credit/Debit Card</span>
+                        </div>
+                    </label>
+
+                    <label class="payment-option" [class.selected]="selectedPaymentMethod() === PaymentMethod.UPI">
+                        <input type="radio" name="paymentMethod" [value]="PaymentMethod.UPI"
+                            [checked]="selectedPaymentMethod() === PaymentMethod.UPI"
+                            (change)="selectPaymentMethod(PaymentMethod.UPI)" />
+                        <div class="option-content">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>UPI</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Card Payment Details Form -->
+                @if (selectedPaymentMethod() === PaymentMethod.CARD) {
+                <div class="payment-details-form">
+                    <h4>Card Details</h4>
+
+                    <div class="form-group">
+                        <label for="cardNumber">Card Number</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" [value]="cardNumber()"
+                            (input)="formatCardNumber($event)" maxlength="19"
+                            [class.error]="formErrors()['cardNumber']" />
+                        @if (formErrors()['cardNumber']) {
+                        <span class="error-text">{{ formErrors()['cardNumber'] }}</span>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardholderName">Cardholder Name</label>
+                        <input type="text" id="cardholderName" placeholder="John Doe" [ngModel]="cardholderName()"
+                            (ngModelChange)="cardholderName.set($event)"
+                            [class.error]="formErrors()['cardholderName']" />
+                        @if (formErrors()['cardholderName']) {
+                        <span class="error-text">{{ formErrors()['cardholderName'] }}</span>
+                        }
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group expiry-group">
+                            <label>Expiry Date</label>
+                            <div class="expiry-selects">
+                                <select [ngModel]="expiryMonth()" (ngModelChange)="expiryMonth.set($event)"
+                                    [class.error]="formErrors()['expiry']">
+                                    <option value="">MM</option>
+                                    @for (month of expiryMonths; track month) {
+                                    <option [value]="month">{{ month }}</option>
+                                    }
+                                </select>
+                                <span class="expiry-separator">/</span>
+                                <select [ngModel]="expiryYear()" (ngModelChange)="expiryYear.set($event)"
+                                    [class.error]="formErrors()['expiry']">
+                                    <option value="">YY</option>
+                                    @for (year of expiryYears; track year) {
+                                    <option [value]="year">{{ year }}</option>
+                                    }
+                                </select>
+                            </div>
+                            @if (formErrors()['expiry']) {
+                            <span class="error-text">{{ formErrors()['expiry'] }}</span>
+                            }
+                        </div>
+
+                        <div class="form-group cvv-group">
+                            <label for="cvv">CVV</label>
+                            <input type="password" id="cvv" placeholder="•••" maxlength="4" [ngModel]="cvv()"
+                                (ngModelChange)="cvv.set($event)" [class.error]="formErrors()['cvv']" />
+                            @if (formErrors()['cvv']) {
+                            <span class="error-text">{{ formErrors()['cvv'] }}</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                }
+
+                <!-- UPI Payment Details Form -->
+                @if (selectedPaymentMethod() === PaymentMethod.UPI) {
+                <div class="payment-details-form">
+                    <h4>UPI Details</h4>
+
+                    <div class="form-group">
+                        <label for="upiId">UPI ID</label>
+                        <input type="text" id="upiId" placeholder="yourname@upi" [ngModel]="upiId()"
+                            (ngModelChange)="upiId.set($event)" [class.error]="formErrors()['upiId']" />
+                        <span class="hint-text">Enter your UPI ID (e.g., yourname@okicici, mobile@paytm)</span>
+                        @if (formErrors()['upiId']) {
+                        <span class="error-text">{{ formErrors()['upiId'] }}</span>
+                        }
+                    </div>
+                </div>
+                }
+
+                <div class="info-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Partial payments are not allowed. You must pay all fines to continue borrowing.</span>
+                </div>
+
+                <button class="btn-pay" [disabled]="!hasOverdueBooks() || isProcessingPayment()"
+                    (click)="processPayment()">
+                    @if (isProcessingPayment()) {
+                    <span class="btn-spinner"></span>
+                    <span>Processing Payment...</span>
+                    } @else {
+                    <span>Pay {{ formatCurrency(totalFineAmount()) }}</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

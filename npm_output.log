@@ -1,0 +1,103 @@
+
+> library-management@0.0.0 start
+> ng serve
+
+❯ Building...
+✔ Building...
+Browser bundles
+Initial chunk files  | Names            |  Raw size
+main.js              | main             |   4.18 kB |
+styles.css           | styles           |   3.23 kB |
+chunk-VUJOFXKG.js    | -                | 938 bytes |
+
+                     | Initial total    |   8.35 kB
+
+Lazy chunk files     | Names            |  Raw size
+chunk-WLQFV45N.js    | books            |  87.81 kB |
+chunk-OQW4BRZV.js    | fines            |  68.02 kB |
+chunk-ZSX2OKW7.js    | complaints       |  67.51 kB |
+chunk-PZ77QNTK.js    | -                |  41.88 kB |
+chunk-RPQDS2UL.js    | payment-receipt  |  37.31 kB |
+chunk-BYP6HQRE.js    | register         |  35.89 kB |
+chunk-X5LDEWA7.js    | profile          |  34.67 kB |
+chunk-QLWCKBGJ.js    | layout-main      |  32.11 kB |
+chunk-36YLB5HC.js    | reservations     |  25.61 kB |
+chunk-2EBYQYK4.js    | payment-history  |  25.18 kB |
+chunk-O2NKY2MU.js    | home             |  17.37 kB |
+chunk-UM3G5HZD.js    | login            |  11.69 kB |
+chunk-NW6FHMW5.js    | -                |   9.17 kB |
+chunk-46EEWDCW.js    | layout-auth      |   9.07 kB |
+chunk-QPLURF7P.js    | -                |   7.93 kB |
+...and 2 more lazy chunks files. Use "--verbose" to show all the files.
+
+
+Server bundles
+Initial chunk files  | Names            |  Raw size
+main.server.mjs      | main.server      |   5.54 kB |
+server.mjs           | server           |   1.81 kB |
+chunk-54EZUNS5.mjs   | -                | 972 bytes |
+polyfills.server.mjs | polyfills.server | 243 bytes |
+
+Lazy chunk files     | Names            |  Raw size
+chunk-TLY7XQI5.mjs   | books            |  87.85 kB |
+chunk-WG5BH7OI.mjs   | fines            |  68.06 kB |
+chunk-RADX6GP5.mjs   | complaints       |  67.54 kB |
+chunk-ADUCXLUA.mjs   | -                |  41.91 kB |
+chunk-X43JR523.mjs   | payment-receipt  |  37.35 kB |
+chunk-WLTRFEQ6.mjs   | register         |  35.93 kB |
+chunk-XON5GIWF.mjs   | profile          |  34.71 kB |
+chunk-IC7HINNW.mjs   | layout-main      |  32.15 kB |
+chunk-DIYRMW44.mjs   | reservations     |  25.65 kB |
+chunk-6R5C5S64.mjs   | payment-history  |  25.22 kB |
+chunk-YKH7PSUZ.mjs   | home             |  17.41 kB |
+chunk-7SSKHRWZ.mjs   | login            |  11.73 kB |
+chunk-KQ4BQTTJ.mjs   | -                |   9.20 kB |
+chunk-J5FVBBJX.mjs   | layout-auth      |   9.11 kB |
+chunk-LJY4IE6V.mjs   | -                |   7.97 kB |
+...and 2 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [6.675 seconds] - 2026-01-13T15:25:24.863Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4200/
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Browser bundles
+Initial chunk files | Names       | Raw size
+main.js             | main        |  4.18 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-5EM3MKD4.js   | register    | 36.91 kB |
+
+
+Server bundles
+Initial chunk files | Names       | Raw size
+main.server.mjs     | main.server |  5.54 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-763GY44P.mjs  | register    | 36.95 kB |
+
+Application bundle generation complete. [8.344 seconds] - 2026-01-14T14:57:38.360Z
+
+Component update sent to client(s).
+❯ Changes detected. Rebuilding...
+✔ Changes detected. Rebuilding...
+Browser bundles
+Initial chunk files | Names       | Raw size
+main.js             | main        |  4.18 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-J4324ODH.js   | register    | 36.64 kB |
+
+
+Server bundles
+Initial chunk files | Names       | Raw size
+main.server.mjs     | main.server |  5.54 kB |
+
+Lazy chunk files    | Names       | Raw size
+chunk-NJSF3TA7.mjs  | register    | 36.68 kB |
+
+Application bundle generation complete. [0.804 seconds] - 2026-01-14T14:57:48.340Z
+
+Component update sent to client(s).

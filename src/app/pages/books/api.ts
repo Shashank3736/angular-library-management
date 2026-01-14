@@ -1,6 +1,6 @@
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook } from './models';
+import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult } from './models';
 
 /**
  * Mock book data - you can easily update this in the future
@@ -140,11 +140,14 @@ export class BookApiService {
     /**
      * Search books based on provided filters
      * @param filters - Search criteria (author, title, category, bookId)
-     * @returns Observable of filtered books
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of filtered books
      */
-    static searchBooks(filters: BookSearchFilters): Observable<Book[]> {
+    static searchBooks(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        const filtered = this.filterBooks(filters);
+        const paginated = this.paginate(filtered, pageRequest);
         // Simulate network delay (300ms)
-        return of(this.filterBooks(filters)).pipe(delay(300));
+        return of(paginated).pipe(delay(300));
     }
 
     /**
@@ -159,10 +162,12 @@ export class BookApiService {
 
     /**
      * Get all books
-     * @returns Observable of all books
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of all books
      */
-    static getAllBooks(): Observable<Book[]> {
-        return of([...MOCK_BOOKS]).pipe(delay(300));
+    static getAllBooks(pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        const paginated = this.paginate([...MOCK_BOOKS], pageRequest);
+        return of(paginated).pipe(delay(300));
     }
 
     /**
@@ -207,6 +212,31 @@ export class BookApiService {
     }
 
     /**
+     * Paginate the results
+     * @param items - Array of items to paginate
+     * @param pageRequest - Pagination parameters
+     * @returns PageResult containing the slice of items and metadata
+     */
+    private static paginate<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
+        const page = pageRequest?.page || 0;
+        const size = pageRequest?.size || 1000; // Default to return all if no pagination
+        const totalElements = items.length;
+        const totalPages = Math.ceil(totalElements / size);
+
+        const startIndex = page * size;
+        const endIndex = Math.min(startIndex + size, totalElements);
+        const content = items.slice(startIndex, endIndex);
+
+        return {
+            content,
+            totalElements,
+            totalPages,
+            size,
+            number: page
+        };
+    }
+
+    /**
      * Get the set of book IDs borrowed by the current user
      * @returns Observable of borrowed book IDs
      */
@@ -220,6 +250,14 @@ export class BookApiService {
      */
     static getUserBorrowedBooks(): Observable<BorrowedBook[]> {
         return of([...USER_BORROWED_BOOKS]).pipe(delay(200));
+    }
+
+    /**
+     * Get the history of books borrowed by the current user
+     * @returns Observable of borrowed books history
+     */
+    static getUserBorrowHistory(): Observable<BorrowedBook[]> {
+        return of([...USER_BORROW_HISTORY]).pipe(delay(200));
     }
 
     /**
@@ -238,6 +276,13 @@ export class BookApiService {
      * @returns Observable of borrow result
      */
     static borrowBook(bookId: string): Observable<BorrowResult> {
+        // Import FineApiService dynamically to avoid circular dependencies
+        // In a real app, this would be handled by dependency injection
+        // For now, we'll use a simple check
+
+        // Check if user has unpaid fines (this should be called from the component level)
+        // The component should check before calling this method
+
         // Check if already borrowed by user
         if (USER_BORROWED_BOOKS.some(b => b.bookId === bookId)) {
             return of({
@@ -291,3 +336,18 @@ export class BookApiService {
  */
 const USER_BORROWED_BOOKS: BorrowedBook[] = [];
 
+/**
+ * Mock data for book borrowing history
+ */
+const USER_BORROW_HISTORY: BorrowedBook[] = [
+    {
+        bookId: 'B001',
+        borrowedDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days ago
+        returnedDate: new Date(Date.now() - 16 * 24 * 60 * 60 * 1000).toISOString() // 16 days ago
+    },
+    {
+        bookId: 'B003',
+        borrowedDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(), // 60 days ago
+        returnedDate: new Date(Date.now() - 53 * 24 * 60 * 60 * 1000).toISOString() // 53 days ago
+    }
+];

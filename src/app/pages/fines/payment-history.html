@@ -1,0 +1,90 @@
+<div class="payment-history-container">
+    <div class="header">
+        <h1>Payment History</h1>
+        <p class="subtitle">View your past fine payments and receipts</p>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading payment history...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="alert alert-error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading() && paymentHistory().length === 0) {
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5">
+            <path d="M3 3h18v18H3zM9 9l6 6m0-6l-6 6"></path>
+        </svg>
+        <h2>No Payment History</h2>
+        <p>You haven't made any fine payments yet.</p>
+        <button class="btn-primary" (click)="goToFines()">Check Fines</button>
+    </div>
+    }
+
+    <!-- Payment History List -->
+    @if (!isLoading() && paymentHistory().length > 0) {
+    <div class="history-list">
+        @for (payment of paymentHistory(); track payment.paymentId) {
+        <div class="payment-card">
+            <div class="card-header">
+                <div class="payment-info">
+                    <h3>Receipt #{{ payment.receiptNumber }}</h3>
+                    <p class="date">{{ payment.paymentDate | date: 'MMM d, y, h:mm a' }}</p>
+                </div>
+                <div class="payment-amount">
+                    <span class="amount">{{ formatCurrency(payment.totalAmount) }}</span>
+                    <span class="status">Paid</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-row">
+                    <span class="label">Transaction ID:</span>
+                    <span class="value">{{ payment.transactionId }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment Method:</span>
+                    <span class="value">{{ getPaymentMethodName(payment.paymentMethod) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Books Paid:</span>
+                    <span class="value">{{ payment.fineIds.length }} {{ payment.fineIds.length === 1 ? 'book' : 'books'
+                        }}</span>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button class="btn-receipt" (click)="viewReceipt(payment.paymentId)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>View Receipt</span>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>

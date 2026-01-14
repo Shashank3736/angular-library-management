@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { FormInput, Button, Alert } from '../../shared';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ import { FormInput, Button, Alert } from '../../shared';
 export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   protected readonly isSubmitting = signal(false);
   protected readonly submitSuccess = signal(false);
@@ -42,13 +44,21 @@ export class Login {
     this.isSubmitting.set(true);
     this.loginError.set(null);
 
-    // Simulate API call
+    // Simulate API delay
     setTimeout(() => {
+      const { email, password } = this.loginForm.getRawValue();
+      const result = this.authService.login(email, password);
+
       this.isSubmitting.set(false);
-      this.submitSuccess.set(true);
-      console.log('Login data:', this.loginForm.value);
-      // Navigate to home page after successful login
-      this.router.navigate(['/']);
-    }, 1500);
+
+      if (result.success) {
+        this.submitSuccess.set(true);
+        console.log('Login successful for:', email);
+        // Navigate to home page after successful login
+        this.router.navigate(['/']);
+      } else {
+        this.loginError.set(result.error || 'Login failed. Please try again.');
+      }
+    }, 800);
   }
 }

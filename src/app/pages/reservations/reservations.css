@@ -1,0 +1,163 @@
+.reservations-container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 32px;
+}
+
+.title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: #4a5568;
+}
+
+.section {
+    margin-bottom: 48px;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.book-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.book-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.book-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.book-id {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #718096;
+    background: #f7fafc;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-active {
+    background-color: #e6fffa;
+    color: #2c7a7b;
+}
+
+.status-returned {
+    background-color: #ebf8ff;
+    color: #2b6cb0;
+}
+
+.book-content {
+    margin-bottom: 20px;
+}
+
+.book-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.book-detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #4a5568;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+    color: #718096;
+}
+
+.date-info {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #edf2f7;
+    font-size: 0.875rem;
+}
+
+.date-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    color: #4a5568;
+}
+
+.date-label {
+    font-weight: 500;
+    color: #718096;
+}
+
+.date-value {
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 2px dashed #cbd5e0;
+}
+
+.empty-icon {
+    color: #a0aec0;
+    margin-bottom: 16px;
+}
+
+.empty-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 8px;
+}
+
+.empty-message {
+    color: #718096;
+}

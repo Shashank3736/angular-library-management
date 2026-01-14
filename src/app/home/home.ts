@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
     selector: 'app-home',
@@ -8,5 +9,9 @@ import { Component } from '@angular/core';
     styleUrl: './home.css',
 })
 export class Home {
-    memberName = 'John Doe';
+    private readonly authService = inject(AuthService);
+
+    /** Get member name from authenticated user or default */
+    readonly memberName = computed(() => this.authService.currentUser()?.name ?? 'Guest');
 }
+

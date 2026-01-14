@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../auth/auth.service';
 
 interface NavLink {
   label: string;
@@ -14,22 +15,23 @@ interface NavLink {
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  /** Navigation links displayed in the navbar */
+  private readonly authService = inject(AuthService);
+
   readonly navLinks: NavLink[] = [
     { label: 'Home', path: '/' },
     { label: 'View Books', path: '/books' },
-    { label: 'Borrow Books', path: '/borrow' },
     { label: 'Borrowed And Returned Books', path: '/reservations' },
+    { label: 'Fines', path: '/fines' },
+    { label: 'Payment History', path: '/payment-history' },
     { label: 'Donate Books', path: '/donate' },
     { label: 'Register Complaint', path: '/complaints' },
-    { label: 'Profile', path: '/profile' },
   ];
 
   /** Library name displayed in the navbar */
   readonly libraryName = 'Library Management';
 
-  /** Current user state - null means not logged in */
-  readonly currentUser = signal<{ name: string } | null>(null);
+  /** Current user from AuthService */
+  readonly currentUser = computed(() => this.authService.currentUser());
 
   /** Controls mobile menu visibility */
   readonly isMobileMenuOpen = signal(false);
@@ -51,3 +53,4 @@ export class Navbar {
     this.isMobileMenuOpen.update(open => !open);
   }
 }
+
