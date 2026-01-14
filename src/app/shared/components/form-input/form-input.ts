@@ -30,15 +30,9 @@ export class FormInput {
   /** Error messages map: { errorKey: message } */
   readonly errorMessages = input<Record<string, string>>({});
 
-  /** Whether the input should show error state on dirty (while typing) */
-  readonly showErrorOnDirty = input<boolean>(false);
-
   /** Whether the input should show error state */
   get showError(): boolean {
     const ctrl = this.control();
-    if (this.showErrorOnDirty()) {
-      return ctrl.invalid && (ctrl.touched || ctrl.dirty);
-    }
     return ctrl.invalid && ctrl.touched;
   }
 

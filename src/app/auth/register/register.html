@@ -8,27 +8,25 @@
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form" novalidate>
         <!-- Member Name -->
         <app-form-input inputId="memberName" label="Member Name" type="text" placeholder="Enter your full name"
-            autocomplete="name" [control]="registerForm.controls.memberName" [errorMessages]="memberNameErrors"
-            [showErrorOnDirty]="true" />
+            autocomplete="name" [control]="registerForm.controls.memberName" [errorMessages]="memberNameErrors" />
 
         <!-- Email -->
         <app-form-input inputId="email" label="Email Address" type="email" placeholder="you@example.com"
-            autocomplete="email" [control]="registerForm.controls.email" [errorMessages]="emailErrors"
-            [showErrorOnDirty]="true" />
+            autocomplete="email" [control]="registerForm.controls.email" [errorMessages]="emailErrors" />
 
         <!-- Mobile Number -->
         <fieldset class="form-fieldset">
             <legend class="fieldset-legend">Mobile Number</legend>
             <div class="mobile-number-row">
+                <div class="country-code-wrapper">
+                    <app-form-select inputId="countryCode" label="Country Code" [options]="countryCodes"
+                        placeholder="Code" [control]="registerForm.controls.countryCode"
+                        [errorMessages]="countryCodeErrors" />
+                </div>
                 <div class="mobile-input-wrapper">
-                    <div class="country-code-group">
-                        <label class="country-code-label">Code</label>
-                        <span class="country-code-text">+91</span>
-                    </div>
-                    <app-form-input class="mobile-input-field" inputId="mobileNumber" label="Number" type="tel"
-                        placeholder="Enter 10-digit mobile number" autocomplete="tel"
-                        [control]="registerForm.controls.mobileNumber" [errorMessages]="mobileNumberErrors"
-                        [showErrorOnDirty]="true" />
+                    <app-form-input inputId="mobileNumber" label="Number" type="tel"
+                        placeholder="Enter mobile number (8-10 digits)" autocomplete="tel"
+                        [control]="registerForm.controls.mobileNumber" [errorMessages]="mobileNumberErrors" />
                 </div>
             </div>
         </fieldset>
@@ -39,19 +37,23 @@
             <div class="address-fields">
                 <app-form-input inputId="addressLine1" label="Address Line 1" type="text"
                     placeholder="Street address, house number" autocomplete="address-line1"
-                    [control]="registerForm.controls.addressLine1" [errorMessages]="addressErrors"
-                    [showErrorOnDirty]="true" />
+                    [control]="registerForm.controls.addressLine1" [errorMessages]="addressErrors" />
 
                 <app-form-input inputId="addressLine2" label="Address Line 2 (Optional)" type="text"
                     placeholder="Apartment, suite, unit, etc." autocomplete="address-line2"
-                    [control]="registerForm.controls.addressLine2" [errorMessages]="{}"
-                    [showErrorOnDirty]="true" />
+                    [control]="registerForm.controls.addressLine2" [errorMessages]="{}" />
 
                 <div class="address-row">
+                    <app-form-input inputId="city" label="City" type="text" placeholder="City" autocomplete="locality"
+                        [control]="registerForm.controls.city" [errorMessages]="cityErrors" />
+
+                    <app-form-input inputId="state" label="State" type="text" placeholder="State"
+                        autocomplete="address-level1" [control]="registerForm.controls.state"
+                        [errorMessages]="stateErrors" />
+
                     <app-form-input inputId="pincode" label="Pincode" type="text" placeholder="Pincode"
                         autocomplete="postal-code" [control]="registerForm.controls.pincode"
-                        [errorMessages]="pincodeErrors"
-                        [showErrorOnDirty]="true" />
+                        [errorMessages]="pincodeErrors" />
                 </div>
             </div>
             @if (!isAddressValid && registerForm.controls.addressLine1.touched) {
@@ -62,8 +64,7 @@
         <!-- Date of Birth -->
         <div class="dob-wrapper">
             <app-form-input inputId="dateOfBirth" label="Date of Birth" type="date"
-                [control]="registerForm.controls.dateOfBirth" [errorMessages]="dateOfBirthErrors"
-                [showErrorOnDirty]="true" />
+                [control]="registerForm.controls.dateOfBirth" [errorMessages]="dateOfBirthErrors" />
             <p class="field-hint">You must be at least 14 years old to register.</p>
         </div>
 
@@ -73,14 +74,12 @@
             <div class="password-fields">
                 <app-form-input inputId="password" label="Password" type="password" placeholder="Create a password"
                     autocomplete="new-password" [control]="registerForm.controls.password"
-                    [errorMessages]="passwordErrors"
-                    [showErrorOnDirty]="true" />
+                    [errorMessages]="passwordErrors" />
 
                 <div class="confirm-password-group">
                     <app-form-input inputId="confirmPassword" label="Confirm Password" type="password"
                         placeholder="Confirm your password" autocomplete="new-password"
-                        [control]="registerForm.controls.confirmPassword" [errorMessages]="confirmPasswordErrors"
-                        [showErrorOnDirty]="true" />
+                        [control]="registerForm.controls.confirmPassword" [errorMessages]="confirmPasswordErrors" />
                     @if (showPasswordMismatch) {
                     <span class="error-message" role="alert">Passwords do not match.</span>
                     }
@@ -99,8 +98,7 @@
 
                 <app-form-input inputId="secretAnswer" label="Your Answer" type="text" placeholder="Enter your answer"
                     autocomplete="off" [control]="registerForm.controls.secretAnswer"
-                    [errorMessages]="secretAnswerErrors"
-                    [showErrorOnDirty]="true" />
+                    [errorMessages]="secretAnswerErrors" />
             </div>
         </fieldset>
 

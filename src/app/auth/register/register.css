@@ -51,50 +51,16 @@
 
 /* Mobile Number Row */
 .mobile-number-row {
-    display: flex;
-    align-items: flex-start; /* Changed from center to flex-start to align with input top */
-    width: 100%;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--space-3);
     min-width: 0;
 }
 
+.country-code-wrapper,
 .mobile-input-wrapper {
-    display: flex;
-    align-items: flex-start; /* Changed from center to align text with input box */
-    gap: var(--space-2);
     width: 100%;
-}
-
-.country-code-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.country-code-label {
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    color: var(--color-slate-700);
-}
-
-.country-code-text {
-    font-size: 1rem;
-    color: var(--color-slate-700);
-    font-weight: 500;
-    white-space: nowrap;
-    /* Removed manual top padding as we now use flex column layout with label */
-    /* Add a subtle background or border to make it look like part of the group */
-    background-color: var(--color-slate-100);
-    border: 1px solid var(--color-slate-300);
-    border-radius: var(--radius-md);
-    padding: 0.5rem 0.75rem;
-    height: 42px; /* Match standard input height */
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-}
-
-.mobile-input-field {
-    flex: 1;
+    min-width: 0;
 }
 
 /* Address Fields */
@@ -246,11 +212,7 @@
 /* Mobile Responsive Design */
 @media (max-width: 640px) {
     .mobile-number-row {
-        flex-direction: column;
-    }
-
-    .mobile-input-wrapper {
-        flex-direction: row; /* Keep +91 and input side by side even on mobile */
+        grid-template-columns: 1fr;
     }
 
     .address-row {
