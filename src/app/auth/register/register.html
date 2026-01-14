@@ -21,7 +21,10 @@
             <legend class="fieldset-legend">Mobile Number</legend>
             <div class="mobile-number-row">
                 <div class="mobile-input-wrapper">
-                    <span class="country-code-text">+91</span>
+                    <div class="country-code-group">
+                        <label class="country-code-label">Code</label>
+                        <span class="country-code-text">+91</span>
+                    </div>
                     <app-form-input class="mobile-input-field" inputId="mobileNumber" label="Number" type="tel"
                         placeholder="Enter 10-digit mobile number" autocomplete="tel"
                         [control]="registerForm.controls.mobileNumber" [errorMessages]="mobileNumberErrors"
