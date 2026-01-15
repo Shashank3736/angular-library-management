@@ -208,24 +208,22 @@ export class Register {
     this.registerError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
-      const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
-        email: formValue.email,
-        password: formValue.password,
-        name: formValue.memberName,
-        countryCode: formValue.countryCode,
-        mobileNumber: formValue.mobileNumber,
-        addressLine1: formValue.addressLine1,
-        addressLine2: formValue.addressLine2,
-        city: '',
-        state: '',
-        pincode: formValue.pincode,
-        dateOfBirth: formValue.dateOfBirth,
-        secretQuestion: formValue.secretQuestion,
-        secretAnswer: formValue.secretAnswer,
-      });
-
+    const formValue = this.registerForm.getRawValue();
+    this.authService.register({
+      email: formValue.email,
+      password: formValue.password,
+      name: formValue.memberName,
+      countryCode: formValue.countryCode,
+      mobileNumber: formValue.mobileNumber,
+      addressLine1: formValue.addressLine1,
+      addressLine2: formValue.addressLine2,
+      city: '',
+      state: '',
+      pincode: formValue.pincode,
+      dateOfBirth: formValue.dateOfBirth,
+      secretQuestion: formValue.secretQuestion,
+      secretAnswer: formValue.secretAnswer,
+    }).then((result) => {
       this.isSubmitting.set(false);
 
       if (result.success) {
@@ -236,7 +234,7 @@ export class Register {
       } else {
         this.registerError.set(result.error || 'Registration failed. Please try again.');
       }
-    }, 800);
+    });
   }
 
   protected onReset(): void {

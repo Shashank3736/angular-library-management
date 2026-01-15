@@ -126,9 +126,7 @@ export class ForgotPassword {
 
     const { newPassword } = this.passwordForm.getRawValue();
 
-    setTimeout(() => {
-      const result = this.authService.resetPassword(this.verifiedEmail(), newPassword);
-
+    this.authService.resetPassword(this.verifiedEmail(), newPassword).then((result) => {
       this.isSubmitting.set(false);
 
       if (result.success) {
@@ -136,7 +134,7 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'Failed to reset password');
       }
-    }, 800);
+    });
   }
 
   protected navigateToLogin(): void {

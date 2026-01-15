@@ -45,10 +45,8 @@ export class Login {
     this.loginError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
-      const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
-
+    const { email, password } = this.loginForm.getRawValue();
+    this.authService.login(email, password).then((result) => {
       this.isSubmitting.set(false);
 
       if (result.success) {
@@ -59,6 +57,6 @@ export class Login {
       } else {
         this.loginError.set(result.error || 'Login failed. Please try again.');
       }
-    }, 800);
+    });
   }
 }

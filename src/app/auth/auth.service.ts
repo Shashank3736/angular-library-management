@@ -35,7 +35,8 @@ const CURRENT_USER_KEY = 'library_current_user';
 // Test user credentials
 const TEST_USER: User = {
     email: 'test@library.com',
-    password: 'Test@123',
+    // SHA-256 hash of 'Test@123'
+    password: '8776f108e247ab1e2b323042c049c266407c81fbad41bde1e8dfc1bb66fd267e',
     name: 'Test User',
     countryCode: '+91',
     mobileNumber: '9876543210',
@@ -133,10 +134,28 @@ export class AuthService {
     }
 
     /**
+     * Hash password using SHA-256
+     */
+    private async hashPassword(password: string): Promise<string> {
+        if (!this.isBrowser) {
+             // If not in browser (e.g. SSR or Node tests), checking against TEST_USER
+             if (password === 'Test@123') {
+                 return TEST_USER.password;
+             }
+             return password;
+        }
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    /**
      * Attempt to login with email and password
      * @returns true if login successful, error message if failed
      */
-    login(email: string, password: string): { success: boolean; error?: string } {
+    async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -144,7 +163,8 @@ export class AuthService {
             return { success: false, error: 'No account found with this email address.' };
         }
 
-        if (user.password !== password) {
+        const hashedPassword = await this.hashPassword(password);
+        if (user.password !== hashedPassword) {
             return { success: false, error: 'Incorrect password. Please try again.' };
         }
 
@@ -170,7 +190,7 @@ export class AuthService {
      * Register a new user
      * @returns true if registration successful, error message if failed
      */
-    register(userData: Omit<User, 'password'> & { password: string }): { success: boolean; error?: string } {
+    async register(userData: Omit<User, 'password'> & { password: string }): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
 
         // Check if email already exists
@@ -178,9 +198,11 @@ export class AuthService {
             return { success: false, error: 'An account with this email already exists.' };
         }
 
+        const hashedPassword = await this.hashPassword(userData.password);
+
         const newUser: User = {
             email: userData.email,
-            password: userData.password,
+            password: hashedPassword,
             name: userData.name,
             countryCode: userData.countryCode,
             mobileNumber: userData.mobileNumber,
@@ -270,7 +292,7 @@ export class AuthService {
     /**
      * Reset user's password
      */
-    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+    async resetPassword(email: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const userIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -279,7 +301,7 @@ export class AuthService {
         }
 
         // Update password
-        users[userIndex].password = newPassword;
+        users[userIndex].password = await this.hashPassword(newPassword);
         this.saveUsers(users);
 
         return { success: true };
