@@ -24,7 +24,14 @@ export class ForgotPassword {
 
   // Step 1: Email Form
   protected readonly emailForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+      ],
+    ],
   });
 
   protected readonly emailErrors: Record<string, string> = {
@@ -43,15 +50,18 @@ export class ForgotPassword {
   };
 
   // Step 3: Password Reset Form
-  protected readonly passwordForm = this.fb.nonNullable.group({
-    newPassword: ['', [Validators.required, Validators.minLength(6)]],
-    confirmPassword: ['', [Validators.required]],
-  }, { validators: this.passwordMatchValidator });
+  protected readonly passwordForm = this.fb.nonNullable.group(
+    {
+      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: this.passwordMatchValidator },
+  );
 
   protected readonly passwordErrors: Record<string, string> = {
     required: 'Password is required',
     minlength: 'Password must be at least 6 characters',
-    passwordMismatch: 'Passwords do not match'
+    passwordMismatch: 'Passwords do not match',
   };
 
   private passwordMatchValidator(g: any) {
@@ -111,14 +121,14 @@ export class ForgotPassword {
     }, 800);
   }
 
-  protected onPasswordSubmit(): void {
+  protected async onPasswordSubmit(): Promise<void> {
     if (this.passwordForm.invalid) {
-        // Handle cross-field validation error for confirmPassword
-        if (this.passwordForm.errors?.['passwordMismatch']) {
-             this.passwordForm.controls.confirmPassword.setErrors({ passwordMismatch: true });
-        }
-        this.passwordForm.markAllAsTouched();
-        return;
+      // Handle cross-field validation error for confirmPassword
+      if (this.passwordForm.errors?.['passwordMismatch']) {
+        this.passwordForm.controls.confirmPassword.setErrors({ passwordMismatch: true });
+      }
+      this.passwordForm.markAllAsTouched();
+      return;
     }
 
     this.isSubmitting.set(true);
@@ -126,8 +136,8 @@ export class ForgotPassword {
 
     const { newPassword } = this.passwordForm.getRawValue();
 
-    setTimeout(() => {
-      const result = this.authService.resetPassword(this.verifiedEmail(), newPassword);
+    try {
+      const result = await this.authService.resetPassword(this.verifiedEmail(), newPassword);
 
       this.isSubmitting.set(false);
 
@@ -136,7 +146,10 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'Failed to reset password');
       }
-    }, 800);
+    } catch (error) {
+      this.isSubmitting.set(false);
+      this.stepError.set('An unexpected error occurred. Please try again.');
+    }
   }
 
   protected navigateToLogin(): void {

@@ -31,35 +31,35 @@ describe('Register', () => {
   });
 
   it('should not have city and state fields in the form', () => {
-     // Check that the form group does not contain city and state controls.
-     // Since the component is strongly typed, we can check the 'controls' property directly if accessible
-     // or check the getRawValue() or just 'contains' on the abstract control if possible.
-     // However, in the TS file we removed them from the group definition.
-     // We can try to get them and expect it to be undefined or check keys.
+    // Check that the form group does not contain city and state controls.
+    // Since the component is strongly typed, we can check the 'controls' property directly if accessible
+    // or check the getRawValue() or just 'contains' on the abstract control if possible.
+    // However, in the TS file we removed them from the group definition.
+    // We can try to get them and expect it to be undefined or check keys.
 
-     const formGroup = component['registerForm'];
-     expect(formGroup.contains('city')).toBeFalsy();
-     expect(formGroup.contains('state')).toBeFalsy();
+    const formGroup = component['registerForm'];
+    expect(formGroup.contains('city')).toBeFalsy();
+    expect(formGroup.contains('state')).toBeFalsy();
   });
 
   it('should validate mobile number pattern', () => {
-      const mobileControl = component['registerForm'].controls.mobileNumber;
+    const mobileControl = component['registerForm'].controls.mobileNumber;
 
-      // Invalid: too short
-      mobileControl.setValue('123');
-      expect(mobileControl.valid).toBeFalsy();
+    // Invalid: too short
+    mobileControl.setValue('123');
+    expect(mobileControl.valid).toBeFalsy();
 
-      // Invalid: not starting with 6,7,8,9
-      mobileControl.setValue('5123456789');
-      expect(mobileControl.valid).toBeFalsy();
+    // Invalid: not starting with 6,7,8,9
+    mobileControl.setValue('5123456789');
+    expect(mobileControl.valid).toBeFalsy();
 
-      // Valid: starts with 9, 10 digits
-      mobileControl.setValue('9876543210');
-      expect(mobileControl.valid).toBeTruthy();
+    // Valid: starts with 9, 10 digits
+    mobileControl.setValue('9876543210');
+    expect(mobileControl.valid).toBeTruthy();
 
-       // Valid: starts with 6, 10 digits
-      mobileControl.setValue('6876543210');
-      expect(mobileControl.valid).toBeTruthy();
+    // Valid: starts with 6, 10 digits
+    mobileControl.setValue('6876543210');
+    expect(mobileControl.valid).toBeTruthy();
   });
 
   it('should set showErrorOnDirty to true for inputs', () => {

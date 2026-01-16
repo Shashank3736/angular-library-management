@@ -2,45 +2,46 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DonationsComponent } from './donations';
 import { DonationsApiService } from './api';
 import { of } from 'rxjs';
-import { CreateDonationRequest, Donation } from './models';
+import { Donation } from './models';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('DonationsComponent', () => {
   let component: DonationsComponent;
   let fixture: ComponentFixture<DonationsComponent>;
+  let apiServiceSpy: { getDonations: any; createDonation: any };
 
   const mockDonations: Donation[] = [
     {
-        id: 'D001',
-        bookTitle: 'Test Book 1',
-        author: 'Author 1',
-        condition: 'Good',
-        quantity: 1,
-        status: 'Pending',
-        submissionDate: '2023-01-01T00:00:00.000Z'
-    }
+      id: 'D001',
+      bookTitle: 'Test Book 1',
+      author: 'Author 1',
+      condition: 'Good',
+      quantity: 1,
+      status: 'Pending',
+      submissionDate: '2023-01-01T00:00:00.000Z',
+    },
   ];
 
   beforeEach(async () => {
-    vi.spyOn(DonationsApiService, 'getDonations').mockReturnValue(of(mockDonations));
-    vi.spyOn(DonationsApiService, 'createDonation').mockImplementation((req) => of({
-      id: 'D999',
-      ...req,
-      status: 'Pending',
-      submissionDate: new Date().toISOString()
-    } as Donation));
+    apiServiceSpy = {
+      getDonations: vi.fn().mockReturnValue(of(mockDonations)),
+      createDonation: vi.fn().mockImplementation((req) =>
+        of({
+          id: 'D999',
+          ...req,
+          status: 'Pending',
+          submissionDate: new Date().toISOString(),
+        }),
+      ),
+    };
 
     await TestBed.configureTestingModule({
-      imports: [DonationsComponent, NoopAnimationsModule]
-    })
-    .compileComponents();
+      imports: [DonationsComponent, NoopAnimationsModule],
+      providers: [{ provide: DonationsApiService, useValue: apiServiceSpy }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DonationsComponent);
     component = fixture.componentInstance;
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -50,44 +51,48 @@ describe('DonationsComponent', () => {
 
   it('should load donations on init', () => {
     fixture.detectChanges();
-    expect(component.donations.length).toBe(1);
-    expect(component.donations[0].bookTitle).toBe('Test Book 1');
+    // Assuming donations is a signal based on error log
+    expect(component.donations().length).toBe(1);
+    expect(component.donations()[0].bookTitle).toBe('Test Book 1');
   });
 
   it('should toggle form visibility', () => {
-    fixture.detectChanges(); // Init state check
-    expect(component.showForm).toBeFalsy();
+    fixture.detectChanges();
+    expect(component.showForm()).toBeFalsy(); // Assuming signal
 
     component.openForm();
-    expect(component.showForm).toBeTruthy();
+    fixture.detectChanges();
+    expect(component.showForm()).toBeTruthy();
 
     component.closeForm();
-    expect(component.showForm).toBeFalsy();
-    // We avoid calling fixture.detectChanges() repeatedly here to avoid NG0100
-    // in this specific test environment setup, as we are testing logic.
+    fixture.detectChanges();
+    expect(component.showForm()).toBeFalsy();
   });
 
   it('should submit a valid donation without file', () => {
     fixture.detectChanges();
     component.openForm();
+    fixture.detectChanges();
 
     component.donationForm.patchValue({
       bookTitle: 'New Book',
       author: 'New Author',
       condition: 'New',
-      quantity: 1
+      quantity: 1,
     });
 
     component.onSubmit();
 
-    expect(DonationsApiService.createDonation).toHaveBeenCalledWith(expect.objectContaining({
+    expect(apiServiceSpy.createDonation).toHaveBeenCalledWith(
+      expect.objectContaining({
         bookTitle: 'New Book',
         author: 'New Author',
         condition: 'New',
-        quantity: 1
-    }));
-    expect(component.successMessage).toBeTruthy();
-    expect(component.showForm).toBeFalsy();
+        quantity: 1,
+      }),
+    );
+    expect(component.successMessage()).toBeTruthy(); // Assuming signal
+    expect(component.showForm()).toBeFalsy();
   });
 
   it('should handle file selection', () => {
@@ -99,8 +104,8 @@ describe('DonationsComponent', () => {
 
     component.onFileSelected(event);
 
-    expect(component.selectedFile).toBe(file);
-    expect(component.fileError).toBeNull();
+    expect(component.selectedFile()).toBe(file); // Assuming signal
+    expect(component.fileError()).toBeNull(); // Assuming signal
   });
 
   it('should reject invalid file types', () => {
@@ -112,7 +117,7 @@ describe('DonationsComponent', () => {
 
     component.onFileSelected(event);
 
-    expect(component.selectedFile).toBeNull();
-    expect(component.fileError).toContain('Only images are supported');
+    expect(component.selectedFile()).toBeNull();
+    expect(component.fileError()).toContain('Only images are supported');
   });
 });

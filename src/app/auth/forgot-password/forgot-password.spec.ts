@@ -16,9 +16,9 @@ describe('ForgotPassword', () => {
 
   beforeEach(async () => {
     authServiceSpy = {
-        getUserSecurityQuestion: vi.fn(),
-        verifySecretAnswer: vi.fn(),
-        resetPassword: vi.fn()
+      getUserSecurityQuestion: vi.fn(),
+      verifySecretAnswer: vi.fn(),
+      resetPassword: vi.fn(),
     };
 
     eventsSubject = new Subject<any>();
@@ -26,11 +26,11 @@ describe('ForgotPassword', () => {
     // RouterLink directive uses createUrlTree, serializeUrl, and url.
     // It also subscribes to router.events
     routerSpy = {
-        navigate: vi.fn(),
-        createUrlTree: vi.fn().mockReturnValue({} as UrlTree),
-        serializeUrl: vi.fn().mockReturnValue(''),
-        url: '/',
-        events: eventsSubject.asObservable()
+      navigate: vi.fn(),
+      createUrlTree: vi.fn().mockReturnValue({} as UrlTree),
+      serializeUrl: vi.fn().mockReturnValue(''),
+      url: '/',
+      events: eventsSubject.asObservable(),
     };
 
     await TestBed.configureTestingModule({
@@ -38,8 +38,8 @@ describe('ForgotPassword', () => {
       providers: [
         { provide: AuthService, useValue: authServiceSpy },
         { provide: Router, useValue: routerSpy },
-        { provide: ActivatedRoute, useValue: {} }
-      ]
+        { provide: ActivatedRoute, useValue: {} },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForgotPassword);
@@ -57,18 +57,21 @@ describe('ForgotPassword', () => {
   });
 
   it('should validate email format', () => {
-      const emailControl = (component as any).emailForm.controls.email;
-      emailControl.setValue('invalid-email');
-      expect(emailControl.valid).toBeFalsy();
+    const emailControl = (component as any).emailForm.controls.email;
+    emailControl.setValue('invalid-email');
+    expect(emailControl.valid).toBeFalsy();
 
-      emailControl.setValue('valid@example.com');
-      expect(emailControl.valid).toBeTruthy();
+    emailControl.setValue('valid@example.com');
+    expect(emailControl.valid).toBeTruthy();
   });
 
   it('should move to step 2 on valid email submission', () => {
     vi.useFakeTimers();
 
-    authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: true, question: 'Pet name?' });
+    authServiceSpy.getUserSecurityQuestion.mockReturnValue({
+      success: true,
+      question: 'Pet name?',
+    });
 
     const emailControl = (component as any).emailForm.controls.email;
     emailControl.setValue('test@example.com');
@@ -90,7 +93,10 @@ describe('ForgotPassword', () => {
   it('should show error on invalid email submission', () => {
     vi.useFakeTimers();
 
-    authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: false, error: 'User not found' });
+    authServiceSpy.getUserSecurityQuestion.mockReturnValue({
+      success: false,
+      error: 'User not found',
+    });
 
     const emailControl = (component as any).emailForm.controls.email;
     emailControl.setValue('unknown@example.com');

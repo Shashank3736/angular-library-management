@@ -94,10 +94,7 @@ export class Register {
       ],
     ],
     countryCode: ['+91', [Validators.required]],
-    mobileNumber: [
-      '',
-      [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
-    ],
+    mobileNumber: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     addressLine1: ['', [Validators.required]],
     addressLine2: [''],
     pincode: ['', [Validators.required, digitsOnlyValidator(), Validators.minLength(4)]],
@@ -165,8 +162,7 @@ export class Register {
 
   protected get passwordsMatch(): boolean {
     return (
-      this.registerForm.controls.password.value ===
-      this.registerForm.controls.confirmPassword.value
+      this.registerForm.controls.password.value === this.registerForm.controls.confirmPassword.value
     );
   }
 
@@ -198,7 +194,7 @@ export class Register {
     return maxDate.toISOString().split('T')[0];
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (!this.isFormValid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -207,10 +203,10 @@ export class Register {
     this.isSubmitting.set(true);
     this.registerError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
+    const formValue = this.registerForm.getRawValue();
+
+    try {
+      const result = await this.authService.register({
         email: formValue.email,
         password: formValue.password,
         name: formValue.memberName,
@@ -236,7 +232,10 @@ export class Register {
       } else {
         this.registerError.set(result.error || 'Registration failed. Please try again.');
       }
-    }, 800);
+    } catch (e) {
+      this.isSubmitting.set(false);
+      this.registerError.set('An unexpected error occurred. Please try again.');
+    }
   }
 
   protected onReset(): void {

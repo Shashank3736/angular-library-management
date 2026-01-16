@@ -21,7 +21,14 @@ export class Login {
   protected readonly loginError = signal<string | null>(null);
 
   protected readonly loginForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+      ],
+    ],
     password: ['', [Validators.required]],
   });
 
@@ -35,7 +42,7 @@ export class Login {
     required: 'Password is required',
   };
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -44,10 +51,10 @@ export class Login {
     this.isSubmitting.set(true);
     this.loginError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
+    const { email, password } = this.loginForm.getRawValue();
+
+    try {
+      const result = await this.authService.login(email, password);
 
       this.isSubmitting.set(false);
 
@@ -59,6 +66,9 @@ export class Login {
       } else {
         this.loginError.set(result.error || 'Login failed. Please try again.');
       }
-    }, 800);
+    } catch (error) {
+      this.isSubmitting.set(false);
+      this.loginError.set('An unexpected error occurred. Please try again.');
+    }
   }
 }
