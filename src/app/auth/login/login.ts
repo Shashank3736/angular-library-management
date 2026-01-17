@@ -45,9 +45,9 @@ export class Login {
     this.loginError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
+    setTimeout(async () => {
       const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
+      const result = await this.authService.login(email, password);
 
       this.isSubmitting.set(false);
 

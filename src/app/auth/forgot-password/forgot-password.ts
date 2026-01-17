@@ -126,8 +126,8 @@ export class ForgotPassword {
 
     const { newPassword } = this.passwordForm.getRawValue();
 
-    setTimeout(() => {
-      const result = this.authService.resetPassword(this.verifiedEmail(), newPassword);
+    setTimeout(async () => {
+      const result = await this.authService.resetPassword(this.verifiedEmail(), newPassword);
 
       this.isSubmitting.set(false);
 

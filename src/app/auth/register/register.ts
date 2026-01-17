@@ -208,9 +208,9 @@ export class Register {
     this.registerError.set(null);
 
     // Simulate API delay
-    setTimeout(() => {
+    setTimeout(async () => {
       const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
+      const result = await this.authService.register({
         email: formValue.email,
         password: formValue.password,
         name: formValue.memberName,
