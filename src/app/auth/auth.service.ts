@@ -133,19 +133,42 @@ export class AuthService {
     }
 
     /**
+     * Hash password using SHA-256
+     */
+    private async hashPassword(password: string): Promise<string> {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hash = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hash))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+    }
+
+    /**
      * Attempt to login with email and password
      * @returns true if login successful, error message if failed
      */
-    login(email: string, password: string): { success: boolean; error?: string } {
+    async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
-        const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+        const userIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
+        const user = users[userIndex];
 
         if (!user) {
             return { success: false, error: 'No account found with this email address.' };
         }
 
-        if (user.password !== password) {
-            return { success: false, error: 'Incorrect password. Please try again.' };
+        // Lazy migration: Check if password matches plaintext
+        if (user.password === password) {
+            // Hash the password and update storage
+            user.password = await this.hashPassword(password);
+            users[userIndex] = user;
+            this.saveUsers(users);
+        } else {
+            // Check if password matches hash
+            const hashedPassword = await this.hashPassword(password);
+            if (user.password !== hashedPassword) {
+                return { success: false, error: 'Incorrect password. Please try again.' };
+            }
         }
 
         const currentUser = this.toCurrentUser(user);
@@ -170,7 +193,9 @@ export class AuthService {
      * Register a new user
      * @returns true if registration successful, error message if failed
      */
-    register(userData: Omit<User, 'password'> & { password: string }): { success: boolean; error?: string } {
+    async register(
+        userData: Omit<User, 'password'> & { password: string }
+    ): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
 
         // Check if email already exists
@@ -180,7 +205,7 @@ export class AuthService {
 
         const newUser: User = {
             email: userData.email,
-            password: userData.password,
+            password: await this.hashPassword(userData.password),
             name: userData.name,
             countryCode: userData.countryCode,
             mobileNumber: userData.mobileNumber,
@@ -234,7 +259,9 @@ export class AuthService {
     /**
      * Get user's security question
      */
-    getUserSecurityQuestion(email: string): { success: boolean; question?: string; error?: string } {
+    async getUserSecurityQuestion(
+        email: string
+    ): Promise<{ success: boolean; question?: string; error?: string }> {
         const users = this.getStoredUsers();
         const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -252,7 +279,10 @@ export class AuthService {
     /**
      * Verify user's security answer
      */
-    verifySecretAnswer(email: string, answer: string): { success: boolean; error?: string } {
+    async verifySecretAnswer(
+        email: string,
+        answer: string
+    ): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -270,7 +300,10 @@ export class AuthService {
     /**
      * Reset user's password
      */
-    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+    async resetPassword(
+        email: string,
+        newPassword: string
+    ): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const userIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -279,7 +312,7 @@ export class AuthService {
         }
 
         // Update password
-        users[userIndex].password = newPassword;
+        users[userIndex].password = await this.hashPassword(newPassword);
         this.saveUsers(users);
 
         return { success: true };

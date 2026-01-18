@@ -21,26 +21,27 @@ describe('DonationsComponent', () => {
     }
   ];
 
-  beforeEach(async () => {
-    vi.spyOn(DonationsApiService, 'getDonations').mockReturnValue(of(mockDonations));
-    vi.spyOn(DonationsApiService, 'createDonation').mockImplementation((req) => of({
+  const mockDonationsService = {
+    getDonations: vi.fn().mockReturnValue(of(mockDonations)),
+    createDonation: vi.fn().mockImplementation((req) => of({
       id: 'D999',
       ...req,
       status: 'Pending',
       submissionDate: new Date().toISOString()
-    } as Donation));
+    } as Donation))
+  };
 
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DonationsComponent, NoopAnimationsModule]
+      imports: [DonationsComponent, NoopAnimationsModule],
+      providers: [
+        { provide: DonationsApiService, useValue: mockDonationsService }
+      ]
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(DonationsComponent);
     component = fixture.componentInstance;
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -50,8 +51,8 @@ describe('DonationsComponent', () => {
 
   it('should load donations on init', () => {
     fixture.detectChanges();
-    expect(component.donations.length).toBe(1);
-    expect(component.donations[0].bookTitle).toBe('Test Book 1');
+    expect(component.donations().length).toBe(1);
+    expect(component.donations()[0].bookTitle).toBe('Test Book 1');
   });
 
   it('should toggle form visibility', () => {
@@ -80,7 +81,7 @@ describe('DonationsComponent', () => {
 
     component.onSubmit();
 
-    expect(DonationsApiService.createDonation).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mockDonationsService.createDonation).toHaveBeenCalledWith(expect.objectContaining({
         bookTitle: 'New Book',
         author: 'New Author',
         condition: 'New',

@@ -198,7 +198,7 @@ export class Register {
     return maxDate.toISOString().split('T')[0];
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (!this.isFormValid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -207,36 +207,33 @@ export class Register {
     this.isSubmitting.set(true);
     this.registerError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
-        email: formValue.email,
-        password: formValue.password,
-        name: formValue.memberName,
-        countryCode: formValue.countryCode,
-        mobileNumber: formValue.mobileNumber,
-        addressLine1: formValue.addressLine1,
-        addressLine2: formValue.addressLine2,
-        city: '',
-        state: '',
-        pincode: formValue.pincode,
-        dateOfBirth: formValue.dateOfBirth,
-        secretQuestion: formValue.secretQuestion,
-        secretAnswer: formValue.secretAnswer,
-      });
+    const formValue = this.registerForm.getRawValue();
+    const result = await this.authService.register({
+      email: formValue.email,
+      password: formValue.password,
+      name: formValue.memberName,
+      countryCode: formValue.countryCode,
+      mobileNumber: formValue.mobileNumber,
+      addressLine1: formValue.addressLine1,
+      addressLine2: formValue.addressLine2,
+      city: '',
+      state: '',
+      pincode: formValue.pincode,
+      dateOfBirth: formValue.dateOfBirth,
+      secretQuestion: formValue.secretQuestion,
+      secretAnswer: formValue.secretAnswer,
+    });
 
-      this.isSubmitting.set(false);
+    this.isSubmitting.set(false);
 
-      if (result.success) {
-        this.submitSuccess.set(true);
-        console.log('Registration successful for:', formValue.email);
-        // Navigate to login page after successful registration
-        this.router.navigate(['/login']);
-      } else {
-        this.registerError.set(result.error || 'Registration failed. Please try again.');
-      }
-    }, 800);
+    if (result.success) {
+      this.submitSuccess.set(true);
+      console.log('Registration successful for:', formValue.email);
+      // Navigate to login page after successful registration
+      this.router.navigate(['/login']);
+    } else {
+      this.registerError.set(result.error || 'Registration failed. Please try again.');
+    }
   }
 
   protected onReset(): void {
