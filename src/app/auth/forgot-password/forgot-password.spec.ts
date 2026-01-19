@@ -65,7 +65,7 @@ describe('ForgotPassword', () => {
       expect(emailControl.valid).toBeTruthy();
   });
 
-  it('should move to step 2 on valid email submission', () => {
+  it('should move to step 2 on valid email submission', async () => {
     vi.useFakeTimers();
 
     authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: true, question: 'Pet name?' });
@@ -75,7 +75,7 @@ describe('ForgotPassword', () => {
 
     (component as any).onEmailSubmit();
 
-    vi.advanceTimersByTime(800);
+    await vi.advanceTimersByTimeAsync(800);
     fixture.detectChanges();
 
     expect(authServiceSpy.getUserSecurityQuestion).toHaveBeenCalledWith('test@example.com');
@@ -87,7 +87,7 @@ describe('ForgotPassword', () => {
     vi.useRealTimers();
   });
 
-  it('should show error on invalid email submission', () => {
+  it('should show error on invalid email submission', async () => {
     vi.useFakeTimers();
 
     authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: false, error: 'User not found' });
@@ -97,7 +97,7 @@ describe('ForgotPassword', () => {
 
     (component as any).onEmailSubmit();
 
-    vi.advanceTimersByTime(800);
+    await vi.advanceTimersByTimeAsync(800);
     fixture.detectChanges();
 
     const alert = fixture.debugElement.query(By.css('app-alert[type="error"]'));

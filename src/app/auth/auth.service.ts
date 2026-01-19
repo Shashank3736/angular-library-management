@@ -74,6 +74,16 @@ export class AuthService {
         }
     }
 
+    /** Helper to hash password using SHA-256 */
+    private async hashPassword(password: string): Promise<string> {
+        if (!this.isBrowser) return password;
+        const msgBuffer = new TextEncoder().encode(password);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+        return hashHex;
+    }
+
     /** Initialize test user in storage if not exists */
     private initializeTestUser(): void {
         if (!this.isBrowser) return;
@@ -136,7 +146,7 @@ export class AuthService {
      * Attempt to login with email and password
      * @returns true if login successful, error message if failed
      */
-    login(email: string, password: string): { success: boolean; error?: string } {
+    async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -144,7 +154,18 @@ export class AuthService {
             return { success: false, error: 'No account found with this email address.' };
         }
 
-        if (user.password !== password) {
+        const hashedInput = await this.hashPassword(password);
+
+        // 1. Check if hash matches (Secure)
+        if (user.password === hashedInput) {
+            // Success
+        }
+        // 2. Check if plaintext matches (Legacy - Migration)
+        else if (user.password === password) {
+            // Migrate to hash
+            user.password = hashedInput;
+            this.saveUsers(users);
+        } else {
             return { success: false, error: 'Incorrect password. Please try again.' };
         }
 
@@ -170,7 +191,7 @@ export class AuthService {
      * Register a new user
      * @returns true if registration successful, error message if failed
      */
-    register(userData: Omit<User, 'password'> & { password: string }): { success: boolean; error?: string } {
+    async register(userData: Omit<User, 'password'> & { password: string }): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
 
         // Check if email already exists
@@ -178,9 +199,11 @@ export class AuthService {
             return { success: false, error: 'An account with this email already exists.' };
         }
 
+        const hashedPassword = await this.hashPassword(userData.password);
+
         const newUser: User = {
             email: userData.email,
-            password: userData.password,
+            password: hashedPassword,
             name: userData.name,
             countryCode: userData.countryCode,
             mobileNumber: userData.mobileNumber,
@@ -270,7 +293,7 @@ export class AuthService {
     /**
      * Reset user's password
      */
-    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+    async resetPassword(email: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
         const users = this.getStoredUsers();
         const userIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -278,8 +301,10 @@ export class AuthService {
             return { success: false, error: 'User not found.' };
         }
 
+        const hashedPassword = await this.hashPassword(newPassword);
+
         // Update password
-        users[userIndex].password = newPassword;
+        users[userIndex].password = hashedPassword;
         this.saveUsers(users);
 
         return { success: true };
