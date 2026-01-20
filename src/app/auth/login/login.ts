@@ -44,21 +44,28 @@ export class Login {
     this.isSubmitting.set(true);
     this.loginError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
+    const { email, password } = this.loginForm.getRawValue();
 
-      this.isSubmitting.set(false);
+    this.authService.login(email, password).subscribe({
+      next: (result) => {
+        this.isSubmitting.set(false);
 
-      if (result.success) {
-        this.submitSuccess.set(true);
-        console.log('Login successful for:', email);
-        // Navigate to home page after successful login
-        this.router.navigate(['/']);
-      } else {
+        if (result.success) {
+          this.submitSuccess.set(true);
+          console.log('Login successful for:', email);
+
+          // Navigate based on user role
+          if (this.authService.isAdmin()) {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/']);
+          }
+        }
+      },
+      error: (result) => {
+        this.isSubmitting.set(false);
         this.loginError.set(result.error || 'Login failed. Please try again.');
       }
-    }, 800);
+    });
   }
 }

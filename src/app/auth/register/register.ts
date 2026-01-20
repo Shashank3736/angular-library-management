@@ -207,36 +207,46 @@ export class Register {
     this.isSubmitting.set(true);
     this.registerError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
-        email: formValue.email,
-        password: formValue.password,
-        name: formValue.memberName,
-        countryCode: formValue.countryCode,
-        mobileNumber: formValue.mobileNumber,
-        addressLine1: formValue.addressLine1,
-        addressLine2: formValue.addressLine2,
-        city: '',
-        state: '',
-        pincode: formValue.pincode,
-        dateOfBirth: formValue.dateOfBirth,
-        secretQuestion: formValue.secretQuestion,
-        secretAnswer: formValue.secretAnswer,
-      });
+    const formValue = this.registerForm.getRawValue();
 
-      this.isSubmitting.set(false);
+    // Map form fields to match backend SignupRequest interface
+    const signupRequest = {
+      customerName: formValue.memberName,
+      email: formValue.email,
+      countryCode: formValue.countryCode,
+      mobileNumber: formValue.mobileNumber,
+      address: formValue.addressLine1, // Using addressLine1 as main address
+      addressLine1: formValue.addressLine1,
+      addressLine2: formValue.addressLine2,
+      city: formValue.city,
+      state: formValue.state,
+      pinCode: formValue.pincode,
+      dateOfBirth: formValue.dateOfBirth,
+      password: formValue.password,
+      confirmPassword: formValue.confirmPassword,
+      secretQuestion: formValue.secretQuestion,
+      secretAnswer: formValue.secretAnswer,
+    };
 
-      if (result.success) {
-        this.submitSuccess.set(true);
-        console.log('Registration successful for:', formValue.email);
-        // Navigate to login page after successful registration
-        this.router.navigate(['/login']);
-      } else {
+    this.authService.signup(signupRequest).subscribe({
+      next: (result) => {
+        this.isSubmitting.set(false);
+
+        if (result.success) {
+          this.submitSuccess.set(true);
+          console.log('Registration successful for:', formValue.email);
+          console.log('Client ID:', result.client_id);
+          // Navigate to login page after successful registration
+          setTimeout(() => {
+            this.router.navigate(['/login']);
+          }, 1500);
+        }
+      },
+      error: (result) => {
+        this.isSubmitting.set(false);
         this.registerError.set(result.error || 'Registration failed. Please try again.');
       }
-    }, 800);
+    });
   }
 
   protected onReset(): void {

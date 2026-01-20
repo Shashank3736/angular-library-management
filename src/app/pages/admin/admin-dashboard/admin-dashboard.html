@@ -1,0 +1,83 @@
+<div class="dashboard">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">Welcome back, {{ currentUser()?.name }}!</h1>
+                <p class="dashboard-subtitle">Here's what's happening in your library.</p>
+            </div>
+
+            <!-- Time Period Filters -->
+            <div class="period-filters">
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'daily'"
+                    (click)="selectPeriod('daily')">
+                    Daily
+                </button>
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'weekly'"
+                    (click)="selectPeriod('weekly')">
+                    Weekly
+                </button>
+                <button class="filter-btn" [class.active]="selectedPeriod() === 'monthly'"
+                    (click)="selectPeriod('monthly')">
+                    Monthly
+                </button>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="stats-section">
+            @for (stat of stats(); track stat.title) {
+            <div class="stat-card" [attr.data-color]="stat.color">
+                <div class="stat-icon">{{ stat.icon }}</div>
+                <div class="stat-content">
+                    <p class="stat-title">{{ stat.title }}</p>
+                    <p class="stat-value">{{ stat.value }}</p>
+                    <p class="stat-description">{{ stat.description }}</p>
+                </div>
+            </div>
+            }
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <h2 class="chart-title">📈 Borrowed Books Trend</h2>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="borrowedBooksChartData()" [options]="borrowedBooksChartOptions"
+                        type="line">
+                    </canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">📊 Complaints Status</h2>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="complaintsChartData" [options]="complaintsChartOptions" type="doughnut">
+                    </canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="actions-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="actions-grid">
+                @for (action of quickActions; track action.path) {
+                <a [routerLink]="action.path" class="action-card">
+                    <div class="action-icon">{{ action.icon }}</div>
+                    <div class="action-content">
+                        <h3 class="action-title">{{ action.title }}</h3>
+                        <p class="action-description">{{ action.description }}</p>
+                    </div>
+                    <div class="action-arrow">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </a>
+                }
+            </div>
+        </section>
+    </div>
+</div>
