@@ -1,58 +1,28 @@
 import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
+import { Observable, catchError, map, throwError, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+    LoginRequest,
+    LoginResponse,
+    SignupRequest,
+    SignupResponse,
+    ApiResponse,
+    CurrentUser,
+    JwtPayload
+} from '../models/auth.models';
 
-export interface User {
-    email: string;
-    password: string;
-    name: string;
-    countryCode: string;
-    mobileNumber: string;
-    addressLine1: string;
-    addressLine2: string;
-    city: string;
-    state: string;
-    pincode: string;
-    dateOfBirth: string;
-    secretQuestion: string;
-    secretAnswer: string;
-}
-
-export interface CurrentUser {
-    email: string;
-    name: string;
-    countryCode: string;
-    mobileNumber: string;
-    addressLine1: string;
-    addressLine2: string;
-    city: string;
-    state: string;
-    pincode: string;
-}
-
-const USERS_STORAGE_KEY = 'library_users';
-const CURRENT_USER_KEY = 'library_current_user';
-
-// Test user credentials
-const TEST_USER: User = {
-    email: 'test@library.com',
-    password: 'Test@123',
-    name: 'Test User',
-    countryCode: '+91',
-    mobileNumber: '9876543210',
-    addressLine1: '123 Library Street',
-    addressLine2: 'Book District',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    pincode: '400001',
-    dateOfBirth: '1990-01-01',
-    secretQuestion: 'pet',
-    secretAnswer: 'fluffy',
-};
+const AUTH_TOKEN_KEY = 'auth_token';
+const CURRENT_USER_KEY = 'current_user';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AuthService {
+    private readonly http = inject(HttpClient);
+    private readonly router = inject(Router);
     private readonly platformId = inject(PLATFORM_ID);
     private readonly _currentUser = signal<CurrentUser | null>(null);
 
@@ -69,19 +39,7 @@ export class AuthService {
 
     constructor() {
         if (this.isBrowser) {
-            this.initializeTestUser();
             this.loadCurrentUser();
-        }
-    }
-
-    /** Initialize test user in storage if not exists */
-    private initializeTestUser(): void {
-        if (!this.isBrowser) return;
-
-        const users = this.getStoredUsers();
-        if (!users.find((u) => u.email === TEST_USER.email)) {
-            users.push(TEST_USER);
-            this.saveUsers(users);
         }
     }
 
@@ -90,118 +48,218 @@ export class AuthService {
         if (!this.isBrowser) return;
 
         try {
-            const stored = localStorage.getItem(CURRENT_USER_KEY);
-            if (stored) {
-                this._currentUser.set(JSON.parse(stored));
+            const token = localStorage.getItem(AUTH_TOKEN_KEY);
+            const storedUser = localStorage.getItem(CURRENT_USER_KEY);
+
+            if (token && storedUser) {
+                // Verify token is not expired
+                if (this.isTokenValid(token)) {
+                    this._currentUser.set(JSON.parse(storedUser));
+                } else {
+                    // Token expired, clear storage
+                    this.clearAuthData();
+                }
             }
         } catch {
-            localStorage.removeItem(CURRENT_USER_KEY);
+            this.clearAuthData();
         }
     }
 
-    /** Get all registered users from storage */
-    private getStoredUsers(): User[] {
-        if (!this.isBrowser) return [];
-
+    /**
+     * Decode JWT token to extract payload
+     */
+    private decodeToken(token: string): JwtPayload | null {
         try {
-            const stored = localStorage.getItem(USERS_STORAGE_KEY);
-            return stored ? JSON.parse(stored) : [];
+            const parts = token.split('.');
+            if (parts.length !== 3) {
+                return null;
+            }
+
+            const payload = parts[1];
+            const decoded = atob(payload);
+            return JSON.parse(decoded);
         } catch {
-            return [];
+            return null;
         }
     }
 
-    /** Save users to storage */
-    private saveUsers(users: User[]): void {
-        if (!this.isBrowser) return;
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    /**
+     * Check if token is valid and not expired
+     */
+    private isTokenValid(token: string): boolean {
+        const decoded = this.decodeToken(token);
+        if (!decoded) return false;
+
+        // Check if token is expired (exp is in seconds, Date.now() is in milliseconds)
+        const currentTime = Math.floor(Date.now() / 1000);
+        return decoded.exp > currentTime;
     }
 
-    /** Extract CurrentUser from full User object */
-    private toCurrentUser(user: User): CurrentUser {
+    /**
+     * Store JWT token and user data
+     */
+    private storeAuthData(token: string, user: CurrentUser): void {
+        if (!this.isBrowser) return;
+
+        localStorage.setItem(AUTH_TOKEN_KEY, token);
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        this._currentUser.set(user);
+    }
+
+    /**
+     * Clear authentication data
+     */
+    private clearAuthData(): void {
+        if (!this.isBrowser) return;
+
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(CURRENT_USER_KEY);
+        this._currentUser.set(null);
+    }
+
+    /**
+     * Extract user information from JWT token
+     */
+    private getUserFromToken(token: string): CurrentUser | null {
+        const decoded = this.decodeToken(token);
+        if (!decoded) return null;
+
         return {
-            email: user.email,
-            name: user.name,
-            countryCode: user.countryCode,
-            mobileNumber: user.mobileNumber,
-            addressLine1: user.addressLine1,
-            addressLine2: user.addressLine2,
-            city: user.city,
-            state: user.state,
-            pincode: user.pincode,
+            email: decoded.email || decoded.sub,
+            name: decoded.email || decoded.sub, // Backend may not provide name in token
+            role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
         };
     }
 
     /**
-     * Attempt to login with email and password
-     * @returns true if login successful, error message if failed
+     * Get stored JWT token
      */
-    login(email: string, password: string): { success: boolean; error?: string } {
-        const users = this.getStoredUsers();
-        const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-
-        if (!user) {
-            return { success: false, error: 'No account found with this email address.' };
-        }
-
-        if (user.password !== password) {
-            return { success: false, error: 'Incorrect password. Please try again.' };
-        }
-
-        const currentUser = this.toCurrentUser(user);
-        this._currentUser.set(currentUser);
-
-        if (this.isBrowser) {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
-        }
-
-        return { success: true };
+    getToken(): string | null {
+        if (!this.isBrowser) return null;
+        return localStorage.getItem(AUTH_TOKEN_KEY);
     }
 
-    /** Logout current user */
-    logout(): void {
-        this._currentUser.set(null);
-        if (this.isBrowser) {
-            localStorage.removeItem(CURRENT_USER_KEY);
-        }
+    /**
+     * Check if user is authenticated
+     */
+    isAuthenticated(): boolean {
+        const token = this.getToken();
+        return token !== null && this.isTokenValid(token);
+    }
+
+    /**
+     * Login with email and password
+     * @returns Observable with success status and optional error message
+     */
+    login(email: string, password: string): Observable<{ success: boolean; error?: string }> {
+        const loginRequest: LoginRequest = { email, password };
+
+        return this.http.post<LoginResponse>(
+            `${environment.apiBaseUrl}${environment.auth.loginEndpoint}`,
+            loginRequest
+        ).pipe(
+            map((response: LoginResponse) => {
+                // Extract JWT token
+                const token = response.jwString;
+
+                // Decode token to get user info
+                const user = this.getUserFromToken(token);
+
+                if (!user) {
+                    return { success: false, error: 'Invalid token received from server' };
+                }
+
+                // Store auth data
+                this.storeAuthData(token, user);
+
+                return { success: true };
+            }),
+            catchError((error: HttpErrorResponse) => {
+                // Handle 400 Bad Request (Incorrect Credentials)
+                if (error.status === 400) {
+                    const errorMessage = typeof error.error === 'string'
+                        ? error.error
+                        : 'Incorrect Credentials';
+                    return throwError(() => ({ success: false, error: errorMessage }));
+                }
+
+                // Handle other errors
+                const errorMessage = error.error?.message || 'Login failed. Please try again.';
+                return throwError(() => ({ success: false, error: errorMessage }));
+            })
+        );
     }
 
     /**
      * Register a new user
-     * @returns true if registration successful, error message if failed
+     * @returns Observable with success status, client_id, and optional error message
      */
-    register(userData: Omit<User, 'password'> & { password: string }): { success: boolean; error?: string } {
-        const users = this.getStoredUsers();
+    signup(userData: SignupRequest): Observable<{ success: boolean; client_id?: string; error?: string }> {
+        return this.http.post<SignupResponse>(
+            `${environment.apiBaseUrl}${environment.auth.signupEndpoint}`,
+            userData
+        ).pipe(
+            map((response: SignupResponse) => {
+                return {
+                    success: true,
+                    client_id: response.client_id
+                };
+            }),
+            catchError((error: HttpErrorResponse) => {
+                // Handle 400 Bad Request (User Already Exists / Validation Error)
+                if (error.status === 400) {
+                    // Check if response is ApiResponse format
+                    if (error.error?.status === 'ERROR') {
+                        const apiError = error.error as ApiResponse<null>;
+                        return throwError(() => ({
+                            success: false,
+                            error: apiError.message
+                        }));
+                    }
 
-        // Check if email already exists
-        if (users.find((u) => u.email.toLowerCase() === userData.email.toLowerCase())) {
-            return { success: false, error: 'An account with this email already exists.' };
-        }
+                    // Handle plain text error
+                    const errorMessage = typeof error.error === 'string'
+                        ? error.error
+                        : 'Registration failed. Please check your information.';
+                    return throwError(() => ({ success: false, error: errorMessage }));
+                }
 
-        const newUser: User = {
-            email: userData.email,
-            password: userData.password,
-            name: userData.name,
-            countryCode: userData.countryCode,
-            mobileNumber: userData.mobileNumber,
-            addressLine1: userData.addressLine1,
-            addressLine2: userData.addressLine2,
-            city: userData.city,
-            state: userData.state,
-            pincode: userData.pincode,
-            dateOfBirth: userData.dateOfBirth,
-            secretQuestion: userData.secretQuestion,
-            secretAnswer: userData.secretAnswer,
-        };
+                // Handle other errors
+                const errorMessage = error.error?.message || 'Registration failed. Please try again.';
+                return throwError(() => ({ success: false, error: errorMessage }));
+            })
+        );
+    }
 
-        users.push(newUser);
-        this.saveUsers(users);
+    /** 
+     * Logout current user 
+     */
+    logout(): void {
+        this.clearAuthData();
+        this.router.navigate(['/login']);
+    }
 
-        return { success: true };
+    /** 
+     * Check if current user is admin 
+     */
+    isAdmin(): boolean {
+        const user = this._currentUser();
+        return user?.role === 'admin';
+    }
+
+    /**
+     * Check if account is locked (kept for backward compatibility)
+     * Note: Account locking is now handled by backend
+     */
+    isAccountLocked(email: string): boolean {
+        // This is now handled by the backend
+        return false;
     }
 
     /**
      * Update current user profile
+     * Note: This updates the local user state. The backend API for profile updates
+     * would need to be implemented separately when available.
      */
     updateProfile(updates: Partial<CurrentUser>): { success: boolean; error?: string } {
         const current = this._currentUser();
@@ -209,23 +267,12 @@ export class AuthService {
             return { success: false, error: 'No user logged in.' };
         }
 
-        const users = this.getStoredUsers();
-        const userIndex = users.findIndex((u) => u.email.toLowerCase() === current.email.toLowerCase());
-
-        if (userIndex === -1) {
-            return { success: false, error: 'User not found.' };
-        }
-
-        // Update user in storage
-        users[userIndex] = { ...users[userIndex], ...updates };
-        this.saveUsers(users);
-
-        // Update current user signal
-        const updatedCurrentUser = this.toCurrentUser(users[userIndex]);
-        this._currentUser.set(updatedCurrentUser);
+        // Update current user signal and localStorage
+        const updatedUser = { ...current, ...updates };
+        this._currentUser.set(updatedUser);
 
         if (this.isBrowser) {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedCurrentUser));
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
         }
 
         return { success: true };

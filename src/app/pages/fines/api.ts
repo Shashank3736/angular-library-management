@@ -87,6 +87,7 @@ export class FineApiService {
                     title: fine.bookTitle,
                     author: fine.bookAuthor,
                     category: 'Fiction', // Mock category
+                    description: 'Book description', // Mock description
                     availabilityStatus: AvailabilityStatus.BORROWED
                 },
                 dueDate: fine.dueDate,

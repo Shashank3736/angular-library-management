@@ -15,6 +15,7 @@ export interface Book {
     title: string;
     author: string;
     category: string;
+    description: string; // Book description
     availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string; // ISO date string, only present when status is BORROWED
     coverImage?: string; // Optional book cover URL
@@ -73,4 +74,34 @@ export interface PageResult<T> {
     totalPages: number;
     size: number;
     number: number;
+}
+
+/**
+ * Book update request for admin operations
+ */
+export interface BookUpdateRequest {
+    title: string;
+    author: string;
+    category: string;
+    description: string;
+    // bookId is intentionally omitted as it should not be editable
+}
+
+/**
+ * Information about a member borrowing a book
+ */
+export interface BookBorrower {
+    memberId: string;
+    memberName: string;
+    borrowedDate: string;
+    expectedReturnDate: string;
+}
+
+/**
+ * Result of a book update operation
+ */
+export interface UpdateResult {
+    success: boolean;
+    message: string;
+    book?: Book;
 }

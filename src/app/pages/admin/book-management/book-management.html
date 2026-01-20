@@ -1,0 +1,245 @@
+<div class="page">
+    <div class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">📖 Book Management</h1>
+            <p class="page-subtitle">Manage your library's book collection</p>
+        </header>
+
+        <!-- Search Filters -->
+        <div class="search-section">
+            <form [formGroup]="searchForm" class="search-form">
+                <div class="search-inputs">
+                    <div class="form-group">
+                        <input type="text" formControlName="title" placeholder="Search by title..."
+                            (input)="onFormChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" formControlName="author" placeholder="Search by author..."
+                            (input)="onFormChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <select formControlName="category" (change)="onFormChange()" class="form-input">
+                            <option value="">All Categories</option>
+                            <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
+                        </select>
+                    </div>
+                    <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Books Table -->
+        <div class="table-container">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading books...</p>
+            </div>
+
+            <div *ngIf="!isLoading && books.length === 0" class="empty-state">
+                <p class="empty-message">No books found</p>
+                <p class="empty-subtitle">Try adjusting your search filters</p>
+            </div>
+
+            <table *ngIf="!isLoading && books.length > 0" class="books-table">
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let book of books">
+                        <td class="book-id">{{ book.bookId }}</td>
+                        <td class="book-title">{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td><span class="category-badge">{{ book.category }}</span></td>
+                        <td class="book-description">{{ book.description }}</td>
+                        <td>
+                            <span class="status-badge" [ngClass]="{
+                                'status-available': book.availabilityStatus === 'AVAILABLE',
+                                'status-borrowed': book.availabilityStatus === 'BORROWED',
+                                'status-unavailable': book.availabilityStatus === 'UNAVAILABLE'
+                            }">
+                                {{ book.availabilityStatus }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <button type="button" (click)="openEditModal(book)" class="btn btn-small btn-edit"
+                                title="Edit book details">
+                                ✏️ Edit
+                            </button>
+                            <button type="button" (click)="viewBorrowers(book)" class="btn btn-small btn-view"
+                                title="View borrowers">
+                                👥 Borrowers
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="!isLoading && totalPages > 1" class="pagination">
+            <button type="button" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0"
+                class="btn btn-pagination">
+                ← Prev
+            </button>
+
+            <button type="button" *ngFor="let page of getPages()" (click)="onPageChange(page)"
+                [class.active]="page === currentPage" class="btn btn-pagination btn-page">
+                {{ page + 1 }}
+            </button>
+
+            <button type="button" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1"
+                class="btn btn-pagination">
+                Next →
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'edit'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+            <button type="button" class="modal-close" (click)="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <form [formGroup]="editForm" (ngSubmit)="onEditSubmit()">
+                <div class="form-group">
+                    <label>Book ID</label>
+                    <input type="text" formControlName="bookId" class="form-input" readonly>
+                    <small class="form-help">Book ID cannot be changed</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Title <span class="required">*</span></label>
+                    <input type="text" formControlName="title" class="form-input" placeholder="Enter book title">
+                    <small *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.touched" class="form-error">
+                        Title is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Author <span class="required">*</span></label>
+                    <input type="text" formControlName="author" class="form-input" placeholder="Enter author name">
+                    <small *ngIf="editForm.get('author')?.invalid && editForm.get('author')?.touched"
+                        class="form-error">
+                        Author is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Category <span class="required">*</span></label>
+                    <select formControlName="category" class="form-input">
+                        <option value="">Select a category</option>
+                        <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
+                    </select>
+                    <small *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched"
+                        class="form-error">
+                        Category is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Description <span class="required">*</span></label>
+                    <textarea formControlName="description" class="form-input form-textarea" rows="4"
+                        placeholder="Enter book description"></textarea>
+                    <small *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
+                        class="form-error">
+                        Description is required
+                    </small>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" [disabled]="editForm.invalid" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'confirm'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content modal-confirm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+        </div>
+        <div class="modal-body">
+            <p>{{ modalState.message }}</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="cancelUpdate()" class="btn btn-secondary"
+                [disabled]="isSaving">Cancel</button>
+            <button type="button" (click)="confirmUpdate()" class="btn btn-primary" [disabled]="isSaving">
+                <span *ngIf="!isSaving">Confirm</span>
+                <span *ngIf="isSaving">Updating...</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Borrowers Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'borrowers'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+            <button type="button" class="modal-close" (click)="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div *ngIf="isLoadingBorrowers" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading borrowers...</p>
+            </div>
+
+            <div *ngIf="!isLoadingBorrowers && borrowers.length === 0" class="empty-state">
+                <p class="empty-message">📚 No Current Borrowers</p>
+                <p class="empty-subtitle">This book is not currently borrowed by anyone</p>
+            </div>
+
+            <div *ngIf="!isLoadingBorrowers && borrowers.length > 0" class="borrowers-list">
+                <div *ngFor="let borrower of borrowers" class="borrower-card">
+                    <div class="borrower-info">
+                        <h3>{{ borrower.memberName }}</h3>
+                        <p class="member-id">Member ID: {{ borrower.memberId }}</p>
+                    </div>
+                    <div class="borrower-dates">
+                        <div class="date-item">
+                            <span class="date-label">Borrowed:</span>
+                            <span class="date-value">{{ formatDate(borrower.borrowedDate) }}</span>
+                        </div>
+                        <div class="date-item">
+                            <span class="date-label">Expected Return:</span>
+                            <span class="date-value">{{ formatDate(borrower.expectedReturnDate) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'message'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content modal-message" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+        </div>
+        <div class="modal-body">
+            <p>{{ modalState.message }}</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">OK</button>
+        </div>
+    </div>
+</div>
