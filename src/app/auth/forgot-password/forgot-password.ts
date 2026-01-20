@@ -60,7 +60,7 @@ export class ForgotPassword {
       : { passwordMismatch: true };
   }
 
-  protected onEmailSubmit(): void {
+  protected async onEmailSubmit(): Promise<void> {
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
       return;
@@ -69,13 +69,9 @@ export class ForgotPassword {
     this.isSubmitting.set(true);
     this.stepError.set(null);
 
-    const { email } = this.emailForm.getRawValue();
-
-    // Simulate API delay
-    setTimeout(() => {
-      const result = this.authService.getUserSecurityQuestion(email);
-
-      this.isSubmitting.set(false);
+    try {
+      const { email } = this.emailForm.getRawValue();
+      const result = await this.authService.getUserSecurityQuestion(email);
 
       if (result.success && result.question) {
         this.verifiedEmail.set(email);
@@ -84,10 +80,15 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'User not found');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Email submit error:', error);
+      this.stepError.set('An unexpected error occurred.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
-  protected onSecuritySubmit(): void {
+  protected async onSecuritySubmit(): Promise<void> {
     if (this.securityForm.invalid) {
       this.securityForm.markAllAsTouched();
       return;
@@ -96,22 +97,24 @@ export class ForgotPassword {
     this.isSubmitting.set(true);
     this.stepError.set(null);
 
-    const { answer } = this.securityForm.getRawValue();
-
-    setTimeout(() => {
-      const result = this.authService.verifySecretAnswer(this.verifiedEmail(), answer);
-
-      this.isSubmitting.set(false);
+    try {
+      const { answer } = this.securityForm.getRawValue();
+      const result = await this.authService.verifySecretAnswer(this.verifiedEmail(), answer);
 
       if (result.success) {
         this.currentStep.set(3);
       } else {
         this.stepError.set(result.error || 'Incorrect answer');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Security question error:', error);
+      this.stepError.set('An unexpected error occurred.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
-  protected onPasswordSubmit(): void {
+  protected async onPasswordSubmit(): Promise<void> {
     if (this.passwordForm.invalid) {
         // Handle cross-field validation error for confirmPassword
         if (this.passwordForm.errors?.['passwordMismatch']) {
@@ -124,19 +127,21 @@ export class ForgotPassword {
     this.isSubmitting.set(true);
     this.stepError.set(null);
 
-    const { newPassword } = this.passwordForm.getRawValue();
-
-    setTimeout(() => {
-      const result = this.authService.resetPassword(this.verifiedEmail(), newPassword);
-
-      this.isSubmitting.set(false);
+    try {
+      const { newPassword } = this.passwordForm.getRawValue();
+      const result = await this.authService.resetPassword(this.verifiedEmail(), newPassword);
 
       if (result.success) {
         this.currentStep.set(4);
       } else {
         this.stepError.set(result.error || 'Failed to reset password');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Password reset error:', error);
+      this.stepError.set('An unexpected error occurred.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   protected navigateToLogin(): void {

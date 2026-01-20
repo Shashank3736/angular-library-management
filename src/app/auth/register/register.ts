@@ -198,7 +198,7 @@ export class Register {
     return maxDate.toISOString().split('T')[0];
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (!this.isFormValid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -207,10 +207,9 @@ export class Register {
     this.isSubmitting.set(true);
     this.registerError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
+    try {
       const formValue = this.registerForm.getRawValue();
-      const result = this.authService.register({
+      const result = await this.authService.register({
         email: formValue.email,
         password: formValue.password,
         name: formValue.memberName,
@@ -226,8 +225,6 @@ export class Register {
         secretAnswer: formValue.secretAnswer,
       });
 
-      this.isSubmitting.set(false);
-
       if (result.success) {
         this.submitSuccess.set(true);
         console.log('Registration successful for:', formValue.email);
@@ -236,7 +233,12 @@ export class Register {
       } else {
         this.registerError.set(result.error || 'Registration failed. Please try again.');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Registration error:', error);
+      this.registerError.set('An unexpected error occurred. Please try again.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   protected onReset(): void {

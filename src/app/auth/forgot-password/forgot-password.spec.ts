@@ -65,17 +65,13 @@ describe('ForgotPassword', () => {
       expect(emailControl.valid).toBeTruthy();
   });
 
-  it('should move to step 2 on valid email submission', () => {
-    vi.useFakeTimers();
-
-    authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: true, question: 'Pet name?' });
+  it('should move to step 2 on valid email submission', async () => {
+    authServiceSpy.getUserSecurityQuestion.mockResolvedValue({ success: true, question: 'Pet name?' });
 
     const emailControl = (component as any).emailForm.controls.email;
     emailControl.setValue('test@example.com');
 
-    (component as any).onEmailSubmit();
-
-    vi.advanceTimersByTime(800);
+    await (component as any).onEmailSubmit();
     fixture.detectChanges();
 
     expect(authServiceSpy.getUserSecurityQuestion).toHaveBeenCalledWith('test@example.com');
@@ -83,26 +79,18 @@ describe('ForgotPassword', () => {
     const questionText = fixture.debugElement.query(By.css('.question-text'));
     expect(questionText).toBeTruthy();
     expect(questionText.nativeElement.textContent).toContain('Pet name?');
-
-    vi.useRealTimers();
   });
 
-  it('should show error on invalid email submission', () => {
-    vi.useFakeTimers();
-
-    authServiceSpy.getUserSecurityQuestion.mockReturnValue({ success: false, error: 'User not found' });
+  it('should show error on invalid email submission', async () => {
+    authServiceSpy.getUserSecurityQuestion.mockResolvedValue({ success: false, error: 'User not found' });
 
     const emailControl = (component as any).emailForm.controls.email;
     emailControl.setValue('unknown@example.com');
 
-    (component as any).onEmailSubmit();
-
-    vi.advanceTimersByTime(800);
+    await (component as any).onEmailSubmit();
     fixture.detectChanges();
 
     const alert = fixture.debugElement.query(By.css('app-alert[type="error"]'));
     expect(alert).toBeTruthy();
-
-    vi.useRealTimers();
   });
 });

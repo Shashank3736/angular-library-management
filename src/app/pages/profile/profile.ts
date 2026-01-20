@@ -135,7 +135,7 @@ export class Profile implements OnInit {
     this.profileForm.reset();
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
@@ -144,10 +144,9 @@ export class Profile implements OnInit {
     this.isSubmitting.set(true);
     this.updateError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
+    try {
       const formValue = this.profileForm.getRawValue();
-      const result = this.authService.updateProfile({
+      const result = await this.authService.updateProfile({
         name: formValue.name,
         email: formValue.email,
         countryCode: formValue.countryCode,
@@ -159,8 +158,6 @@ export class Profile implements OnInit {
         pincode: formValue.pincode,
       });
 
-      this.isSubmitting.set(false);
-
       if (result.success) {
         // Reload user data
         this.loadUserData();
@@ -170,7 +167,12 @@ export class Profile implements OnInit {
       } else {
         this.updateError.set(result.error || 'Failed to update profile. Please try again.');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Profile update error:', error);
+      this.updateError.set('An unexpected error occurred. Please try again.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   protected logout(): void {

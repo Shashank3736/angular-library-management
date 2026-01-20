@@ -35,7 +35,7 @@ export class Login {
     required: 'Password is required',
   };
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -44,12 +44,9 @@ export class Login {
     this.isSubmitting.set(true);
     this.loginError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
+    try {
       const { email, password } = this.loginForm.getRawValue();
-      const result = this.authService.login(email, password);
-
-      this.isSubmitting.set(false);
+      const result = await this.authService.login(email, password);
 
       if (result.success) {
         this.submitSuccess.set(true);
@@ -59,6 +56,11 @@ export class Login {
       } else {
         this.loginError.set(result.error || 'Login failed. Please try again.');
       }
-    }, 800);
+    } catch (error) {
+      console.error('Login error:', error);
+      this.loginError.set('An unexpected error occurred. Please try again.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 }
