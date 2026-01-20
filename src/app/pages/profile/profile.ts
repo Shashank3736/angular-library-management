@@ -81,13 +81,13 @@ export class Profile implements OnInit {
       this.memberData.set({
         name: user.name,
         email: user.email,
-        countryCode: user.countryCode || '',
-        mobileNumber: user.mobileNumber || '',
-        addressLine1: user.addressLine1 || '',
-        addressLine2: user.addressLine2 || '',
-        city: user.city || '',
-        state: user.state || '',
-        pincode: user.pincode || '',
+        countryCode: user.countryCode,
+        mobileNumber: user.mobileNumber,
+        addressLine1: user.addressLine1,
+        addressLine2: user.addressLine2,
+        city: user.city,
+        state: user.state,
+        pincode: user.pincode,
       });
     } else {
       // Redirect to login if not authenticated
