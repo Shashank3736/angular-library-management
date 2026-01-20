@@ -1,89 +1,28 @@
 import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
+import { Observable, catchError, map, throwError, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+    LoginRequest,
+    LoginResponse,
+    SignupRequest,
+    SignupResponse,
+    ApiResponse,
+    CurrentUser,
+    JwtPayload
+} from '../models/auth.models';
 
-export type UserRole = 'admin' | 'member';
-
-export interface User {
-    email: string;
-    password: string;
-    name: string;
-    role: UserRole;
-    countryCode: string;
-    mobileNumber: string;
-    addressLine1: string;
-    addressLine2: string;
-    city: string;
-    state: string;
-    pincode: string;
-    dateOfBirth: string;
-    secretQuestion: string;
-    secretAnswer: string;
-}
-
-export interface CurrentUser {
-    email: string;
-    name: string;
-    role: UserRole;
-    countryCode: string;
-    mobileNumber: string;
-    addressLine1: string;
-    addressLine2: string;
-    city: string;
-    state: string;
-    pincode: string;
-}
-
-export interface LoginAttempts {
-    email: string;
-    attempts: number;
-    lockedAt: Date | null;
-}
-
-const USERS_STORAGE_KEY = 'library_users';
-const CURRENT_USER_KEY = 'library_current_user';
-const LOGIN_ATTEMPTS_KEY = 'library_login_attempts';
-const MAX_LOGIN_ATTEMPTS = 3;
-
-// Test user credentials (member)
-const TEST_USER: User = {
-    email: 'test@library.com',
-    password: 'Test@123',
-    name: 'Test User',
-    role: 'member',
-    countryCode: '+91',
-    mobileNumber: '9876543210',
-    addressLine1: '123 Library Street',
-    addressLine2: 'Book District',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    pincode: '400001',
-    dateOfBirth: '1990-01-01',
-    secretQuestion: 'pet',
-    secretAnswer: 'fluffy',
-};
-
-// Admin test user
-const ADMIN_USER: User = {
-    email: 'admin@library.com',
-    password: 'Admin@123',
-    name: 'Admin User',
-    role: 'admin',
-    countryCode: '+91',
-    mobileNumber: '9999999999',
-    addressLine1: 'Admin Office',
-    addressLine2: 'Library HQ',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    pincode: '400001',
-    dateOfBirth: '1985-01-01',
-    secretQuestion: 'company',
-    secretAnswer: 'library',
-};
+const AUTH_TOKEN_KEY = 'auth_token';
+const CURRENT_USER_KEY = 'current_user';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AuthService {
+    private readonly http = inject(HttpClient);
+    private readonly router = inject(Router);
     private readonly platformId = inject(PLATFORM_ID);
     private readonly _currentUser = signal<CurrentUser | null>(null);
 
@@ -100,57 +39,8 @@ export class AuthService {
 
     constructor() {
         if (this.isBrowser) {
-            this.initializeTestUsers();
-            this.migratePasswordsIfNeeded();
             this.loadCurrentUser();
         }
-    }
-
-    /** Initialize test users in storage if not exists */
-    private initializeTestUsers(): void {
-        if (!this.isBrowser) return;
-
-        const users = this.getStoredUsers();
-
-        // Add test user if not exists
-        if (!users.find((u) => u.email === TEST_USER.email)) {
-            users.push(TEST_USER);
-        }
-
-        // Add admin user if not exists
-        if (!users.find((u) => u.email === ADMIN_USER.email)) {
-            users.push(ADMIN_USER);
-        }
-
-        this.saveUsers(users);
-    }
-
-    /** Migrate plain text passwords to hashed passwords (one-time migration) */
-    private async migratePasswordsIfNeeded(): Promise<void> {
-        if (!this.isBrowser) return;
-
-        const migrationKey = 'library_passwords_migrated';
-        if (localStorage.getItem(migrationKey)) {
-            return; // Already migrated
-        }
-
-        const users = this.getStoredUsers();
-        let needsUpdate = false;
-
-        for (const user of users) {
-            // Check if password looks like a hash (64 hex characters for SHA-256)
-            if (!/^[a-f0-9]{64}$/i.test(user.password)) {
-                // Password is plain text, hash it
-                user.password = await this.hashPassword(user.password);
-                needsUpdate = true;
-            }
-        }
-
-        if (needsUpdate) {
-            this.saveUsers(users);
-        }
-
-        localStorage.setItem(migrationKey, 'true');
     }
 
     /** Load current user from storage on app start */
@@ -158,233 +48,218 @@ export class AuthService {
         if (!this.isBrowser) return;
 
         try {
-            const stored = localStorage.getItem(CURRENT_USER_KEY);
-            if (stored) {
-                this._currentUser.set(JSON.parse(stored));
+            const token = localStorage.getItem(AUTH_TOKEN_KEY);
+            const storedUser = localStorage.getItem(CURRENT_USER_KEY);
+
+            if (token && storedUser) {
+                // Verify token is not expired
+                if (this.isTokenValid(token)) {
+                    this._currentUser.set(JSON.parse(storedUser));
+                } else {
+                    // Token expired, clear storage
+                    this.clearAuthData();
+                }
             }
         } catch {
-            localStorage.removeItem(CURRENT_USER_KEY);
+            this.clearAuthData();
         }
     }
 
-    /** Hash password using Web Crypto API (SHA-256) */
-    private async hashPassword(password: string): Promise<string> {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(password);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    /** Get login attempts for an email */
-    private getLoginAttempts(email: string): LoginAttempts {
-        if (!this.isBrowser) return { email, attempts: 0, lockedAt: null };
-
+    /**
+     * Decode JWT token to extract payload
+     */
+    private decodeToken(token: string): JwtPayload | null {
         try {
-            const stored = localStorage.getItem(LOGIN_ATTEMPTS_KEY);
-            if (stored) {
-                const allAttempts: LoginAttempts[] = JSON.parse(stored);
-                const userAttempts = allAttempts.find(a => a.email.toLowerCase() === email.toLowerCase());
-                return userAttempts || { email, attempts: 0, lockedAt: null };
+            const parts = token.split('.');
+            if (parts.length !== 3) {
+                return null;
             }
+
+            const payload = parts[1];
+            const decoded = atob(payload);
+            return JSON.parse(decoded);
         } catch {
-            // Ignore errors
+            return null;
         }
-        return { email, attempts: 0, lockedAt: null };
     }
 
-    /** Save login attempts */
-    private saveLoginAttempts(attempts: LoginAttempts): void {
+    /**
+     * Check if token is valid and not expired
+     */
+    private isTokenValid(token: string): boolean {
+        const decoded = this.decodeToken(token);
+        if (!decoded) return false;
+
+        // Check if token is expired (exp is in seconds, Date.now() is in milliseconds)
+        const currentTime = Math.floor(Date.now() / 1000);
+        return decoded.exp > currentTime;
+    }
+
+    /**
+     * Store JWT token and user data
+     */
+    private storeAuthData(token: string, user: CurrentUser): void {
         if (!this.isBrowser) return;
 
-        try {
-            const stored = localStorage.getItem(LOGIN_ATTEMPTS_KEY);
-            let allAttempts: LoginAttempts[] = stored ? JSON.parse(stored) : [];
-
-            // Remove existing entry for this email
-            allAttempts = allAttempts.filter(a => a.email.toLowerCase() !== attempts.email.toLowerCase());
-
-            // Add updated attempts
-            allAttempts.push(attempts);
-
-            localStorage.setItem(LOGIN_ATTEMPTS_KEY, JSON.stringify(allAttempts));
-        } catch {
-            // Ignore errors
-        }
+        localStorage.setItem(AUTH_TOKEN_KEY, token);
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        this._currentUser.set(user);
     }
 
-    /** Reset login attempts for an email */
-    private resetLoginAttempts(email: string): void {
+    /**
+     * Clear authentication data
+     */
+    private clearAuthData(): void {
         if (!this.isBrowser) return;
 
-        try {
-            const stored = localStorage.getItem(LOGIN_ATTEMPTS_KEY);
-            if (stored) {
-                let allAttempts: LoginAttempts[] = JSON.parse(stored);
-                allAttempts = allAttempts.filter(a => a.email.toLowerCase() !== email.toLowerCase());
-                localStorage.setItem(LOGIN_ATTEMPTS_KEY, JSON.stringify(allAttempts));
-            }
-        } catch {
-            // Ignore errors
-        }
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(CURRENT_USER_KEY);
+        this._currentUser.set(null);
     }
 
-    /** Check if account is locked */
-    isAccountLocked(email: string): boolean {
-        const attempts = this.getLoginAttempts(email);
-        return attempts.attempts >= MAX_LOGIN_ATTEMPTS;
-    }
+    /**
+     * Extract user information from JWT token
+     */
+    private getUserFromToken(token: string): CurrentUser | null {
+        const decoded = this.decodeToken(token);
+        if (!decoded) return null;
 
-    /** Get all registered users from storage */
-    private getStoredUsers(): User[] {
-        if (!this.isBrowser) return [];
-
-        try {
-            const stored = localStorage.getItem(USERS_STORAGE_KEY);
-            return stored ? JSON.parse(stored) : [];
-        } catch {
-            return [];
-        }
-    }
-
-    /** Save users to storage */
-    private saveUsers(users: User[]): void {
-        if (!this.isBrowser) return;
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-    }
-
-    /** Extract CurrentUser from full User object */
-    private toCurrentUser(user: User): CurrentUser {
         return {
-            email: user.email,
-            name: user.name,
-            role: user.role,
-            countryCode: user.countryCode,
-            mobileNumber: user.mobileNumber,
-            addressLine1: user.addressLine1,
-            addressLine2: user.addressLine2,
-            city: user.city,
-            state: user.state,
-            pincode: user.pincode,
+            email: decoded.email || decoded.sub,
+            name: decoded.email || decoded.sub, // Backend may not provide name in token
+            role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
         };
     }
 
     /**
-     * Attempt to login with email and password
-     * @returns true if login successful, error message if failed
+     * Get stored JWT token
      */
-    async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
-        // Check if account is locked
-        if (this.isAccountLocked(email)) {
-            return { success: false, error: 'Your account is locked. Please contact support.' };
-        }
-
-        const users = this.getStoredUsers();
-        const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-
-        if (!user) {
-            // Track failed attempt even for non-existent users (security best practice)
-            const attempts = this.getLoginAttempts(email);
-            attempts.attempts++;
-
-            if (attempts.attempts >= MAX_LOGIN_ATTEMPTS) {
-                attempts.lockedAt = new Date();
-            }
-
-            this.saveLoginAttempts(attempts);
-
-            if (attempts.attempts >= MAX_LOGIN_ATTEMPTS) {
-                return { success: false, error: 'Your account is locked. Please contact support.' };
-            }
-
-            return { success: false, error: 'Invalid email or password.' };
-        }
-
-        // Hash the provided password and compare
-        const hashedPassword = await this.hashPassword(password);
-
-        if (user.password !== hashedPassword) {
-            // Incorrect password - track failed attempt
-            const attempts = this.getLoginAttempts(email);
-            attempts.attempts++;
-
-            if (attempts.attempts >= MAX_LOGIN_ATTEMPTS) {
-                attempts.lockedAt = new Date();
-                this.saveLoginAttempts(attempts);
-                return { success: false, error: 'Your account is locked. Please contact support.' };
-            }
-
-            this.saveLoginAttempts(attempts);
-            return { success: false, error: 'Invalid email or password.' };
-        }
-
-        // Successful login - reset attempts
-        this.resetLoginAttempts(email);
-
-        const currentUser = this.toCurrentUser(user);
-        this._currentUser.set(currentUser);
-
-        if (this.isBrowser) {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
-        }
-
-        return { success: true };
+    getToken(): string | null {
+        if (!this.isBrowser) return null;
+        return localStorage.getItem(AUTH_TOKEN_KEY);
     }
 
-    /** Logout current user */
+    /**
+     * Check if user is authenticated
+     */
+    isAuthenticated(): boolean {
+        const token = this.getToken();
+        return token !== null && this.isTokenValid(token);
+    }
+
+    /**
+     * Login with email and password
+     * @returns Observable with success status and optional error message
+     */
+    login(email: string, password: string): Observable<{ success: boolean; error?: string }> {
+        const loginRequest: LoginRequest = { email, password };
+
+        return this.http.post<LoginResponse>(
+            `${environment.apiBaseUrl}${environment.auth.loginEndpoint}`,
+            loginRequest
+        ).pipe(
+            map((response: LoginResponse) => {
+                // Extract JWT token
+                const token = response.jwString;
+
+                // Decode token to get user info
+                const user = this.getUserFromToken(token);
+
+                if (!user) {
+                    return { success: false, error: 'Invalid token received from server' };
+                }
+
+                // Store auth data
+                this.storeAuthData(token, user);
+
+                return { success: true };
+            }),
+            catchError((error: HttpErrorResponse) => {
+                // Handle 400 Bad Request (Incorrect Credentials)
+                if (error.status === 400) {
+                    const errorMessage = typeof error.error === 'string'
+                        ? error.error
+                        : 'Incorrect Credentials';
+                    return throwError(() => ({ success: false, error: errorMessage }));
+                }
+
+                // Handle other errors
+                const errorMessage = error.error?.message || 'Login failed. Please try again.';
+                return throwError(() => ({ success: false, error: errorMessage }));
+            })
+        );
+    }
+
+    /**
+     * Register a new user
+     * @returns Observable with success status, client_id, and optional error message
+     */
+    signup(userData: SignupRequest): Observable<{ success: boolean; client_id?: string; error?: string }> {
+        return this.http.post<SignupResponse>(
+            `${environment.apiBaseUrl}${environment.auth.signupEndpoint}`,
+            userData
+        ).pipe(
+            map((response: SignupResponse) => {
+                return {
+                    success: true,
+                    client_id: response.client_id
+                };
+            }),
+            catchError((error: HttpErrorResponse) => {
+                // Handle 400 Bad Request (User Already Exists / Validation Error)
+                if (error.status === 400) {
+                    // Check if response is ApiResponse format
+                    if (error.error?.status === 'ERROR') {
+                        const apiError = error.error as ApiResponse<null>;
+                        return throwError(() => ({
+                            success: false,
+                            error: apiError.message
+                        }));
+                    }
+
+                    // Handle plain text error
+                    const errorMessage = typeof error.error === 'string'
+                        ? error.error
+                        : 'Registration failed. Please check your information.';
+                    return throwError(() => ({ success: false, error: errorMessage }));
+                }
+
+                // Handle other errors
+                const errorMessage = error.error?.message || 'Registration failed. Please try again.';
+                return throwError(() => ({ success: false, error: errorMessage }));
+            })
+        );
+    }
+
+    /** 
+     * Logout current user 
+     */
     logout(): void {
-        this._currentUser.set(null);
-        if (this.isBrowser) {
-            localStorage.removeItem(CURRENT_USER_KEY);
-        }
+        this.clearAuthData();
+        this.router.navigate(['/login']);
     }
 
-    /** Check if current user is admin */
+    /** 
+     * Check if current user is admin 
+     */
     isAdmin(): boolean {
         const user = this._currentUser();
         return user?.role === 'admin';
     }
 
     /**
-     * Register a new user
-     * @returns true if registration successful, error message if failed
+     * Check if account is locked (kept for backward compatibility)
+     * Note: Account locking is now handled by backend
      */
-    async register(userData: Omit<User, 'password' | 'role'> & { password: string; role?: UserRole }): Promise<{ success: boolean; error?: string }> {
-        const users = this.getStoredUsers();
-
-        // Check if email already exists
-        if (users.find((u) => u.email.toLowerCase() === userData.email.toLowerCase())) {
-            return { success: false, error: 'An account with this email already exists.' };
-        }
-
-        // Hash the password
-        const hashedPassword = await this.hashPassword(userData.password);
-
-        const newUser: User = {
-            email: userData.email,
-            password: hashedPassword,
-            name: userData.name,
-            role: userData.role || 'member', // Default to member if not specified
-            countryCode: userData.countryCode,
-            mobileNumber: userData.mobileNumber,
-            addressLine1: userData.addressLine1,
-            addressLine2: userData.addressLine2,
-            city: userData.city,
-            state: userData.state,
-            pincode: userData.pincode,
-            dateOfBirth: userData.dateOfBirth,
-            secretQuestion: userData.secretQuestion,
-            secretAnswer: userData.secretAnswer,
-        };
-
-        users.push(newUser);
-        this.saveUsers(users);
-
-        return { success: true };
+    isAccountLocked(email: string): boolean {
+        // This is now handled by the backend
+        return false;
     }
 
     /**
      * Update current user profile
+     * Note: This updates the local user state. The backend API for profile updates
+     * would need to be implemented separately when available.
      */
     updateProfile(updates: Partial<CurrentUser>): { success: boolean; error?: string } {
         const current = this._currentUser();
@@ -392,23 +267,12 @@ export class AuthService {
             return { success: false, error: 'No user logged in.' };
         }
 
-        const users = this.getStoredUsers();
-        const userIndex = users.findIndex((u) => u.email.toLowerCase() === current.email.toLowerCase());
-
-        if (userIndex === -1) {
-            return { success: false, error: 'User not found.' };
-        }
-
-        // Update user in storage
-        users[userIndex] = { ...users[userIndex], ...updates };
-        this.saveUsers(users);
-
-        // Update current user signal
-        const updatedCurrentUser = this.toCurrentUser(users[userIndex]);
-        this._currentUser.set(updatedCurrentUser);
+        // Update current user signal and localStorage
+        const updatedUser = { ...current, ...updates };
+        this._currentUser.set(updatedUser);
 
         if (this.isBrowser) {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedCurrentUser));
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
         }
 
         return { success: true };

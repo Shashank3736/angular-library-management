@@ -1,0 +1,69 @@
+/**
+ * Authentication API Models
+ * These interfaces match the backend API documentation
+ */
+
+// Login request/response
+export interface LoginRequest {
+    email: string;
+    password: string;
+}
+
+export interface LoginResponse {
+    jwString: string;
+}
+
+// Signup request/response
+export interface SignupRequest {
+    customerName: string;
+    email: string;
+    countryCode: string;
+    mobileNumber: string;
+    address: string;
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    state: string;
+    pinCode: string;
+    dateOfBirth: string;
+    password: string;
+    confirmPassword: string;
+    secretQuestion: string;
+    secretAnswer: string;
+}
+
+export interface SignupResponse {
+    client_id: string;
+}
+
+// Standard API response wrapper
+export interface ApiResponse<T> {
+    status: 'SUCCESS' | 'ERROR';
+    message: string;
+    data: T | null;
+    timestamp: string;
+}
+
+// JWT Token payload (decoded)
+export interface JwtPayload {
+    sub: string; // subject (usually user email or ID)
+    email?: string;
+    role?: string;
+    exp: number; // expiration timestamp
+    iat: number; // issued at timestamp
+}
+
+// Current user state
+export interface CurrentUser {
+    email: string;
+    name: string;
+    role: 'admin' | 'member' | 'user';
+    client_id?: string;
+    countryCode?: string;
+    mobileNumber?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+}
