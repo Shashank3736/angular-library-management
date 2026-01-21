@@ -2,6 +2,7 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 const AUTH_TOKEN_KEY = 'auth_token';
 
@@ -21,7 +22,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // Get token from localStorage
         const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
-        if (token) {
+        // Ensure strictly checking against the base URL, preventing prefix attacks
+        const apiBase = environment.apiBaseUrl.endsWith('/')
+            ? environment.apiBaseUrl
+            : environment.apiBaseUrl + '/';
+        const isApiRequest = req.url.startsWith(apiBase) || req.url === environment.apiBaseUrl;
+
+        if (token && isApiRequest) {
             // Clone request and add authorization header
             req = req.clone({
                 setHeaders: {
