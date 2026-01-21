@@ -123,11 +123,10 @@ export class AuthService {
     private getUserFromToken(token: string): CurrentUser | null {
         const decoded = this.decodeToken(token);
         if (!decoded) return null;
-
         return {
-            email: decoded.email || decoded.sub,
-            name: decoded.email || decoded.sub, // Backend may not provide name in token
-            role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
+            email: decoded.sub,
+            name: decoded.customerName,
+            role: (decoded.roles?.[0].toLowerCase() as 'admin' | 'member' | 'user') || 'member',
             countryCode: '',
             mobileNumber: '',
             addressLine1: '',
