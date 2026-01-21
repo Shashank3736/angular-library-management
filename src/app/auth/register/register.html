@@ -44,14 +44,20 @@
 
                 <app-form-input inputId="addressLine2" label="Address Line 2 (Optional)" type="text"
                     placeholder="Apartment, suite, unit, etc." autocomplete="address-line2"
-                    [control]="registerForm.controls.addressLine2" [errorMessages]="{}"
-                    [showErrorOnDirty]="true" />
+                    [control]="registerForm.controls.addressLine2" [errorMessages]="{}" [showErrorOnDirty]="true" />
 
                 <div class="address-row">
+                    <app-form-input inputId="city" label="City" type="text" placeholder="Enter your city"
+                        autocomplete="address-level2" [control]="registerForm.controls.city"
+                        [errorMessages]="{ required: 'City is required.' }" [showErrorOnDirty]="true" />
+
+                    <app-form-input inputId="state" label="State" type="text" placeholder="Enter your state"
+                        autocomplete="address-level1" [control]="registerForm.controls.state"
+                        [errorMessages]="{ required: 'State is required.' }" [showErrorOnDirty]="true" />
+
                     <app-form-input inputId="pincode" label="Pincode" type="text" placeholder="Pincode"
                         autocomplete="postal-code" [control]="registerForm.controls.pincode"
-                        [errorMessages]="pincodeErrors"
-                        [showErrorOnDirty]="true" />
+                        [errorMessages]="pincodeErrors" [showErrorOnDirty]="true" />
                 </div>
             </div>
             @if (!isAddressValid && registerForm.controls.addressLine1.touched) {
@@ -73,8 +79,7 @@
             <div class="password-fields">
                 <app-form-input inputId="password" label="Password" type="password" placeholder="Create a password"
                     autocomplete="new-password" [control]="registerForm.controls.password"
-                    [errorMessages]="passwordErrors"
-                    [showErrorOnDirty]="true" />
+                    [errorMessages]="passwordErrors" [showErrorOnDirty]="true" />
 
                 <div class="confirm-password-group">
                     <app-form-input inputId="confirmPassword" label="Confirm Password" type="password"
@@ -99,8 +104,7 @@
 
                 <app-form-input inputId="secretAnswer" label="Your Answer" type="text" placeholder="Enter your answer"
                     autocomplete="off" [control]="registerForm.controls.secretAnswer"
-                    [errorMessages]="secretAnswerErrors"
-                    [showErrorOnDirty]="true" />
+                    [errorMessages]="secretAnswerErrors" [showErrorOnDirty]="true" />
             </div>
         </fieldset>
 
@@ -109,8 +113,7 @@
             <app-button type="button" variant="secondary" [fullWidth]="true" (click)="onReset()">
                 Reset
             </app-button>
-            <app-button type="submit" variant="primary" [loading]="isSubmitting()" [fullWidth]="true"
-                [disabled]="!isFormValid">
+            <app-button type="submit" variant="primary" [loading]="isSubmitting()" [fullWidth]="true">
                 @if (isSubmitting()) {
                 Creating account...
                 } @else {

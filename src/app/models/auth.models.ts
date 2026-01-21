@@ -59,11 +59,11 @@ export interface CurrentUser {
     name: string;
     role: 'admin' | 'member' | 'user';
     client_id?: string;
-    countryCode?: string;
-    mobileNumber?: string;
-    addressLine1?: string;
-    addressLine2?: string;
-    city?: string;
-    state?: string;
-    pincode?: string;
+    countryCode: string;
+    mobileNumber: string;
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    state: string;
+    pincode: string;
 }

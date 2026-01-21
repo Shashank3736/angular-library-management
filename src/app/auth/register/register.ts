@@ -100,6 +100,8 @@ export class Register {
     ],
     addressLine1: ['', [Validators.required]],
     addressLine2: [''],
+    city: ['Pune', [Validators.required]],
+    state: ['Maharashtra', [Validators.required]],
     pincode: ['', [Validators.required, digitsOnlyValidator(), Validators.minLength(4)]],
     dateOfBirth: ['', [Validators.required, minimumAgeValidator(14)]],
     password: ['', [Validators.required, Validators.minLength(8), passwordStrengthValidator()]],

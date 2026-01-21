@@ -128,6 +128,13 @@ export class AuthService {
             email: decoded.email || decoded.sub,
             name: decoded.email || decoded.sub, // Backend may not provide name in token
             role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
+            countryCode: '',
+            mobileNumber: '',
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            state: '',
+            pincode: '',
         };
     }
 
@@ -275,6 +282,39 @@ export class AuthService {
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
         }
 
+        return { success: true };
+    }
+
+    /**
+     * Get user security question for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    getUserSecurityQuestion(email: string): { success: boolean; question?: string; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, return a mock security question
+        return {
+            success: true,
+            question: 'What is your birthplace?'
+        };
+    }
+
+    /**
+     * Verify security answer for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    verifySecretAnswer(email: string, answer: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
+        return { success: true };
+    }
+
+    /**
+     * Reset password
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
         return { success: true };
     }
 }
