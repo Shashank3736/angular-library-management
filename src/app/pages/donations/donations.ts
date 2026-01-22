@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Donation, BOOK_CONDITIONS, CreateDonationRequest } from './models';
+import { Donation, CreateDonationRequest } from './models';
 import { DonationsApiService } from './api';
 
 @Component({
@@ -24,8 +24,6 @@ export class DonationsComponent implements OnInit {
   selectedFile = signal<File | null>(null);
   fileError = signal<string | null>(null);
 
-  conditions = BOOK_CONDITIONS;
-
   ngOnInit() {
     this.initForm();
     this.loadDonations();
@@ -35,7 +33,6 @@ export class DonationsComponent implements OnInit {
     this.donationForm = this.fb.group({
       bookTitle: ['', Validators.required],
       author: ['', Validators.required],
-      condition: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
       photo: [null]
     });
@@ -62,7 +59,6 @@ export class DonationsComponent implements OnInit {
     this.donationForm.reset({
       bookTitle: '',
       author: '',
-      condition: '',
       quantity: 1,
       photo: null
     });
@@ -81,7 +77,6 @@ export class DonationsComponent implements OnInit {
     this.donationForm.reset({
       bookTitle: '',
       author: '',
-      condition: '',
       quantity: 1,
       photo: null
     });
@@ -111,28 +106,18 @@ export class DonationsComponent implements OnInit {
 
     const currentFile = this.selectedFile();
     if (currentFile) {
-      const reader = new FileReader();
-      reader.readAsDataURL(currentFile);
-      reader.onload = () => {
-        this.submitDonation(formValue, reader.result as string);
-      };
-      reader.onerror = (error) => {
-        console.error('Error reading file:', error);
-        this.isSubmitting.set(false);
-        this.fileError.set("Failed to process image.");
-      };
-    } else {
-      this.submitDonation(formValue);
+      // Pretend to upload file
+      console.log('Fake uploading file:', currentFile.name);
     }
+
+    this.submitDonation(formValue);
   }
 
-  private submitDonation(formValue: any, photoUrl?: string) {
+  private submitDonation(formValue: any) {
     const createRequest: CreateDonationRequest = {
       bookTitle: formValue.bookTitle,
       author: formValue.author,
-      condition: formValue.condition,
-      quantity: formValue.quantity,
-      photoUrl: photoUrl
+      quantityOffered: formValue.quantity
     };
 
     this.donationsService.createDonation(createRequest).subscribe({
