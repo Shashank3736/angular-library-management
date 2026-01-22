@@ -74,8 +74,8 @@
                                 {{ borrowed.status }}
                             </span>
                         </td>
-                        <td [class.fine-warning]="borrowed.fineAmount > 0">
-                            ₹{{ borrowed.fineAmount | number:'1.2-2' }}
+                        <td [class.fine-warning]="(borrowed.fineAmount || 0) > 0">
+                            ₹{{ (borrowed.fineAmount || 0) | number:'1.2-2' }}
                         </td>
                     </tr>
                 </tbody>

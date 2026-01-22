@@ -28,27 +28,6 @@ import {
     ApiBorrowRecord,
     BookCategory
 } from './models';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import {
-    Book,
-    BookSearchFilters,
-    AvailabilityStatus,
-    BookCategory,
-    BorrowResult,
-    BorrowedBook,
-    ApiBorrowRecord,
-    PageRequest,
-    PageResult,
-    ApiBook,
-    ApiResponse,
-    mapApiBookToBook,
-    BookBorrower,
-    BookUpdateRequest,
-    UpdateResult
-} from './models';
-import { environment } from '../../../environments/environment';
 import { AuthService } from '../../auth/auth.service';
 
 /**
@@ -170,7 +149,6 @@ export class BookApiService {
     paginateClientSide<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
         const page = pageRequest?.page || 0;
         const size = pageRequest?.size || 10;
-        const size = pageRequest?.size || 1000;
         const totalElements = items.length;
         const totalPages = Math.ceil(totalElements / size);
 
@@ -311,37 +289,8 @@ export class BookApiService {
             dueDate: record.dueDate,
             returnedDate: record.returnDate || undefined
         };
-
-        const issueRequest = {
-            bookPublicId,
-            userPublicId
-        };
-
-        return this.http.post<ApiResponse<any>>(`${this.borrowUrl}/issue`, issueRequest).pipe(
-            map(response => {
-                if (response.status === 'SUCCESS') {
-                    // Track locally
-                    this.userBorrowedBookIds.add(bookPublicId);
-                    return {
-                        success: true,
-                        message: response.message || 'Book borrowed successfully!'
-                    };
-                }
-                return {
-                    success: false,
-                    message: response.message || 'Failed to borrow book.'
-                };
-            }),
-            catchError(error => {
-                console.error('Error borrowing book:', error);
-                const errorMessage = error.error?.message || 'An error occurred while borrowing the book.';
-                return of({
-                    success: false,
-                    message: errorMessage
-                });
-            })
-        );
     }
+}
 
 /**
  * Admin API service for book management operations
@@ -353,9 +302,16 @@ export class BookApiService {
 export class AdminBookApiService {
     private readonly bookApiService = inject(BookApiService);
 
+    /**
+     * Search books for admin with client-side filtering
+     * @param filters - Search criteria (title, author, category)
+     * @param pageRequest - Pagination parameters
+     * @returns Observable of paginated result of filtered books
+     */
     searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
         return this.bookApiService.getAllBooks().pipe(
             map((books: Book[]) => {
+                // Client-side filtering for admin
                 let filtered = [...books];
 
                 if (filters.title?.trim()) {
@@ -383,15 +339,35 @@ export class AdminBookApiService {
         );
     }
 
+    /**
+     * Check if a book can be edited (mock: always returns true for now)
+     * @param bookId - The book ID to check
+     * @returns Observable of boolean indicating if book can be edited
+     */
     canEditBook(bookId: string): Observable<boolean> {
+        // TODO: Implement actual API call when admin endpoint is available
         return of(true);
     }
 
+    /**
+     * Get list of members currently borrowing a book (mock: returns empty for now)
+     * @param bookId - The book ID
+     * @returns Observable of array of borrowers
+     */
     getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
+        // TODO: Implement actual API call when admin endpoint is available
         return of([]);
     }
 
+    /**
+     * Update book details (mock implementation)
+     * @param bookId - The book ID to update
+     * @param updateData - The updated book information
+     * @returns Observable of update result
+     */
     updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
+        // TODO: Implement actual API call when admin endpoint is available
+        // For now, return a mock success response
         return of({
             success: true,
             message: `Book ${bookId} updated successfully (mock).`,
@@ -733,147 +709,5 @@ export class AdminBorrowedBooksService {
         return this.http.get<any>(this.apiUrl, { params }).pipe(
             map(response => response.data || { content: [], totalElements: 0, totalPages: 0, size: pageRequest.size, number: pageRequest.page, first: pageRequest.page === 0, last: false, empty: true })
         );
-    }
-}
-    /**
-     * Get the list of books currently borrowed by the current user
-     * @returns Observable of borrowed books
-     */
-    getUserBorrowedBooks(): Observable<BorrowedBook[]> {
-        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my`).pipe(
-            map(response => {
-                if (response.status === 'SUCCESS' && response.data) {
-                    return response.data.map(record => this.mapApiBorrowRecordToBorrowedBook(record));
-                }
-                return [];
-            }),
-            catchError(error => {
-                console.error('Error fetching borrowed books:', error);
-                return of([]);
-            })
-        );
-    }
-
-    /**
-     * Get the history of books borrowed by the current user
-     * @returns Observable of borrowed books history
-     */
-    getUserBorrowHistory(): Observable<BorrowedBook[]> {
-        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my/history`).pipe(
-            map(response => {
-                if (response.status === 'SUCCESS' && response.data) {
-                    return response.data.map(record => this.mapApiBorrowRecordToBorrowedBook(record));
-                }
-                return [];
-            }),
-            catchError(error => {
-                console.error('Error fetching borrow history:', error);
-                return of([]);
-            })
-        );
-    }
-
-    /**
-     * Map API borrow record to frontend BorrowedBook model
-     */
-    private mapApiBorrowRecordToBorrowedBook(record: ApiBorrowRecord): BorrowedBook {
-        return {
-            bookId: record.bookCopy?.book?.publicId || '',
-            borrowedDate: record.issueDate,
-            dueDate: record.dueDate,
-            returnedDate: record.returnDate || undefined
-        };
-    }
-}
-
-/**
- * Admin API service for book management operations
- * Uses mock data for admin operations until admin API endpoints are integrated
- */
-@Injectable({
-    providedIn: 'root'
-})
-export class AdminBookApiService {
-    private readonly bookApiService = inject(BookApiService);
-
-    /**
-     * Search books for admin with client-side filtering
-     * @param filters - Search criteria (title, author, category)
-     * @param pageRequest - Pagination parameters
-     * @returns Observable of paginated result of filtered books
-     */
-    searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        return this.bookApiService.getAllBooks().pipe(
-            map((books: Book[]) => {
-                // Client-side filtering for admin
-                let filtered = [...books];
-
-                if (filters.title?.trim()) {
-                    const titleQuery = filters.title.toLowerCase().trim();
-                    filtered = filtered.filter((book: Book) =>
-                        book.title.toLowerCase().includes(titleQuery)
-                    );
-                }
-
-                if (filters.author?.trim()) {
-                    const authorQuery = filters.author.toLowerCase().trim();
-                    filtered = filtered.filter((book: Book) =>
-                        book.author.toLowerCase().includes(authorQuery)
-                    );
-                }
-
-                if (filters.category?.trim()) {
-                    filtered = filtered.filter((book: Book) =>
-                        book.category === filters.category
-                    );
-                }
-
-                return this.bookApiService.paginateClientSide(filtered, pageRequest);
-            })
-        );
-    }
-
-    /**
-     * Check if a book can be edited (mock: always returns true for now)
-     * @param bookId - The book ID to check
-     * @returns Observable of boolean indicating if book can be edited
-     */
-    canEditBook(bookId: string): Observable<boolean> {
-        // TODO: Implement actual API call when admin endpoint is available
-        return of(true);
-    }
-
-    /**
-     * Get list of members currently borrowing a book (mock: returns empty for now)
-     * @param bookId - The book ID
-     * @returns Observable of array of borrowers
-     */
-    getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
-        // TODO: Implement actual API call when admin endpoint is available
-        return of([]);
-    }
-
-    /**
-     * Update book details (mock implementation)
-     * @param bookId - The book ID to update
-     * @param updateData - The updated book information
-     * @returns Observable of update result
-     */
-    updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
-        // TODO: Implement actual API call when admin endpoint is available
-        // For now, return a mock success response
-        return of({
-            success: true,
-            message: `Book ${bookId} updated successfully (mock).`,
-            book: {
-                bookId,
-                title: updateData.title,
-                author: updateData.author,
-                category: updateData.category,
-                description: updateData.description,
-                totalCopies: 5,
-                availabilityStatus: AvailabilityStatus.AVAILABLE
-            }
-        });
     }
 }
