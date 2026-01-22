@@ -49,8 +49,10 @@ export interface ApiResponse<T> {
 export interface Book {
     id: number;          // DB ID
     publicId: string;    // UUID
-    bookId: string;      // Alias for publicId (UI uses this)
     bookTitle: string;   // Backend name
+
+    // Aliases and Derived properties
+    bookId: string;      // Alias for publicId (UI uses this)
     title: string;       // Alias for bookTitle (UI uses this)
     author: string;      // UI uses this (joined from authors)
     authors?: ApiAuthor[]; // Backend returns Set<Author>
@@ -61,15 +63,6 @@ export interface Book {
     totalCopies: number;
     availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string;
-    bookId: string;      // maps from publicId
-    title: string;       // maps from bookTitle
-    author: string;      // joined from authors[].name
-    category: string;
-    description?: string; // Optional description
-    totalCopies: number;
-    coverImage?: string; // maps from coverUrl
-    availabilityStatus: AvailabilityStatus; // derived from totalCopies
-    borrowedUntil?: string; // ISO date string, only present when status is BORROWED
 }
 
 /**
@@ -160,10 +153,14 @@ export interface BookUpdateRequest {
  * Information about a member borrowing a book
  */
 export interface BookBorrower {
-    memberId: string;
-    memberName: string;
-    borrowedDate: string;
-    expectedReturnDate: string;
+    user: {
+        customerName: string;
+        publicId: string;
+    };
+    issueDate: string;
+    dueDate: string;
+    returnedDate?: string;
+    status?: string;
 }
 
 /**
@@ -297,6 +294,8 @@ export interface AdminBorrowedBook extends BorrowedBook {
         email: string;
     };
     book: Book;
+    status?: string; // From template usage
+    fineAmount?: number; // From template usage
 }
 
 export interface User {
@@ -355,7 +354,7 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             }
         }
 
-        const book: Book = {
+        return {
             id: apiBook.id,
             publicId: apiBook.publicId || '',
             bookId: apiBook.publicId || '',
@@ -367,18 +366,11 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             description: apiBook.description || '',
             totalCopies: apiBook.totalCopies || 0,
             coverUrl: apiBook.coverUrl,
-        return {
-            bookId: apiBook.publicId || '',
-            title: apiBook.bookTitle || 'Untitled',
-            author: authorName,
-            category: apiBook.category || 'UNCATEGORIZED',
-            totalCopies: apiBook.totalCopies || 0,
             coverImage: apiBook.coverUrl,
             availabilityStatus: (apiBook.totalCopies || 0) > 0
                 ? AvailabilityStatus.AVAILABLE
                 : AvailabilityStatus.UNAVAILABLE
         };
-        return book;
     } catch (error) {
         console.error('Error mapping API book to frontend model:', error, apiBook);
         // Return a safe default
@@ -391,10 +383,6 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             author: 'Unknown Author',
             category: 'UNCATEGORIZED',
             description: '',
-            bookId: apiBook?.publicId || 'unknown',
-            title: apiBook?.bookTitle || 'Error loading book',
-            author: 'Unknown Author',
-            category: 'UNCATEGORIZED',
             totalCopies: 0,
             availabilityStatus: AvailabilityStatus.UNAVAILABLE
         };

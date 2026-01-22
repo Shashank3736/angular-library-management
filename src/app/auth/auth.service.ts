@@ -263,6 +263,14 @@ export class AuthService {
     }
 
     /**
+     * Check if current user is staff
+     */
+    isStaff(): boolean {
+        const user = this._currentUser();
+        return user?.role === 'staff';
+    }
+
+    /**
      * Check if account is locked (kept for backward compatibility)
      * Note: Account locking is now handled by backend
      */

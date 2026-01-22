@@ -83,6 +83,9 @@ export class FineApiService {
                 bookId: fine.bookId,
                 borrowedDate: fine.borrowedDate,
                 book: {
+                    id: 0,
+                    publicId: fine.bookId,
+                    bookTitle: fine.bookTitle,
                     bookId: fine.bookId,
                     title: fine.bookTitle,
                     author: fine.bookAuthor,

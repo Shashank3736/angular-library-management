@@ -66,6 +66,9 @@ export class Reservations implements OnInit {
                 borrowedDate: tenDaysAgo.toISOString(),
                 dueDate: fifteenDaysFromNow.toISOString(),
                 book: {
+                    id: 1,
+                    publicId: 'BOOK001',
+                    bookTitle: 'The Great Gatsby',
                     bookId: 'BOOK001',
                     title: 'The Great Gatsby',
                     author: 'F. Scott Fitzgerald',
@@ -80,6 +83,9 @@ export class Reservations implements OnInit {
                 borrowedDate: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(),
                 dueDate: new Date(now.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString(),
                 book: {
+                    id: 2,
+                    publicId: 'BOOK002',
+                    bookTitle: 'Clean Code',
                     bookId: 'BOOK002',
                     title: 'Clean Code',
                     author: 'Robert C. Martin',
@@ -99,6 +105,9 @@ export class Reservations implements OnInit {
                 dueDate: thirtyDaysAgo.toISOString(),
                 returnedDate: twentyDaysAgo.toISOString(),
                 book: {
+                    id: 3,
+                    publicId: 'BOOK003',
+                    bookTitle: '1984',
                     bookId: 'BOOK003',
                     title: '1984',
                     author: 'George Orwell',
@@ -114,6 +123,9 @@ export class Reservations implements OnInit {
                 dueDate: fortyFiveDaysAgo.toISOString(),
                 returnedDate: fortyFiveDaysAgo.toISOString(),
                 book: {
+                    id: 4,
+                    publicId: 'BOOK004',
+                    bookTitle: 'The Pragmatic Programmer',
                     bookId: 'BOOK004',
                     title: 'The Pragmatic Programmer',
                     author: 'Andrew Hunt, David Thomas',
@@ -129,6 +141,9 @@ export class Reservations implements OnInit {
                 dueDate: new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000).toISOString(),
                 returnedDate: new Date(now.getTime() - 70 * 24 * 60 * 60 * 1000).toISOString(),
                 book: {
+                    id: 5,
+                    publicId: 'BOOK005',
+                    bookTitle: 'To Kill a Mockingbird',
                     bookId: 'BOOK005',
                     title: 'To Kill a Mockingbird',
                     author: 'Harper Lee',
