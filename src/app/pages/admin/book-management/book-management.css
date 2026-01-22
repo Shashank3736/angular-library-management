@@ -16,6 +16,28 @@
 /* ----- Page Header ----- */
 .page-header {
     margin-bottom: var(--space-8);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.add-btn {
+    padding: var(--space-3) var(--space-6);
+    background: var(--color-blue-600);
+    color: var(--color-white);
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.add-btn:hover {
+    background: var(--color-blue-700);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
 }
 
 .page-title {
@@ -59,10 +81,20 @@
 }
 
 .form-input {
+    /* Ensure editable inputs show appropriate cursor */
+    cursor: text;
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-slate-300);
     border-radius: var(--radius-md);
     font-size: var(--font-size-sm);
+    transition: all var(--transition-fast);
+    background: var(--color-white);
+    color: var(--color-slate-900);
+}
+
+/* Specific cursor for select dropdowns to indicate they are clickable */
+select.form-input {
+    cursor: pointer;
     transition: all var(--transition-fast);
     background: var(--color-white);
     color: var(--color-slate-900);
@@ -277,6 +309,15 @@
 
 .btn-view:hover:not(:disabled) {
     background: var(--color-slate-700);
+}
+
+.btn-danger {
+    background: var(--color-red-600);
+    color: var(--color-white);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--color-red-700);
 }
 
 /* ----- Pagination ----- */

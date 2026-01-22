@@ -1,26 +1,146 @@
 <div class="page">
     <div class="page-container">
         <header class="page-header">
-            <h1 class="page-title">📊 Reports and Analytics</h1>
-            <p class="page-subtitle">View insights and generate reports</p>
+            <h1 class="page-title">📊 Reports & Analytics</h1>
+            <p class="page-subtitle">Comprehensive library statistics and insights</p>
         </header>
 
-        <div class="placeholder-content">
-            <div class="feature-list">
-                <h3>Coming Soon:</h3>
-                <ul>
-                    <li>📈 Book borrowing trends</li>
-                    <li>👥 Member activity reports</li>
-                    <li>💰 Fine collection statistics</li>
-                    <li>📚 Most popular books</li>
-                    <li>📉 Overdue books analysis</li>
-                    <li>📊 Visual dashboards and charts</li>
-                    <li>📄 Export reports (PDF, Excel, CSV)</li>
-                    <li>📅 Custom date range filtering</li>
-                </ul>
+        <div *ngIf="isLoading" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading reports...</p>
+        </div>
+
+        <div *ngIf="!isLoading && stats" class="reports-content">
+            <!-- Overview Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3>Total Books</h3>
+                        <div class="stat-value">{{ stats.totalBooks }}</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-info">
+                        <h3>Total Copies</h3>
+                        <div class="stat-value">{{ stats.totalBookCopies }}</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3>Available Copies</h3>
+                        <div class="stat-value">{{ stats.availableCopies }}</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3>Active Loans</h3>
+                        <div class="stat-value">{{ stats.activeLoans }}</div>
+                    </div>
+                </div>
             </div>
 
-            <a routerLink="/admin" class="back-link">← Back to Dashboard</a>
+            <!-- User Statistics -->
+            <div class="section-card">
+                <h2 class="section-title">User Statistics</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Total Users</span>
+                        <span class="info-value">{{ stats.totalUsers }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Staff</span>
+                        <span class="info-value">{{ stats.totalStaff }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Admins</span>
+                        <span class="info-value">{{ stats.totalAdmins }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Defaulter Users</span>
+                        <span class="info-value danger">{{ stats.defaulterUsers }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Statistics -->
+            <div class="section-card">
+                <h2 class="section-title">Loan Statistics</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Overdue Books</span>
+                        <span class="info-value danger">{{ stats.overdueBooks }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Loans Today</span>
+                        <span class="info-value">{{ stats.totalLoansToday }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Returns Today</span>
+                        <span class="info-value">{{ stats.totalReturnsToday }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Statistics -->
+            <div class="section-card">
+                <h2 class="section-title">Financial Statistics</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Total Fines Collected</span>
+                        <span class="info-value success">{{ formatCurrency(stats.totalFinesCollected) }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Unpaid Fines</span>
+                        <span class="info-value danger">{{ formatCurrency(stats.totalUnpaidFines) }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Unpaid Fine Count</span>
+                        <span class="info-value">{{ stats.unpaidFineCount }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donations & Complaints -->
+            <div class="section-card">
+                <h2 class="section-title">Donations & Complaints</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Pending Donations</span>
+                        <span class="info-value warning">{{ stats.pendingDonations }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Approved Donations</span>
+                        <span class="info-value">{{ stats.approvedDonationsTotal }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Pending Complaints</span>
+                        <span class="info-value warning">{{ stats.pendingComplaints }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Escalated Complaints</span>
+                        <span class="info-value danger">{{ stats.escalatedComplaints }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Resolved Today</span>
+                        <span class="info-value success">{{ stats.resolvedComplaintsToday }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="section-card">
+                <h2 class="section-title">Additional Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Total Authors</span>
+                        <span class="info-value">{{ stats.totalAuthors }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

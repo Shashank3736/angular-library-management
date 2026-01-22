@@ -1,7 +1,38 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult, BookUpdateRequest, UpdateResult, BookBorrower } from './models';
+import { delay, map } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import {
+    Book,
+    BookSearchFilters,
+    PageRequest,
+    PageResult,
+    BookUpdateRequest,
+    UpdateResult,
+    BookBorrower,
+    User,
+    UserCreateRequest,
+    BookDonation,
+    DonationApprovalRequest,
+    Complaint,
+    ComplaintActionRequest,
+    DashboardStats,
+    BorrowedBook,
+    AvailabilityStatus,
+    AdminBorrowedBook,
+    BorrowResult
+} from './models';
 
+export const BOOK_CATEGORIES = [
+    { value: 'FICTION', label: 'Fiction' },
+    { value: 'NON_FICTION', label: 'Non-Fiction' },
+    { value: 'SCIENCE', label: 'Science' },
+    { value: 'HISTORY', label: 'History' },
+    { value: 'BIOGRAPHY', label: 'Biography' },
+    { value: 'TECHNOLOGY', label: 'Technology' },
+    { value: 'OTHER', label: 'Other' }
+];
 /**
  * Mock book data - you can easily update this in the future
  */
@@ -135,17 +166,17 @@ const MOCK_BOOKS: Book[] = [
 /**
  * Available book categories
  */
-export const BOOK_CATEGORIES: BookCategory[] = [
-    { value: 'Fiction', label: 'Fiction' },
-    { value: 'Science Fiction', label: 'Science Fiction' },
-    { value: 'Fantasy', label: 'Fantasy' },
-    { value: 'Mystery', label: 'Mystery' },
-    { value: 'Romance', label: 'Romance' },
-    { value: 'Science', label: 'Science' },
-    { value: 'Philosophy', label: 'Philosophy' },
-    { value: 'History', label: 'History' },
-    { value: 'Self-Help', label: 'Self-Help' },
-];
+// export const BOOK_CATEGORIES: BookCategory[] = [
+//     { value: 'Fiction', label: 'Fiction' },
+//     { value: 'Science Fiction', label: 'Science Fiction' },
+//     { value: 'Fantasy', label: 'Fantasy' },
+//     { value: 'Mystery', label: 'Mystery' },
+//     { value: 'Romance', label: 'Romance' },
+//     { value: 'Science', label: 'Science' },
+//     { value: 'Philosophy', label: 'Philosophy' },
+//     { value: 'History', label: 'History' },
+//     { value: 'Self-Help', label: 'Self-Help' },
+// ];
 
 /**
  * Mock API service for book operations
@@ -495,3 +526,457 @@ export class AdminBookApiService {
     }
 }
 
+
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminBookService {
+    private apiUrl = `${environment.apiBaseUrl}/admin`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get all books with pagination (Admin View)
+     */
+    getAllBooks(pageRequest: PageRequest): Observable<PageResult<Book>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (pageRequest.sort) {
+            params = params.set('sortBy', pageRequest.sort);
+        }
+        if (pageRequest.direction) {
+            params = params.set('direction', pageRequest.direction);
+        }
+
+        return this.http.get<any>(`${this.apiUrl}/books`, { params }).pipe(
+            map(response => response.data) // Extract data from ApiResponse wrapper
+        );
+    }
+
+    /**
+     * Search books (Admin View)
+     * NOTE: Backend currently uses separate endpoints for search.
+     * We'll map filters to the correct endpoint or parameters.
+     */
+    searchBooks(filters: BookSearchFilters, pageRequest: PageRequest): Observable<PageResult<Book>> {
+        // Since backend has specific search endpoints (searchByTitle, etc.), 
+        // we might need to choose one or use a general search.
+        // For simplicity, let's assume we use the general 'search' endpoint if available, 
+        // or just getAllBooks with filtering if backend doesn't support complex filter combination yet.
+
+        // HOWEVER, BookService.java has:
+        // searchBooks(keyword, pageable) -> matches title OR author
+        // searchByTitle(title, pageable)
+        // searchByAuthor(author, pageable)
+
+        // Ideally we should use one general search endpoint. 
+        // AdminController currently exposes:
+        // getAllBooks() -> standard list
+
+        // AdminController doesn't seem to expose specific search endpoints directly?
+        // Let's check AdminController again.
+        // It has getAllUsers, searchUsers... 
+        // It has getAllBooks (paginated).
+
+        // Backend doesn't have a dedicated search endpoint, so we'll implement
+        // client-side filtering by fetching all books and filtering locally.
+
+        // For better UX, we fetch a larger page and filter client-side
+        return this.http.get<any>(`${this.apiUrl}/books`, {
+            params: new HttpParams()
+                .set('page', '0')
+                .set('size', '1000') // Get all books for client-side filtering
+        }).pipe(
+            map(response => {
+                let books: Book[] = response.data?.content || [];
+
+                // Apply filters client-side
+                if (filters.title) {
+                    const titleLower = filters.title.toLowerCase();
+                    books = books.filter(b => b.bookTitle?.toLowerCase().includes(titleLower));
+                }
+                if (filters.author) {
+                    const authorLower = filters.author.toLowerCase();
+                    books = books.filter(b => {
+                        const authorName = b.author || (b.authors && b.authors.length > 0 ? b.authors.map((a: any) => a.name).join(', ') : '');
+                        return authorName.toLowerCase().includes(authorLower);
+                    });
+                }
+                if (filters.category) {
+                    books = books.filter(b => b.category === filters.category);
+                }
+                if (filters.bookId) {
+                    const idLower = filters.bookId.toLowerCase();
+                    books = books.filter(b => b.publicId?.toLowerCase().includes(idLower));
+                }
+
+                // Apply pagination
+                const start = pageRequest.page * pageRequest.size;
+                const end = start + pageRequest.size;
+                const paginatedBooks = books.slice(start, end);
+
+                return {
+                    content: paginatedBooks,
+                    totalElements: books.length,
+                    totalPages: Math.ceil(books.length / pageRequest.size),
+                    size: pageRequest.size,
+                    number: pageRequest.page,
+                    first: pageRequest.page === 0,
+                    last: pageRequest.page >= Math.ceil(books.length / pageRequest.size) - 1,
+                    empty: paginatedBooks.length === 0
+                };
+            })
+        );
+    }
+
+    /**
+     * Get active borrowers for a book
+     */
+    getBookBorrowers(bookId: number): Observable<BookBorrower[]> {
+        return this.http.get<any>(`${this.apiUrl}/books/${bookId}/borrowers`).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Check if book can be edited
+     */
+    canEditBook(bookId: number): Observable<boolean> {
+        return this.http.get<any>(`${this.apiUrl}/books/${bookId}/can-edit`).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Update book details
+     */
+    updateBook(bookId: number, updateData: BookUpdateRequest): Observable<UpdateResult> {
+        return this.http.put<any>(`${this.apiUrl}/books/${bookId}`, updateData).pipe(
+            map(response => {
+                return {
+                    success: response.success,
+                    message: response.message,
+                    book: response.data
+                };
+            })
+        );
+    }
+
+    /**
+     * Add a new book
+     */
+    addBook(bookData: any): Observable<UpdateResult> {
+        return this.http.post<any>(`${this.apiUrl}/books`, bookData).pipe(
+            map(response => {
+                return {
+                    success: response.success !== false,
+                    message: response.message || 'Book added successfully',
+                    book: response.data
+                };
+            })
+        );
+    }
+
+    /**
+     * Delete a book
+     */
+    deleteBook(bookId: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/books/${bookId}`);
+    }
+}
+
+/**
+ * API Service for User/Member Management (Admin)
+ */
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminUserService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/users`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get all users with pagination
+     */
+    getAllUsers(pageRequest: PageRequest): Observable<PageResult<User>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (pageRequest.sort) {
+            params = params.set('sortBy', pageRequest.sort);
+        }
+        if (pageRequest.direction) {
+            params = params.set('direction', pageRequest.direction);
+        }
+
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Search users by name
+     */
+    searchUsers(name: string, pageRequest: PageRequest): Observable<PageResult<User>> {
+        const params = new HttpParams()
+            .set('name', name)
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        return this.http.get<any>(`${this.apiUrl}/search`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Delete user
+     */
+    deleteUser(publicId: string): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/${publicId}`);
+    }
+
+    /**
+     * Add new member
+     */
+    addUser(userData: UserCreateRequest): Observable<any> {
+        return this.http.post<any>(this.apiUrl, userData);
+    }
+
+    /**
+     * Update user role (Promote to Admin / Demote to User)
+     * role: 'ADMIN' or 'USER'
+     */
+    updateUserRole(publicId: string, role: string): Observable<any> {
+        const params = new HttpParams().set('role', role);
+        return this.http.put<any>(`${this.apiUrl}/${publicId}/role`, null, { params });
+    }
+
+    /**
+     * Toggle defaulter status
+     */
+    toggleDefaulter(publicId: string, isDefaulter: boolean): Observable<any> {
+        const params = new HttpParams().set('isDefaulter', isDefaulter.toString());
+        return this.http.put<any>(`${this.apiUrl}/${publicId}/defaulter`, null, { params });
+    }
+}
+
+/**
+ * API Service for Book Donation Management (Admin)
+ */
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminDonationService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/donations`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get pending donations
+     */
+    getPendingDonations(): Observable<BookDonation[]> {
+        return this.http.get<any>(this.apiUrl).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Get all donations (History)
+     */
+    getAllDonations(pageRequest: PageRequest): Observable<PageResult<BookDonation>> {
+        const params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        return this.http.get<any>(`${this.apiUrl}/all`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Approve donation
+     */
+    approveDonation(donationId: number, approvalDetail: DonationApprovalRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${donationId}/approve`, approvalDetail);
+    }
+
+    /**
+     * Reject donation
+     */
+    rejectDonation(donationId: number, adminNotes: string): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${donationId}/reject`, adminNotes);
+    }
+}
+
+/**
+ * Filters for complaint search
+ */
+export interface ComplaintFilters {
+    searchTerm?: string;
+    category?: string;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+/**
+ * API Service for Complaint Management (Admin)
+ */
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminComplaintService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/complaints`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get all complaints
+     */
+    getAllComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        if (filters.searchTerm) params = params.set('searchTerm', filters.searchTerm);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.status) params = params.set('status', filters.status);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Get escalated complaints
+     */
+    getEscalatedComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        if (filters.searchTerm) params = params.set('searchTerm', filters.searchTerm);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.status) params = params.set('status', filters.status);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        return this.http.get<any>(`${this.apiUrl}/escalated`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Get assigned complaints (Staff)
+     */
+    getAssignedComplaints(pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        const params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        return this.http.get<any>(`${environment.apiBaseUrl}/staff/complaints`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    /**
+     * Resolve complaint
+     */
+    resolveComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${complaintId}/resolve`, action);
+    }
+
+    /**
+     * Reject complaint
+     */
+    rejectComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${complaintId}/reject`, action);
+    }
+
+    /**
+     * Get complaint details
+     */
+    getComplaintDetails(complaintId: string): Observable<Complaint> {
+        return this.http.get<any>(`${this.apiUrl}/${complaintId}`).pipe(
+            map(response => response.data)
+        );
+    }
+}
+
+/**
+ * API Service for Admin Dashboard Statistics
+ */
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminDashboardService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/dashboard`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get dashboard statistics
+     */
+    getStats(): Observable<DashboardStats> {
+        return this.http.get<any>(this.apiUrl).pipe(
+            map(response => response.data)
+        );
+    }
+}
+
+/**
+ * Filters for borrowed books search
+ */
+export interface BorrowedBooksFilters {
+    memberName?: string;
+    category?: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+/**
+ * API Service for Admin Borrowed Books Management
+ */
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminBorrowedBooksService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/borrowed-books`;
+
+    constructor(private http: HttpClient) { }
+
+    /**
+     * Get all borrowed books with pagination and filters
+     * Note: This endpoint may need to be created in the backend
+     * For now, we'll use a workaround by calling the borrow service
+     */
+    getAllBorrowedBooks(filters: BorrowedBooksFilters, pageRequest: PageRequest): Observable<PageResult<AdminBorrowedBook>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (filters.memberName) params = params.set('memberName', filters.memberName);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        // If backend endpoint doesn't exist, we'll need to create it
+        // For now, using a placeholder that will need backend implementation
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data || { content: [], totalElements: 0, totalPages: 0, size: pageRequest.size, number: pageRequest.page, first: pageRequest.page === 0, last: false, empty: true })
+        );
+    }
+}

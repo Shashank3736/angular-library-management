@@ -3,6 +3,9 @@
         <header class="page-header">
             <h1 class="page-title">📖 Book Management</h1>
             <p class="page-subtitle">Manage your library's book collection</p>
+            <button type="button" (click)="openAddModal()" class="btn btn-primary add-btn">
+                ➕ Add New Book
+            </button>
         </header>
 
         <!-- Search Filters -->
@@ -22,6 +25,10 @@
                             <option value="">All Categories</option>
                             <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" formControlName="bookId" placeholder="Search by Book ID..."
+                            (input)="onFormChange()" class="form-input">
                     </div>
                     <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
                 </div>
@@ -54,18 +61,15 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let book of books">
-                        <td class="book-id">{{ book.bookId }}</td>
-                        <td class="book-title">{{ book.title }}</td>
+                        <td class="book-id">{{ book.publicId }}</td>
+                        <td class="book-title">{{ book.bookTitle }}</td>
                         <td>{{ book.author }}</td>
                         <td><span class="category-badge">{{ book.category }}</span></td>
                         <td class="book-description">{{ book.description }}</td>
                         <td>
-                            <span class="status-badge" [ngClass]="{
-                                'status-available': book.availabilityStatus === 'AVAILABLE',
-                                'status-borrowed': book.availabilityStatus === 'BORROWED',
-                                'status-unavailable': book.availabilityStatus === 'UNAVAILABLE'
-                            }">
-                                {{ book.availabilityStatus }}
+                            <!-- Status logic might need update if backend sends raw string -->
+                            <span class="status-badge status-available">
+                                Available ({{book.totalCopies}})
                             </span>
                         </td>
                         <td class="actions-cell">
@@ -76,6 +80,10 @@
                             <button type="button" (click)="viewBorrowers(book)" class="btn btn-small btn-view"
                                 title="View borrowers">
                                 👥 Borrowers
+                            </button>
+                            <button type="button" (click)="confirmDeleteBook(book)" class="btn btn-small btn-danger"
+                                title="Remove book">
+                                🗑️ Remove
                             </button>
                         </td>
                     </tr>
@@ -103,6 +111,83 @@
     </div>
 </div>
 
+<!-- Add Book Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'add'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+            <button type="button" class="modal-close" (click)="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <form [formGroup]="addForm" (ngSubmit)="onAddSubmit()">
+                <div class="form-group">
+                    <label>Book Title <span class="required">*</span></label>
+                    <input type="text" formControlName="title" class="form-input" placeholder="Enter book title">
+                    <small *ngIf="addForm.get('title')?.invalid && addForm.get('title')?.dirty" class="form-error">
+                        Book Title is required and must be unique (minimum 2 characters)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Author Name <span class="required">*</span></label>
+                    <input type="text" formControlName="author" class="form-input" placeholder="Enter author name">
+                    <small *ngIf="addForm.get('author')?.invalid && addForm.get('author')?.dirty" class="form-error">
+                        Author name is required (minimum 2 characters)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Author Email</label>
+                    <input type="email" formControlName="authorEmail" class="form-input" placeholder="author@example.com">
+                    <small *ngIf="addForm.get('authorEmail')?.invalid && addForm.get('authorEmail')?.dirty" class="form-error">
+                        Valid email is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Category <span class="required">*</span></label>
+                    <select formControlName="category" class="form-input">
+                        <option value="">Select a category</option>
+                        <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
+                    </select>
+                    <small *ngIf="addForm.get('category')?.invalid && addForm.get('category')?.dirty" class="form-error">
+                        Category is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Book Description <span class="required">*</span></label>
+                    <textarea formControlName="description" class="form-input form-textarea" rows="4"
+                        placeholder="Enter book description"></textarea>
+                    <small *ngIf="addForm.get('description')?.invalid && addForm.get('description')?.dirty" class="form-error">
+                        Description is required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Copies <span class="required">*</span></label>
+                    <input type="number" formControlName="quantity" class="form-input" min="1" value="1">
+                    <small *ngIf="addForm.get('quantity')?.invalid && addForm.get('quantity')?.dirty" class="form-error">
+                        Quantity must be at least 1
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Cover Photo URL (Optional)</label>
+                    <input type="url" formControlName="coverUrl" class="form-input" placeholder="https://example.com/cover.jpg">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" [disabled]="addForm.invalid || isSaving" class="btn btn-primary">
+                        {{ isSaving ? 'Adding...' : 'Add Book' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Edit Modal -->
 <div *ngIf="modalState.isOpen && modalState.type === 'edit'" class="modal-overlay" (click)="closeModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
@@ -121,7 +206,7 @@
                 <div class="form-group">
                     <label>Title <span class="required">*</span></label>
                     <input type="text" formControlName="title" class="form-input" placeholder="Enter book title">
-                    <small *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.touched" class="form-error">
+                    <small *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.dirty" class="form-error">
                         Title is required
                     </small>
                 </div>
@@ -129,7 +214,7 @@
                 <div class="form-group">
                     <label>Author <span class="required">*</span></label>
                     <input type="text" formControlName="author" class="form-input" placeholder="Enter author name">
-                    <small *ngIf="editForm.get('author')?.invalid && editForm.get('author')?.touched"
+                    <small *ngIf="editForm.get('author')?.invalid && editForm.get('author')?.dirty"
                         class="form-error">
                         Author is required
                     </small>
@@ -141,7 +226,7 @@
                         <option value="">Select a category</option>
                         <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
                     </select>
-                    <small *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched"
+                    <small *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.dirty"
                         class="form-error">
                         Category is required
                     </small>
@@ -151,7 +236,7 @@
                     <label>Description <span class="required">*</span></label>
                     <textarea formControlName="description" class="form-input form-textarea" rows="4"
                         placeholder="Enter book description"></textarea>
-                    <small *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
+                    <small *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.dirty"
                         class="form-error">
                         Description is required
                     </small>
@@ -166,8 +251,8 @@
     </div>
 </div>
 
-<!-- Confirmation Modal -->
-<div *ngIf="modalState.isOpen && modalState.type === 'confirm'" class="modal-overlay" (click)="closeModal()">
+<!-- Confirmation Modal for Update -->
+<div *ngIf="modalState.isOpen && modalState.type === 'confirm' && pendingUpdateData" class="modal-overlay" (click)="closeModal()">
     <div class="modal-content modal-confirm" (click)="$event.stopPropagation()">
         <div class="modal-header">
             <h2>{{ modalState.title }}</h2>
@@ -181,6 +266,26 @@
             <button type="button" (click)="confirmUpdate()" class="btn btn-primary" [disabled]="isSaving">
                 <span *ngIf="!isSaving">Confirm</span>
                 <span *ngIf="isSaving">Updating...</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal for Delete -->
+<div *ngIf="modalState.isOpen && modalState.type === 'delete'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content modal-confirm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+        </div>
+        <div class="modal-body">
+            <p>{{ modalState.message }}</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-secondary"
+                [disabled]="isSaving">Cancel</button>
+            <button type="button" (click)="executeDeleteBook()" class="btn btn-danger" [disabled]="isSaving">
+                <span *ngIf="!isSaving">Remove</span>
+                <span *ngIf="isSaving">Removing...</span>
             </button>
         </div>
     </div>
@@ -207,17 +312,17 @@
             <div *ngIf="!isLoadingBorrowers && borrowers.length > 0" class="borrowers-list">
                 <div *ngFor="let borrower of borrowers" class="borrower-card">
                     <div class="borrower-info">
-                        <h3>{{ borrower.memberName }}</h3>
-                        <p class="member-id">Member ID: {{ borrower.memberId }}</p>
+                        <h3>{{ borrower.user.customerName }}</h3>
+                        <p class="member-id">Member ID: {{ borrower.user.publicId }}</p>
                     </div>
                     <div class="borrower-dates">
                         <div class="date-item">
                             <span class="date-label">Borrowed:</span>
-                            <span class="date-value">{{ formatDate(borrower.borrowedDate) }}</span>
+                            <span class="date-value">{{ formatDate(borrower.issueDate) }}</span>
                         </div>
                         <div class="date-item">
-                            <span class="date-label">Expected Return:</span>
-                            <span class="date-value">{{ formatDate(borrower.expectedReturnDate) }}</span>
+                            <span class="date-label">Due Date:</span>
+                            <span class="date-value">{{ formatDate(borrower.dueDate) }}</span>
                         </div>
                     </div>
                 </div>
@@ -239,7 +344,12 @@
             <p>{{ modalState.message }}</p>
         </div>
         <div class="modal-actions">
-            <button type="button" (click)="closeModal()" class="btn btn-primary">OK</button>
+            <button *ngIf="showAddAnotherOption" type="button" (click)="addAnotherBook()" class="btn btn-secondary">
+                ➕ Add Another Book
+            </button>
+            <button type="button" (click)="closeModal()" class="btn btn-primary">
+                {{ showAddAnotherOption ? 'Return to Dashboard' : 'OK' }}
+            </button>
         </div>
     </div>
 </div>

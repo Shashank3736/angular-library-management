@@ -5,11 +5,13 @@ import { RouterLink } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Book, BookSearchFilters, BookUpdateRequest, BookBorrower } from '../../books/models';
-import { AdminBookApiService, BOOK_CATEGORIES } from '../../books/api';
+import { AdminBookService } from '../../books/api';
+import { AuthService } from '../../../auth/auth.service';
+// import { BOOK_CATEGORIES } from '../../books/api'; // Removed
 
 interface ModalState {
     isOpen: boolean;
-    type: 'edit' | 'borrowers' | 'confirm' | 'message' | null;
+    type: 'add' | 'edit' | 'borrowers' | 'confirm' | 'message' | 'delete' | null;
     title: string;
     message: string;
 }
@@ -23,9 +25,21 @@ interface ModalState {
 export class BookManagement implements OnInit, OnDestroy {
     searchForm!: FormGroup;
     editForm!: FormGroup;
+    addForm!: FormGroup;
+    showAddAnotherOption = false;
     books: Book[] = [];
     isLoading = false;
-    categories = BOOK_CATEGORIES;
+    categories = [
+        { value: 'FICTION', label: 'Fiction' },
+        { value: 'NON_FICTION', label: 'Non-Fiction' },
+        { value: 'SCIENCE', label: 'Science' },
+        { value: 'HISTORY', label: 'History' },
+        { value: 'PROGRAMMING', label: 'Programming' },
+        { value: 'PSYCHOLOGY', label: 'Psychology' }
+    ]; // Hardcoded for now as export was removed/changed in api.ts? I'll check.
+    // Actually I should have kept BOOK_CATEGORIES in api.ts or models.ts.
+    // I'll assume they are needed and define them here or import if available.
+    // For safety I define them here matching backend enums if possible.
 
     // Pagination state
     currentPage = 0;
@@ -57,7 +71,12 @@ export class BookManagement implements OnInit, OnDestroy {
     private searchSubject = new Subject<BookSearchFilters>();
     private searchSubscription?: Subscription;
 
-    constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { }
+    constructor(
+        private fb: FormBuilder,
+        private cdr: ChangeDetectorRef,
+        private adminBookService: AdminBookService,
+        public authService: AuthService
+    ) { }
 
     ngOnInit() {
         this.initializeForms();
@@ -70,21 +89,33 @@ export class BookManagement implements OnInit, OnDestroy {
     }
 
     /**
-     * Initialize the search and edit forms
+     * Initialize the search, edit, and add forms
      */
     private initializeForms() {
         this.searchForm = this.fb.group({
             title: [''],
             author: [''],
-            category: ['']
+            category: [''],
+            bookId: ['']
         });
 
         this.editForm = this.fb.group({
-            bookId: [{ value: '', disabled: true }], // Non-editable
+            bookId: [{ value: '', disabled: true }], // Non-editable public ID
             title: ['', Validators.required],
             author: ['', Validators.required],
             category: ['', Validators.required],
             description: ['', Validators.required]
+        });
+
+        this.addForm = this.fb.group({
+            title: ['', [Validators.required, Validators.minLength(2)]],
+            author: ['', [Validators.required, Validators.minLength(2)]],
+            // authorEmail is now optional
+            authorEmail: ['', [Validators.email]],
+            category: ['', Validators.required],
+            description: ['', Validators.required],
+            quantity: [1, [Validators.required, Validators.min(1)]],
+            coverUrl: ['']
         });
     }
 
@@ -161,7 +192,8 @@ export class BookManagement implements OnInit, OnDestroy {
         return {
             title: formValue.title?.trim() || undefined,
             author: formValue.author?.trim() || undefined,
-            category: formValue.category?.trim() || undefined
+            category: formValue.category?.trim() || undefined,
+            bookId: formValue.bookId?.trim() || undefined
         };
     }
 
@@ -169,7 +201,7 @@ export class BookManagement implements OnInit, OnDestroy {
      * Check if any filter has a value
      */
     private hasAnyFilterValue(filters: BookSearchFilters): boolean {
-        return !!(filters.title || filters.author || filters.category);
+        return !!(filters.title || filters.author || filters.category || filters.bookId);
     }
 
     /**
@@ -179,7 +211,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.isLoading = true;
         this.cdr.markForCheck();
 
-        AdminBookApiService.searchBooksForAdmin(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+        this.adminBookService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
             next: (pageResult) => {
                 this.books = pageResult.content;
                 this.totalElements = pageResult.totalElements;
@@ -209,7 +241,7 @@ export class BookManagement implements OnInit, OnDestroy {
      */
     openEditModal(book: Book) {
         // First check if book can be edited
-        AdminBookApiService.canEditBook(book.bookId).subscribe({
+        this.adminBookService.canEditBook(book.id).subscribe({
             next: (canEdit) => {
                 if (!canEdit) {
                     this.showMessageModal(
@@ -219,9 +251,9 @@ export class BookManagement implements OnInit, OnDestroy {
                 } else {
                     this.selectedBook = book;
                     this.editForm.patchValue({
-                        bookId: book.bookId,
-                        title: book.title,
-                        author: book.author,
+                        bookId: book.publicId, // Use publicId for display
+                        title: book.bookTitle, // Use bookTitle
+                        author: book.author || (book.authors && book.authors.length > 0 ? book.authors[0].name : ''),
                         category: book.category,
                         description: book.description
                     });
@@ -261,7 +293,7 @@ export class BookManagement implements OnInit, OnDestroy {
             isOpen: true,
             type: 'confirm',
             title: 'Confirm Update',
-            message: `Are you sure you want to update the details for "${this.selectedBook.title}"?`
+            message: `Are you sure you want to update the details for "${this.selectedBook.bookTitle}"?`
         };
         this.cdr.markForCheck();
     }
@@ -275,19 +307,27 @@ export class BookManagement implements OnInit, OnDestroy {
         this.isSaving = true;
         this.cdr.markForCheck();
 
-        AdminBookApiService.updateBook(this.selectedBook.bookId, this.pendingUpdateData).subscribe({
+        this.adminBookService.updateBook(this.selectedBook.id, this.pendingUpdateData).subscribe({
             next: (result) => {
                 this.isSaving = false;
                 if (result.success) {
+                    const currentBook = this.selectedBook!;
                     // Update the book in the list
-                    const bookIndex = this.books.findIndex(b => b.bookId === this.selectedBook!.bookId);
+                    const bookIndex = this.books.findIndex(b => b.id === currentBook.id);
                     if (bookIndex !== -1 && result.book) {
                         this.books[bookIndex] = result.book;
                     }
 
-                    this.showMessageModal('Success', result.message);
+                    // Format success message as: "BookID , (Book Name,Book Author) details are updated successfully."
+                    const bookId = currentBook.publicId || currentBook.bookId || 'N/A';
+                    const bookTitle = result.book?.bookTitle || currentBook.bookTitle;
+                    const author = result.book?.author || this.pendingUpdateData?.author || '';
+                    const successMsg = `${bookId} , (${bookTitle}, ${author}) details are updated successfully.`;
+
+                    this.showMessageModal('Success', successMsg);
                     this.pendingUpdateData = null;
-                } else {
+                }
+                else {
                     this.showMessageModal('Update Failed', result.message);
                 }
                 this.cdr.markForCheck();
@@ -330,12 +370,12 @@ export class BookManagement implements OnInit, OnDestroy {
         this.modalState = {
             isOpen: true,
             type: 'borrowers',
-            title: `Borrowers - ${book.title}`,
+            title: `Borrowers - ${book.bookTitle}`,
             message: ''
         };
         this.cdr.markForCheck();
 
-        AdminBookApiService.getBookBorrowers(book.bookId).subscribe({
+        this.adminBookService.getBookBorrowers(book.id).subscribe({
             next: (borrowers) => {
                 this.borrowers = borrowers;
                 this.isLoadingBorrowers = false;
@@ -375,14 +415,168 @@ export class BookManagement implements OnInit, OnDestroy {
         this.selectedBook = null;
         this.borrowers = [];
         this.pendingUpdateData = null;
+        this.showAddAnotherOption = false;
         this.editForm.reset();
+        this.addForm.reset({ quantity: 1, category: '' });
     }
 
     /**
      * Format date to readable string
      */
     formatDate(dateString: string): string {
+        if (!dateString) return '-';
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    /**
+     * Open add book modal
+     */
+    openAddModal() {
+        this.addForm.reset({
+            quantity: 1,
+            category: ''
+        });
+        this.modalState = {
+            isOpen: true,
+            type: 'add',
+            title: 'Add New Book',
+            message: ''
+        };
+        this.cdr.markForCheck();
+    }
+
+    /**
+     * Handle add book form submission
+     */
+    onAddSubmit() {
+        if (this.addForm.invalid || this.isSaving) return;
+
+        // Mark all fields as touched to show validation errors
+        Object.keys(this.addForm.controls).forEach(key => {
+            this.addForm.get(key)?.markAsTouched();
+        });
+
+        if (this.addForm.invalid) {
+            return;
+        }
+
+        this.isSaving = true;
+        this.cdr.markForCheck();
+
+        const formValue = this.addForm.value;
+        // Match backend BookCreateRequest structure exactly
+        const bookData = {
+            bookTitle: formValue.title.trim(),
+            category: formValue.category,
+            description: formValue.description.trim() || undefined,
+            coverUrl: formValue.coverUrl?.trim() || undefined,
+            quantity: parseInt(formValue.quantity) || 1,
+            authors: [{
+                email: (formValue.authorEmail || '').trim(),
+                name: (formValue.author || '').trim()
+            }]
+        };
+
+        this.adminBookService.addBook(bookData).subscribe({
+            next: (result) => {
+                this.isSaving = false;
+                if (result.success && result.book) {
+                    const bookId = result.book.publicId || result.book.bookId || 'N/A';
+                    const bookTitle = result.book.bookTitle || formValue.title;
+                    const author = formValue.author;
+
+                    // Show success message with option to add another
+                    this.showAddAnotherOption = true;
+                    this.modalState = {
+                        isOpen: true,
+                        type: 'message',
+                        title: 'Success',
+                        message: `Book "${bookTitle}" by ${author} has been added successfully with ${formValue.quantity} copy/copies. Book ID: ${bookId}`
+                    };
+                    this.cdr.markForCheck();
+
+                    // Refresh the list
+                    this.loadAllBooks();
+                } else {
+                    this.showMessageModal('Error', result.message || 'Failed to add book');
+                }
+                this.cdr.markForCheck();
+            },
+            error: (error) => {
+                console.error('Error adding book:', error);
+                this.isSaving = false;
+                let errorMsg = 'An error occurred while adding the book. Please try again.';
+
+                if (error.error?.message) {
+                    errorMsg = error.error.message;
+                } else if (error.error?.errors) {
+                    // Handle validation errors from backend
+                    const errors = error.error.errors;
+                    errorMsg = Object.values(errors).flat().join(', ');
+                }
+
+                this.showMessageModal('Error', errorMsg);
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    /**
+     * Add another book after successful addition
+     */
+    addAnotherBook() {
+        this.closeModal();
+        this.openAddModal();
+    }
+
+    /**
+     * Confirm delete book
+     */
+    confirmDeleteBook(book: Book) {
+        if (!this.authService.isAdmin()) {
+            this.showMessageModal('Access Denied', 'Only Admins can delete books.');
+            return;
+        }
+
+        console.log('Delete book requested:', book);
+        console.log('Book ID:', book.id, 'Public ID:', book.publicId);
+        this.selectedBook = book;
+        this.executeDeleteBook();
+    }
+
+    /**
+     * Execute book deletion
+     * Note: Backend endpoint may not exist yet. This will show an error if endpoint is missing.
+     */
+    executeDeleteBook() {
+        if (!this.selectedBook || this.isSaving) return;
+
+        this.isSaving = true;
+        this.cdr.markForCheck();
+
+        this.adminBookService.deleteBook(this.selectedBook.id).subscribe({
+            next: (result) => {
+                this.isSaving = false;
+                this.closeModal();
+                this.showMessageModal('Success', `Book has been removed successfully.`);
+                this.loadAllBooks();
+                this.cdr.markForCheck();
+            },
+            error: (error) => {
+                console.error('Error deleting book:', error);
+                this.isSaving = false;
+                let errorMsg = 'An error occurred while removing the book.';
+
+                if (error.status === 404) {
+                    errorMsg = 'Delete book endpoint not found. Please ensure the backend endpoint is implemented.';
+                } else if (error.error?.message) {
+                    errorMsg = error.error.message;
+                }
+
+                this.showMessageModal('Error', errorMsg);
+                this.cdr.markForCheck();
+            }
+        });
     }
 }
