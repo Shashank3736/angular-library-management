@@ -31,7 +31,6 @@ export class Reservations implements OnInit {
         this.bookApiService.getUserBorrowedBooksRaw().subscribe({
             next: (borrowedBooks) => {
                 this.currentlyBorrowed = borrowedBooks
-                    .filter(record => record.status !== 'BORROWED')
                     .map(record => ({
                         bookId: record.book?.publicId || '',
                         borrowedDate: record.borrowedDate || record.issueDate,

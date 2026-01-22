@@ -14,7 +14,7 @@ import { AuthService } from '../../auth/auth.service';
 export class FineService {
     private readonly http = inject(HttpClient);
     private readonly authService = inject(AuthService);
-    private readonly baseUrl = `${environment.apiBaseUrl}/api/v1/fines`;
+    private readonly baseUrl = `${environment.apiBaseUrl}/fines`;
 
     /**
      * Get HTTP headers with authorization token
@@ -46,7 +46,7 @@ export class FineService {
      */
     getUnpaidFines(): Observable<ApiFine[]> {
         return this.http.get<ApiResponse<ApiFine[]>>(
-            `${this.baseUrl}/unpaid`,
+            `${this.baseUrl}`,
             { headers: this.getHeaders() }
         ).pipe(
             map(response => response.data || [])
