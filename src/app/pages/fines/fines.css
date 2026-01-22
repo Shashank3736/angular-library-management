@@ -127,7 +127,7 @@
 
 .table-header {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: 0.5fr 2fr 1fr 1fr;
     gap: 1rem;
     padding: 1rem 1.5rem;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -140,7 +140,7 @@
 
 .table-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: 0.5fr 2fr 1fr 1fr;
     gap: 1rem;
     padding: 1.25rem 1.5rem;
     border-bottom: 1px solid #f3f4f6;
@@ -156,17 +156,32 @@
 }
 
 /* Column Alignment */
-.col-book {
+.col-id {
+    display: flex;
+    align-items: center;
+}
+
+.col-reason {
     display: flex;
     align-items: center;
 }
 
 .col-dates,
-.col-days,
 .col-fine {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.fine-id {
+    font-size: 0.875rem;
+    color: #6366f1;
+    font-weight: 600;
+}
+
+.reason-text {
+    font-size: 0.95rem;
+    color: #1a1a1a;
 }
 
 /* Book Info */

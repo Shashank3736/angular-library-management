@@ -1,6 +1,6 @@
 <div class="fines-container">
     <div class="header">
-        <h1>Overdue Fines</h1>
+        <h1>My Fines</h1>
         <p class="subtitle">Pay your fines to continue borrowing books</p>
     </div>
 
@@ -38,56 +38,47 @@
     }
 
     <!-- Empty State -->
-    @if (!isLoading() && !hasOverdueBooks()) {
+    @if (!isLoading() && !hasFines()) {
     <div class="empty-state">
         <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="1.5">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
-        <h2>No Overdue Books</h2>
-        <p>You don't have any overdue fines. Great job!</p>
+        <h2>No Pending Fines</h2>
+        <p>You don't have any unpaid fines. Great job!</p>
         <button class="btn-primary" (click)="goToBooks()">Browse Books</button>
     </div>
     }
 
-    <!-- Overdue Books List -->
-    @if (!isLoading() && hasOverdueBooks()) {
+    <!-- Fines List -->
+    @if (!isLoading() && hasFines()) {
     <div class="content">
-        <!-- Overdue Books Table -->
+        <!-- Fines Table -->
         <div class="books-section">
-            <h2>Overdue Books ({{ overdueBooks().length }})</h2>
+            <h2>Unpaid Fines ({{ fines().length }})</h2>
 
             <div class="books-table">
                 <div class="table-header">
-                    <div class="col-book">Book Details</div>
-                    <div class="col-dates">Borrowed</div>
-                    <div class="col-dates">Due Date</div>
-                    <div class="col-days">Days Overdue</div>
-                    <div class="col-fine">Fine Amount</div>
+                    <div class="col-id">Fine ID</div>
+                    <div class="col-reason">Reason</div>
+                    <div class="col-dates">Created</div>
+                    <div class="col-fine">Amount</div>
                 </div>
 
-                @for (book of overdueBooks(); track book.bookId) {
+                @for (fine of fines(); track fine.id) {
                 <div class="table-row">
-                    <div class="col-book">
-                        <div class="book-info">
-                            <span class="book-id">{{ book.bookId }}</span>
-                            <h3>{{ book.book.title }}</h3>
-                            <p class="author">by {{ book.book.author }}</p>
-                        </div>
+                    <div class="col-id">
+                        <span class="fine-id">#{{ fine.id }}</span>
+                    </div>
+                    <div class="col-reason">
+                        <span class="reason-text">{{ fine.reason }}</span>
                     </div>
                     <div class="col-dates">
-                        <span class="date">{{ book.borrowedDate | date: 'MMM d, y' }}</span>
-                    </div>
-                    <div class="col-dates">
-                        <span class="date overdue">{{ book.dueDate | date: 'MMM d, y' }}</span>
-                    </div>
-                    <div class="col-days">
-                        <span class="days-badge">{{ book.daysOverdue }} {{ book.daysOverdue === 1 ? 'day' : 'days'
-                            }}</span>
+                        <span class="date">{{ fine.createdAt | date: 'MMM d, y' }}</span>
                     </div>
                     <div class="col-fine">
-                        <span class="fine-amount">{{ formatCurrency(book.fineAmount) }}</span>
+                        <span class="fine-amount">{{ formatCurrency(fine.amount) }}</span>
                     </div>
                 </div>
                 }
@@ -100,8 +91,8 @@
                 <h2>Payment Summary</h2>
 
                 <div class="summary-row">
-                    <span>Total Books Overdue:</span>
-                    <strong>{{ overdueBooks().length }}</strong>
+                    <span>Total Fines:</span>
+                    <strong>{{ fines().length }}</strong>
                 </div>
 
                 <div class="summary-row total">
@@ -232,8 +223,7 @@
                     <span>Partial payments are not allowed. You must pay all fines to continue borrowing.</span>
                 </div>
 
-                <button class="btn-pay" [disabled]="!hasOverdueBooks() || isProcessingPayment()"
-                    (click)="processPayment()">
+                <button class="btn-pay" [disabled]="!hasFines() || isProcessingPayment()" (click)="processPayment()">
                     @if (isProcessingPayment()) {
                     <span class="btn-spinner"></span>
                     <span>Processing Payment...</span>

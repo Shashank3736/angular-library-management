@@ -126,7 +126,8 @@ export class AuthService {
         return {
             email: decoded.sub,
             name: decoded.customerName,
-            role: (decoded.roles?.[0].toLowerCase() as 'admin' | 'member' | 'user') || 'member',
+            role: (decoded.roles?.[0].toLowerCase() as 'admin' | 'member' | 'user' | 'staff') || 'member',
+            publicId: decoded.userPublicId || '',
             countryCode: '',
             mobileNumber: '',
             addressLine1: '',
@@ -151,6 +152,14 @@ export class AuthService {
     isAuthenticated(): boolean {
         const token = this.getToken();
         return token !== null && this.isTokenValid(token);
+    }
+
+    /**
+     * Get the current user's public ID (for API calls like borrowing books)
+     */
+    getUserPublicId(): string | null {
+        const user = this._currentUser();
+        return user?.publicId || null;
     }
 
     /**

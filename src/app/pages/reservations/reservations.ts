@@ -1,8 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BookApiService } from '../books/api';
-import { BorrowedBook, Book } from '../books/models';
-import { forkJoin } from 'rxjs';
+import { BorrowedBook, Book, AvailabilityStatus } from '../books/models';
 
 interface ExtendedBorrowedBook extends BorrowedBook {
     book: Book;
@@ -16,6 +15,9 @@ interface ExtendedBorrowedBook extends BorrowedBook {
     styleUrl: './reservations.css',
 })
 export class Reservations implements OnInit {
+    private readonly STORAGE_KEY_CURRENT = 'reservations_currently_borrowed';
+    private readonly STORAGE_KEY_HISTORY = 'reservations_borrowing_history';
+
     currentlyBorrowed: ExtendedBorrowedBook[] = [];
     borrowingHistory: ExtendedBorrowedBook[] = [];
     isLoading = true;
@@ -29,46 +31,139 @@ export class Reservations implements OnInit {
     private loadData() {
         this.isLoading = true;
 
-        forkJoin({
-            books: BookApiService.getAllBooks(),
-            borrowed: BookApiService.getUserBorrowedBooks(),
-            history: BookApiService.getUserBorrowHistory()
-        }).subscribe({
-            next: (data) => {
-                const bookMap = new Map(data.books.content.map(b => [b.bookId, b]));
+        // Try to load from local storage
+        const savedCurrent = localStorage.getItem(this.STORAGE_KEY_CURRENT);
+        const savedHistory = localStorage.getItem(this.STORAGE_KEY_HISTORY);
 
-                this.currentlyBorrowed = data.borrowed
-                    .map(b => this.mapToExtended(b, bookMap))
-                    .filter((b): b is ExtendedBorrowedBook => !!b);
+        if (savedCurrent && savedHistory) {
+            // Load from local storage
+            this.currentlyBorrowed = JSON.parse(savedCurrent);
+            this.borrowingHistory = JSON.parse(savedHistory);
+        } else {
+            // Initialize with mock data
+            this.initializeMockData();
+            // Save to local storage
+            this.saveToLocalStorage();
+        }
 
-                this.borrowingHistory = data.history
-                    .map(b => this.mapToExtended(b, bookMap))
-                    .filter((b): b is ExtendedBorrowedBook => !!b);
+        this.isLoading = false;
+        this.cdr.markForCheck();
+    }
 
-                this.isLoading = false;
-                this.cdr.markForCheck();
+    private initializeMockData() {
+        const now = new Date();
+        const fifteenDaysFromNow = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000);
+        const tenDaysAgo = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const twentyDaysAgo = new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000);
+        const fortyFiveDaysAgo = new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000);
+        const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+
+        // Currently borrowed books
+        this.currentlyBorrowed = [
+            {
+                bookId: 'BOOK001',
+                borrowedDate: tenDaysAgo.toISOString(),
+                dueDate: fifteenDaysFromNow.toISOString(),
+                book: {
+                    bookId: 'BOOK001',
+                    title: 'The Great Gatsby',
+                    author: 'F. Scott Fitzgerald',
+                    category: 'Classic Literature',
+                    description: 'A classic American novel set in the Jazz Age',
+                    totalCopies: 5,
+                    availabilityStatus: AvailabilityStatus.AVAILABLE
+                }
             },
-            error: (err) => {
-                console.error('Error loading reservations data:', err);
-                this.isLoading = false;
-                this.cdr.markForCheck();
+            {
+                bookId: 'BOOK002',
+                borrowedDate: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                dueDate: new Date(now.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+                book: {
+                    bookId: 'BOOK002',
+                    title: 'Clean Code',
+                    author: 'Robert C. Martin',
+                    category: 'Programming',
+                    description: 'A handbook of agile software craftsmanship',
+                    totalCopies: 3,
+                    availabilityStatus: AvailabilityStatus.AVAILABLE
+                }
             }
-        });
+        ];
+
+        // Borrowing history (returned books)
+        this.borrowingHistory = [
+            {
+                bookId: 'BOOK003',
+                borrowedDate: fortyFiveDaysAgo.toISOString(),
+                dueDate: thirtyDaysAgo.toISOString(),
+                returnedDate: twentyDaysAgo.toISOString(),
+                book: {
+                    bookId: 'BOOK003',
+                    title: '1984',
+                    author: 'George Orwell',
+                    category: 'Dystopian Fiction',
+                    description: 'A classic dystopian social science fiction novel',
+                    totalCopies: 4,
+                    availabilityStatus: AvailabilityStatus.AVAILABLE
+                }
+            },
+            {
+                bookId: 'BOOK004',
+                borrowedDate: sixtyDaysAgo.toISOString(),
+                dueDate: fortyFiveDaysAgo.toISOString(),
+                returnedDate: fortyFiveDaysAgo.toISOString(),
+                book: {
+                    bookId: 'BOOK004',
+                    title: 'The Pragmatic Programmer',
+                    author: 'Andrew Hunt, David Thomas',
+                    category: 'Programming',
+                    description: 'Your journey to mastery',
+                    totalCopies: 2,
+                    availabilityStatus: AvailabilityStatus.AVAILABLE
+                }
+            },
+            {
+                bookId: 'BOOK005',
+                borrowedDate: new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+                dueDate: new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000).toISOString(),
+                returnedDate: new Date(now.getTime() - 70 * 24 * 60 * 60 * 1000).toISOString(),
+                book: {
+                    bookId: 'BOOK005',
+                    title: 'To Kill a Mockingbird',
+                    author: 'Harper Lee',
+                    category: 'Classic Literature',
+                    description: 'A gripping tale of racial injustice and childhood innocence',
+                    totalCopies: 6,
+                    availabilityStatus: AvailabilityStatus.AVAILABLE
+                }
+            }
+        ];
     }
 
-    private mapToExtended(borrowedBook: BorrowedBook, bookMap: Map<string, Book>): ExtendedBorrowedBook | null {
-        const book = bookMap.get(borrowedBook.bookId);
-        if (!book) return null;
-
-        return {
-            ...borrowedBook,
-            book
-        };
+    private saveToLocalStorage() {
+        localStorage.setItem(this.STORAGE_KEY_CURRENT, JSON.stringify(this.currentlyBorrowed));
+        localStorage.setItem(this.STORAGE_KEY_HISTORY, JSON.stringify(this.borrowingHistory));
     }
 
-    getDueDate(borrowedDate: string): Date {
-        const date = new Date(borrowedDate);
-        date.setDate(date.getDate() + 14); // 14 days borrowing period
-        return date;
+    // Public method to add a new borrowed book (can be called from other components)
+    public addBorrowedBook(borrowedBook: ExtendedBorrowedBook) {
+        this.currentlyBorrowed.unshift(borrowedBook);
+        this.saveToLocalStorage();
+        this.cdr.markForCheck();
+    }
+
+    // Public method to return a book (move from current to history)
+    public returnBook(bookId: string) {
+        const index = this.currentlyBorrowed.findIndex(b => b.bookId === bookId);
+        if (index !== -1) {
+            const book = this.currentlyBorrowed[index];
+            book.returnedDate = new Date().toISOString();
+            this.borrowingHistory.unshift(book);
+            this.currentlyBorrowed.splice(index, 1);
+            this.saveToLocalStorage();
+            this.cdr.markForCheck();
+        }
     }
 }
+

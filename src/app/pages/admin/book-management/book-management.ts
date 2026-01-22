@@ -1,10 +1,9 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { Book, BookSearchFilters, BookUpdateRequest, BookBorrower } from '../../books/models';
+import { Book, BookSearchFilters, BookUpdateRequest, BookBorrower, PageResult, UpdateResult } from '../../books/models';
 import { AdminBookApiService, BOOK_CATEGORIES } from '../../books/api';
 
 interface ModalState {
@@ -16,11 +15,15 @@ interface ModalState {
 
 @Component({
     selector: 'app-book-management',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './book-management.html',
     styleUrl: './book-management.css',
 })
 export class BookManagement implements OnInit, OnDestroy {
+    private readonly fb = inject(FormBuilder);
+    private readonly cdr = inject(ChangeDetectorRef);
+    private readonly adminBookApiService = inject(AdminBookApiService);
+
     searchForm!: FormGroup;
     editForm!: FormGroup;
     books: Book[] = [];
@@ -57,7 +60,6 @@ export class BookManagement implements OnInit, OnDestroy {
     private searchSubject = new Subject<BookSearchFilters>();
     private searchSubscription?: Subscription;
 
-    constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { }
 
     ngOnInit() {
         this.initializeForms();
@@ -179,15 +181,15 @@ export class BookManagement implements OnInit, OnDestroy {
         this.isLoading = true;
         this.cdr.markForCheck();
 
-        AdminBookApiService.searchBooksForAdmin(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
-            next: (pageResult) => {
+        this.adminBookApiService.searchBooksForAdmin(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+            next: (pageResult: PageResult<Book>) => {
                 this.books = pageResult.content;
                 this.totalElements = pageResult.totalElements;
                 this.totalPages = pageResult.totalPages;
                 this.isLoading = false;
                 this.cdr.markForCheck();
             },
-            error: (error) => {
+            error: (error: unknown) => {
                 console.error('Error searching books:', error);
                 this.isLoading = false;
                 this.cdr.markForCheck();
@@ -209,8 +211,8 @@ export class BookManagement implements OnInit, OnDestroy {
      */
     openEditModal(book: Book) {
         // First check if book can be edited
-        AdminBookApiService.canEditBook(book.bookId).subscribe({
-            next: (canEdit) => {
+        this.adminBookApiService.canEditBook(book.bookId).subscribe({
+            next: (canEdit: boolean) => {
                 if (!canEdit) {
                     this.showMessageModal(
                         'Cannot Edit Book',
@@ -234,7 +236,7 @@ export class BookManagement implements OnInit, OnDestroy {
                     this.cdr.markForCheck();
                 }
             },
-            error: (err) => {
+            error: (err: unknown) => {
                 console.error('Error checking edit permission:', err);
                 this.showMessageModal('Error', 'Unable to check edit permission. Please try again.');
             }
@@ -275,8 +277,8 @@ export class BookManagement implements OnInit, OnDestroy {
         this.isSaving = true;
         this.cdr.markForCheck();
 
-        AdminBookApiService.updateBook(this.selectedBook.bookId, this.pendingUpdateData).subscribe({
-            next: (result) => {
+        this.adminBookApiService.updateBook(this.selectedBook.bookId, this.pendingUpdateData).subscribe({
+            next: (result: UpdateResult) => {
                 this.isSaving = false;
                 if (result.success) {
                     // Update the book in the list
@@ -292,7 +294,7 @@ export class BookManagement implements OnInit, OnDestroy {
                 }
                 this.cdr.markForCheck();
             },
-            error: (error) => {
+            error: (error: unknown) => {
                 console.error('Error updating book:', error);
                 this.isSaving = false;
                 this.showMessageModal('Error', 'An error occurred while updating the book. Please try again.');
@@ -335,13 +337,13 @@ export class BookManagement implements OnInit, OnDestroy {
         };
         this.cdr.markForCheck();
 
-        AdminBookApiService.getBookBorrowers(book.bookId).subscribe({
-            next: (borrowers) => {
+        this.adminBookApiService.getBookBorrowers(book.bookId).subscribe({
+            next: (borrowers: BookBorrower[]) => {
                 this.borrowers = borrowers;
                 this.isLoadingBorrowers = false;
                 this.cdr.markForCheck();
             },
-            error: (err) => {
+            error: (err: unknown) => {
                 console.error('Error loading borrowers:', err);
                 this.isLoadingBorrowers = false;
                 this.cdr.markForCheck();
