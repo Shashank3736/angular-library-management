@@ -238,7 +238,9 @@ export class Register {
           this.submitSuccess.set(true);
           console.log('Registration successful for:', formValue.email);
           console.log('Client ID:', result.client_id);
+
           // Navigate to login page after successful registration
+          // Note: userPublicId is now available in JWT token after login
           setTimeout(() => {
             this.router.navigate(['/login']);
           }, 1500);

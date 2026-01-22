@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable, catchError, map, throwError, tap } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
     LoginRequest,
@@ -123,11 +123,11 @@ export class AuthService {
     private getUserFromToken(token: string): CurrentUser | null {
         const decoded = this.decodeToken(token);
         if (!decoded) return null;
-
         return {
-            email: decoded.email || decoded.sub,
-            name: decoded.email || decoded.sub, // Backend may not provide name in token
-            role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
+            email: decoded.sub,
+            name: decoded.customerName,
+            role: (decoded.roles?.[0].toLowerCase() as 'admin' | 'member' | 'user' | 'staff') || 'member',
+            publicId: decoded.userPublicId || '',
             countryCode: '',
             mobileNumber: '',
             addressLine1: '',
@@ -152,6 +152,14 @@ export class AuthService {
     isAuthenticated(): boolean {
         const token = this.getToken();
         return token !== null && this.isTokenValid(token);
+    }
+
+    /**
+     * Get the current user's public ID (for API calls like borrowing books)
+     */
+    getUserPublicId(): string | null {
+        const user = this._currentUser();
+        return user?.publicId || null;
     }
 
     /**

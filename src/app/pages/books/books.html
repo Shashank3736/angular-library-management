@@ -8,37 +8,12 @@
     <!-- Search Form -->
     <div class="search-section">
         <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
-            <div class="form-grid">
-                <!-- Book ID -->
-                <div class="form-group">
-                    <label for="bookId" class="form-label">Book ID</label>
-                    <input type="text" id="bookId" formControlName="bookId" (input)="onFormChange()" class="form-input"
-                        placeholder="e.g., B001" />
-                </div>
-
-                <!-- Title -->
-                <div class="form-group">
-                    <label for="title" class="form-label">Title</label>
-                    <input type="text" id="title" formControlName="title" (input)="onFormChange()" class="form-input"
-                        placeholder="Search by book title" />
-                </div>
-
-                <!-- Author -->
-                <div class="form-group">
-                    <label for="author" class="form-label">Author</label>
-                    <input type="text" id="author" formControlName="author" (input)="onFormChange()" class="form-input"
-                        placeholder="Search by author name" />
-                </div>
-
-                <!-- Category -->
-                <div class="form-group">
-                    <label for="category" class="form-label">Category</label>
-                    <select id="category" formControlName="category" (change)="onFormChange()" class="form-select">
-                        <option value="">All Categories</option>
-                        <option *ngFor="let cat of categories" [value]="cat.value">
-                            {{ cat.label }}
-                        </option>
-                    </select>
+            <div class="search-row">
+                <!-- Single Search Field -->
+                <div class="form-group search-input-group">
+                    <label for="searchQuery" class="form-label">Search</label>
+                    <input type="text" id="searchQuery" formControlName="searchQuery" (input)="onFormChange()"
+                        class="form-input" placeholder="Search by title or author..." />
                 </div>
             </div>
 
@@ -61,7 +36,7 @@
                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
                         <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
                     </svg>
-                    Clear Filters
+                    Clear
                 </button>
             </div>
         </form>
@@ -178,24 +153,25 @@
         <!-- Pagination Controls -->
         <div class="pagination" *ngIf="totalPages > 1 && !isLoading">
             <button class="pagination-btn" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
                 Previous
             </button>
 
             <div class="pagination-pages">
-                <button *ngFor="let page of getPages()"
-                        class="page-number"
-                        [class.active]="page === currentPage"
-                        (click)="onPageChange(page)">
+                <button *ngFor="let page of getPages()" class="page-number" [class.active]="page === currentPage"
+                    (click)="onPageChange(page)">
                     {{ page + 1 }}
                 </button>
             </div>
 
-            <button class="pagination-btn" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1">
+            <button class="pagination-btn" (click)="onPageChange(currentPage + 1)"
+                [disabled]="currentPage === totalPages - 1">
                 Next
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
             </button>
@@ -209,7 +185,7 @@
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
             <h3 class="empty-title">No Books Found</h3>
-            <p class="empty-message">Try adjusting your search criteria or clear filters to see all books</p>
+            <p class="empty-message">Try adjusting your search criteria or clear the search to see all books</p>
         </div>
 
         <!-- Initial State -->
@@ -220,7 +196,7 @@
                 <path d="m21 21-4.35-4.35"></path>
             </svg>
             <h3 class="empty-title">Start Searching</h3>
-            <p class="empty-message">Use the search form above to find books by title, author, category, or book ID</p>
+            <p class="empty-message">Use the search field above to find books by title or author</p>
         </div>
     </div>
 </div>
