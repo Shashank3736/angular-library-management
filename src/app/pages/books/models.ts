@@ -90,19 +90,40 @@ export interface BookCategory {
  */
 export interface ApiBorrowRecord {
     id: number;
-    bookCopy: {
-        id: number;
-        copyId: string;
-        book: ApiBook;
-    };
     user: {
         id: number;
+        version: number;
         publicId: string;
         customerName: string;
+        email: string;
+        countryCode: string | null;
+        mobileNumber: string | null;
+        address: string | null;
+        dateOfBirth: string | null;
+        secretQuestion: string | null;
+        totalUnpaidFine: number;
+        roles: string[];
+        enabled: boolean;
+        accountNonLocked: boolean;
+        accountNonExpired: boolean;
+        credentialsNonExpired: boolean;
+        defaulter: boolean;
+        username: string;
+    };
+    bookCopy: {
+        id: number;
+        version: number;
+        copyPublicId: string;
+        status: string;
+        bookTitle: string;
     };
     issueDate: string;
     dueDate: string;
     returnDate: string | null;
+    status: string;
+    fineAmount: number;
+    borrowedDate: string;
+    book: ApiBook;
 }
 
 /**

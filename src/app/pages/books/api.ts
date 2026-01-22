@@ -55,8 +55,8 @@ export const BOOK_CATEGORIES: BookCategory[] = [
 export class BookApiService {
     private readonly http = inject(HttpClient);
     private readonly authService = inject(AuthService);
-    private readonly baseUrl = `${environment.apiBaseUrl}/api/v1/books`;
-    private readonly borrowUrl = `${environment.apiBaseUrl}/api/v1/borrow`;
+    private readonly baseUrl = `${environment.apiBaseUrl}/books`;
+    private readonly borrowUrl = `${environment.apiBaseUrl}/borrow`;
 
     // Track books borrowed by current user (client-side until API provides this)
     private userBorrowedBookIds: Set<string> = new Set();
@@ -261,6 +261,25 @@ export class BookApiService {
     }
 
     /**
+     * Get the raw API borrow records for currently borrowed books
+     * @returns Observable of raw API borrow records
+     */
+    getUserBorrowedBooksRaw(): Observable<ApiBorrowRecord[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data;
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrowed books:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
      * Get the history of books borrowed by the current user
      * @returns Observable of borrowed books history
      */
@@ -280,12 +299,31 @@ export class BookApiService {
     }
 
     /**
+     * Get the raw API borrow records for borrow history
+     * @returns Observable of raw API borrow records
+     */
+    getUserBorrowHistoryRaw(): Observable<ApiBorrowRecord[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my/history`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data;
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrow history:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
      * Map API borrow record to frontend BorrowedBook model
      */
     private mapApiBorrowRecordToBorrowedBook(record: ApiBorrowRecord): BorrowedBook {
         return {
-            bookId: record.bookCopy?.book?.publicId || '',
-            borrowedDate: record.issueDate,
+            bookId: record.book?.publicId || '',
+            borrowedDate: record.borrowedDate || record.issueDate,
             dueDate: record.dueDate,
             returnedDate: record.returnDate || undefined
         };

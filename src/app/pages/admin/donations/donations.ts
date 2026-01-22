@@ -239,6 +239,12 @@ export class Donations implements OnInit {
         return pages;
     }
 
+    getPaginatedDonationHistory(): BookDonation[] {
+        const startIndex = this.currentPage * this.pageSize;
+        const endIndex = startIndex + this.pageSize;
+        return this.filteredDonationHistory.slice(startIndex, endIndex);
+    }
+
     onSearchChange() {
         this.applyFilters();
     }
@@ -252,8 +258,8 @@ export class Donations implements OnInit {
                 const matchesSearch = !searchTerm ||
                     d.bookTitle.toLowerCase().includes(searchTerm) ||
                     d.author.toLowerCase().includes(searchTerm) ||
-                    d.user.customerName.toLowerCase().includes(searchTerm);
-                
+                    (d.user?.customerName?.toLowerCase() || '').includes(searchTerm);
+
                 const matchesDate = (!filters.startDate || new Date(d.createdAt) >= new Date(filters.startDate)) &&
                     (!filters.endDate || new Date(d.createdAt) <= new Date(filters.endDate));
 
@@ -264,10 +270,10 @@ export class Donations implements OnInit {
                 const matchesSearch = !searchTerm ||
                     d.bookTitle.toLowerCase().includes(searchTerm) ||
                     d.author.toLowerCase().includes(searchTerm) ||
-                    d.user.customerName.toLowerCase().includes(searchTerm);
-                
+                    (d.user?.customerName?.toLowerCase() || '').includes(searchTerm);
+
                 const matchesStatus = !filters.status || d.status === filters.status;
-                
+
                 const matchesDate = (!filters.startDate || new Date(d.createdAt) >= new Date(filters.startDate)) &&
                     (!filters.endDate || new Date(d.createdAt) <= new Date(filters.endDate));
 
@@ -304,7 +310,7 @@ export class Donations implements OnInit {
             (d.quantityApproved || 0).toString(),
             d.status
         ]);
-        
+
         return [
             headers.join(','),
             ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
