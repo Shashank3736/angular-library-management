@@ -61,6 +61,15 @@ export interface Book {
     totalCopies: number;
     availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string;
+    bookId: string;      // maps from publicId
+    title: string;       // maps from bookTitle
+    author: string;      // joined from authors[].name
+    category: string;
+    description?: string; // Optional description
+    totalCopies: number;
+    coverImage?: string; // maps from coverUrl
+    availabilityStatus: AvailabilityStatus; // derived from totalCopies
+    borrowedUntil?: string; // ISO date string, only present when status is BORROWED
 }
 
 /**
@@ -68,6 +77,7 @@ export interface Book {
  */
 export interface BookSearchFilters {
     query?: string; // Single search query for API
+    // Legacy fields for admin compatibility (used for client-side filtering)
     title?: string;
     author?: string;
     category?: string;
@@ -357,6 +367,12 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             description: apiBook.description || '',
             totalCopies: apiBook.totalCopies || 0,
             coverUrl: apiBook.coverUrl,
+        return {
+            bookId: apiBook.publicId || '',
+            title: apiBook.bookTitle || 'Untitled',
+            author: authorName,
+            category: apiBook.category || 'UNCATEGORIZED',
+            totalCopies: apiBook.totalCopies || 0,
             coverImage: apiBook.coverUrl,
             availabilityStatus: (apiBook.totalCopies || 0) > 0
                 ? AvailabilityStatus.AVAILABLE
@@ -375,6 +391,10 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             author: 'Unknown Author',
             category: 'UNCATEGORIZED',
             description: '',
+            bookId: apiBook?.publicId || 'unknown',
+            title: apiBook?.bookTitle || 'Error loading book',
+            author: 'Unknown Author',
+            category: 'UNCATEGORIZED',
             totalCopies: 0,
             availabilityStatus: AvailabilityStatus.UNAVAILABLE
         };

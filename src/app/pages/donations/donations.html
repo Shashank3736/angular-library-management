@@ -52,22 +52,7 @@
           }
         </div>
 
-        <!-- Condition -->
-        <div class="form-group">
-          <label for="condition" class="form-label">Condition</label>
-          <select id="condition" formControlName="condition" class="form-select"
-            [class.error-border]="donationForm.get('condition')?.touched && donationForm.get('condition')?.invalid">
-            <option value="">Select Condition</option>
-            @for (cond of conditions; track cond) {
-            <option [value]="cond">{{cond}}</option>
-            }
-          </select>
-          @if (donationForm.get('condition')?.touched && donationForm.get('condition')?.errors?.['required']) {
-          <div class="error-message">
-            Condition is required.
-          </div>
-          }
-        </div>
+
 
         <!-- Quantity -->
         <div class="form-group">
@@ -168,24 +153,14 @@
 
           <div class="card-details">
             <div class="detail-item">
-              <span class="label">Condition:</span>
-              <span class="value">{{donation.condition}}</span>
-            </div>
-            <div class="detail-item">
               <span class="label">Quantity:</span>
-              <span class="value">{{donation.quantity}}</span>
+              <span class="value">{{donation.quantityOffered}}</span>
             </div>
             <div class="detail-item">
               <span class="label">Submitted:</span>
-              <span class="value">{{donation.submissionDate | date:'mediumDate'}}</span>
+              <span class="value">{{donation.submittedAt | date:'mediumDate'}}</span>
             </div>
           </div>
-
-          @if (donation.photoUrl) {
-          <div class="card-photo">
-            <img [src]="donation.photoUrl" alt="Book photo" (error)="donation.photoUrl = undefined">
-          </div>
-          }
         </div>
       </div>
       }

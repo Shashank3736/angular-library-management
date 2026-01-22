@@ -26,6 +26,7 @@ export class BookManagement implements OnInit, OnDestroy {
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly adminBookService = inject(AdminBookService);
     public readonly authService = inject(AuthService);
+    private readonly adminBookApiService = inject(AdminBookApiService);
 
     searchForm!: FormGroup;
     editForm!: FormGroup;
@@ -198,6 +199,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.cdr.markForCheck();
 
         this.adminBookService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+        this.adminBookApiService.searchBooksForAdmin(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
             next: (pageResult: PageResult<Book>) => {
                 this.books = pageResult.content;
                 this.totalElements = pageResult.totalElements;
@@ -228,6 +230,7 @@ export class BookManagement implements OnInit, OnDestroy {
     openEditModal(book: Book) {
         // First check if book can be edited
         this.adminBookService.canEditBook(book.id).subscribe({
+        this.adminBookApiService.canEditBook(book.bookId).subscribe({
             next: (canEdit: boolean) => {
                 if (!canEdit) {
                     this.showMessageModal(
@@ -294,6 +297,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.cdr.markForCheck();
 
         this.adminBookService.updateBook(this.selectedBook.id, this.pendingUpdateData).subscribe({
+        this.adminBookApiService.updateBook(this.selectedBook.bookId, this.pendingUpdateData).subscribe({
             next: (result: UpdateResult) => {
                 this.isSaving = false;
                 if (result.success) {
@@ -362,6 +366,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.cdr.markForCheck();
 
         this.adminBookService.getBookBorrowers(book.id).subscribe({
+        this.adminBookApiService.getBookBorrowers(book.bookId).subscribe({
             next: (borrowers: BookBorrower[]) => {
                 this.borrowers = borrowers;
                 this.isLoadingBorrowers = false;
