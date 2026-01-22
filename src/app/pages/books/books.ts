@@ -1,11 +1,11 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Book, BookSearchFilters, AvailabilityStatus } from './models';
 import { BookApiService, BOOK_CATEGORIES } from './api';
-import { FineApiService } from '../fines/api';
+import { FineService } from '../fines/fine.service';
 
 interface ModalState {
   isOpen: boolean;
@@ -21,6 +21,11 @@ interface ModalState {
   styleUrl: './books.css',
 })
 export class Books implements OnInit, OnDestroy {
+  private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly bookApiService = inject(BookApiService);
+  private readonly fineService = inject(FineService);
+
   searchForm!: FormGroup;
   books: Book[] = [];
   isLoading = false;
@@ -53,10 +58,8 @@ export class Books implements OnInit, OnDestroy {
   // Expose enum to template
   AvailabilityStatus = AvailabilityStatus;
 
-  private searchSubject = new Subject<BookSearchFilters>();
+  private searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
-
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.initializeForm();
@@ -70,14 +73,11 @@ export class Books implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize the search form
+   * Initialize the search form with single search field
    */
   private initializeForm() {
     this.searchForm = this.fb.group({
-      bookId: [''],
-      title: [''],
-      author: [''],
-      category: ['']
+      searchQuery: ['']
     });
   }
 
@@ -88,11 +88,11 @@ export class Books implements OnInit, OnDestroy {
     this.searchSubscription = this.searchSubject
       .pipe(
         debounceTime(400), // Wait 400ms after user stops typing
-        distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr))
+        distinctUntilChanged()
       )
-      .subscribe(filters => {
+      .subscribe(query => {
         this.currentPage = 0; // Reset to first page on new search
-        this.performSearch(filters);
+        this.performSearch({ query: query || undefined });
       });
   }
 
@@ -100,7 +100,7 @@ export class Books implements OnInit, OnDestroy {
    * Load the list of books borrowed by the current user
    */
   private loadUserBorrowedBooks() {
-    BookApiService.getUserBorrowedBookIds().subscribe({
+    this.bookApiService.getUserBorrowedBookIds().subscribe({
       next: (bookIds) => {
         this.userBorrowedBookIds = bookIds;
         this.cdr.markForCheck();
@@ -123,23 +123,16 @@ export class Books implements OnInit, OnDestroy {
    * Handle search form submission
    */
   onSearch() {
-    const filters = this.getFiltersFromForm();
-    this.searchSubject.next(filters);
+    const query = this.searchForm.get('searchQuery')?.value?.trim() || '';
+    this.searchSubject.next(query);
   }
 
   /**
    * Handle form value changes for real-time search
    */
   onFormChange() {
-    const filters = this.getFiltersFromForm();
-    // Only trigger search if at least one field has a value
-    if (this.hasAnyFilterValue(filters)) {
-      this.searchSubject.next(filters);
-    } else {
-      // If all fields are empty, load all books (reset search)
-      this.currentPage = 0;
-      this.loadAllBooks();
-    }
+    const query = this.searchForm.get('searchQuery')?.value?.trim() || '';
+    this.searchSubject.next(query);
   }
 
   /**
@@ -148,7 +141,8 @@ export class Books implements OnInit, OnDestroy {
   onPageChange(page: number) {
     if (page >= 0 && page < this.totalPages && page !== this.currentPage) {
       this.currentPage = page;
-      this.performSearch(this.getFiltersFromForm());
+      const query = this.searchForm.get('searchQuery')?.value?.trim() || '';
+      this.performSearch({ query: query || undefined });
     }
   }
 
@@ -174,53 +168,17 @@ export class Books implements OnInit, OnDestroy {
   }
 
   /**
-   * Get filters from form values
-   */
-  private getFiltersFromForm(): BookSearchFilters {
-    const formValue = this.searchForm.value;
-    return {
-      bookId: formValue.bookId?.trim() || undefined,
-      title: formValue.title?.trim() || undefined,
-      author: formValue.author?.trim() || undefined,
-      category: formValue.category?.trim() || undefined
-    };
-  }
-
-
-  /**
-   * Check if any filter has a value
-   */
-  private hasAnyFilterValue(filters: BookSearchFilters): boolean {
-    return !!(filters.bookId || filters.title || filters.author || filters.category);
-  }
-
-  /**
    * Perform the actual search
    */
   private performSearch(filters: BookSearchFilters) {
     this.isLoading = true;
-    this.hasSearched = true; // TODO: Logic might need refinement if loading all books considered "searching"
 
-    // If no filters, it's conceptually "not searched" in terms of showing empty state for "Start Searching",
-    // but here we are loading all books by default so we always show books.
-    // The original code set hasSearched=true inside performSearch.
-
-    // Correction: In original code, `loadAllBooks` set `isLoading`, but didn't set `hasSearched`.
-    // `performSearch` set `hasSearched = true`.
-    // If I use `performSearch` for initial load, `hasSearched` becomes true.
-    // Let's keep `hasSearched` logic consistent with intent: user explicit search vs default load.
-    // However, since `loadAllBooks` is called on init, and I'm reusing `performSearch`,
-    // maybe I should check if filters are empty to decide `hasSearched`.
-
-    if (!this.hasAnyFilterValue(filters)) {
-      this.hasSearched = false;
-    } else {
-      this.hasSearched = true;
-    }
+    // Determine if user has searched
+    this.hasSearched = !!filters.query;
 
     this.cdr.markForCheck();
 
-    BookApiService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
+    this.bookApiService.searchBooks(filters, { page: this.currentPage, size: this.pageSize }).subscribe({
       next: (pageResult) => {
         this.books = pageResult.content;
         this.totalElements = pageResult.totalElements;
@@ -290,7 +248,7 @@ export class Books implements OnInit, OnDestroy {
    */
   private showBorrowConfirmationModal(book: Book) {
     // Check if user has unpaid fines before allowing to borrow
-    FineApiService.hasUnpaidFines().subscribe({
+    this.fineService.hasUnpaidFines().subscribe({
       next: (hasUnpaidFines) => {
         if (hasUnpaidFines) {
           // Show error modal with link to fines page
@@ -337,7 +295,7 @@ export class Books implements OnInit, OnDestroy {
     this.isBorrowing = true;
     this.cdr.markForCheck();
 
-    BookApiService.borrowBook(this.selectedBook.bookId).subscribe({
+    this.bookApiService.borrowBook(this.selectedBook.bookId).subscribe({
       next: (result) => {
         this.isBorrowing = false;
         if (result.success) {
@@ -399,7 +357,7 @@ export class Books implements OnInit, OnDestroy {
     this.modalState = {
       isOpen: true,
       title: 'Book Unavailable',
-      message: 'This book is currently unavailable. Select a different category or book.',
+      message: 'This book is currently unavailable. All copies are either borrowed or out of stock.',
       type: 'unavailable'
     };
   }

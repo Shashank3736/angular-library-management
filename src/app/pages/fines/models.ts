@@ -1,6 +1,28 @@
 import { Book, BorrowedBook } from '../books/models';
 
 /**
+ * API Response wrapper from backend
+ */
+export interface ApiResponse<T> {
+    status: 'SUCCESS' | 'ERROR';
+    message: string;
+    data: T;
+    timestamp: string;
+}
+
+/**
+ * Fine record from backend API
+ */
+export interface ApiFine {
+    id: number;
+    amount: number;
+    reason: string;
+    paid: boolean;
+    createdAt: string;
+    paidAt?: string;
+}
+
+/**
  * Payment method options
  */
 export enum PaymentMethod {

@@ -88,6 +88,7 @@ export class FineApiService {
                     author: fine.bookAuthor,
                     category: 'Fiction', // Mock category
                     description: 'Book description', // Mock description
+                    totalCopies: 0, // 0 because it's borrowed/overdue
                     availabilityStatus: AvailabilityStatus.BORROWED
                 },
                 dueDate: fine.dueDate,

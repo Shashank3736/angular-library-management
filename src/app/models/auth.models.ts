@@ -46,9 +46,11 @@ export interface ApiResponse<T> {
 
 // JWT Token payload (decoded)
 export interface JwtPayload {
-    sub: string; // subject (usually user email or ID)
-    email?: string;
-    role?: string;
+    [x: string]: any;
+    sub: string; // email
+    customerName: string; // alternative name field
+    userPublicId: string; // user's public ID for API calls
+    roles: string[];
     exp: number; // expiration timestamp
     iat: number; // issued at timestamp
 }
@@ -57,7 +59,8 @@ export interface JwtPayload {
 export interface CurrentUser {
     email: string;
     name: string;
-    role: 'admin' | 'member' | 'user';
+    role: 'admin' | 'member' | 'user' | 'staff';
+    publicId: string; // user's public ID for API calls
     client_id?: string;
     countryCode: string;
     mobileNumber: string;
