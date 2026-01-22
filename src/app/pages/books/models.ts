@@ -29,6 +29,7 @@ export interface ApiBook {
     category: string;
     coverUrl?: string;
     totalCopies: number;
+    description?: string;
     authors: ApiAuthor[];
 }
 
@@ -46,6 +47,20 @@ export interface ApiResponse<T> {
  * Book interface for frontend display (mapped from API)
  */
 export interface Book {
+    id: number;          // DB ID
+    publicId: string;    // UUID
+    bookId: string;      // Alias for publicId (UI uses this)
+    bookTitle: string;   // Backend name
+    title: string;       // Alias for bookTitle (UI uses this)
+    author: string;      // UI uses this (joined from authors)
+    authors?: ApiAuthor[]; // Backend returns Set<Author>
+    category: string;
+    description: string;
+    coverUrl?: string;
+    coverImage?: string; // Alias for coverUrl
+    totalCopies: number;
+    availabilityStatus: AvailabilityStatus;
+    borrowedUntil?: string;
     bookId: string;      // maps from publicId
     title: string;       // maps from bookTitle
     author: string;      // joined from authors[].name
@@ -108,20 +123,13 @@ export interface BorrowedBook {
 }
 
 /**
- * Result of a borrow operation
- */
-export interface BorrowResult {
-    success: boolean;
-    message: string;
-    book?: Book;
-}
-
-/**
  * Pagination request parameters
  */
 export interface PageRequest {
     page: number;
     size: number;
+    sort?: string;
+    direction?: string;
 }
 
 /**
@@ -133,6 +141,9 @@ export interface PageResult<T> {
     totalPages: number;
     size: number;
     number: number;
+    first?: boolean;
+    last?: boolean;
+    empty?: boolean;
 }
 
 /**
@@ -143,7 +154,6 @@ export interface BookUpdateRequest {
     author: string;
     category: string;
     description: string;
-    // bookId is intentionally omitted as it should not be editable
 }
 
 /**
@@ -165,6 +175,169 @@ export interface UpdateResult {
     book?: Book;
 }
 
+export interface BookDonation {
+    id: number;
+    user: {
+        publicId: string;
+        customerName: string;
+        email: string;
+    };
+    bookTitle: string;
+    author: string;
+    quantityOffered: number;
+    quantityApproved: number;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    adminNotes?: string;
+    createdAt: string;
+    processedAt?: string;
+}
+
+/**
+ * Donation Approval Request DTO
+ */
+export interface DonationApprovalRequest {
+    quantityApproved: number;
+    adminNotes: string;
+}
+
+/**
+ * Complaint Status Enum
+ */
+export enum ComplaintStatus {
+    PENDING = 'PENDING',
+    ASSIGNED = 'ASSIGNED',
+    IN_PROGRESS = 'IN_PROGRESS',
+    RESOLVED = 'RESOLVED',
+    REJECTED_FIRST = 'REJECTED_FIRST',
+    ESCALATED_TO_ADMIN = 'ESCALATED_TO_ADMIN',
+    REJECTED = 'REJECTED',
+    CLOSED = 'CLOSED'
+}
+
+/**
+ * Complaint Category Enum
+ */
+export enum ComplaintCategory {
+    BOOK_DAMAGE = 'BOOK_DAMAGE',
+    FINE_DISPUTE = 'FINE_DISPUTE',
+    STAFF_BEHAVIOR = 'STAFF_BEHAVIOR',
+    BORROW_ISSUE = 'BORROW_ISSUE',
+    SYSTEM_ERROR = 'SYSTEM_ERROR',
+    FACILITY = 'FACILITY',
+    DONATION_ISSUE = 'DONATION_ISSUE',
+    OTHER = 'OTHER'
+}
+
+/**
+ * Complaint interface matching Backend DTO
+ */
+export interface Complaint {
+    complaintId: string;
+    subject: string;
+    description: string;
+    category: ComplaintCategory;
+    status: ComplaintStatus;
+    complainantName?: string;
+    assignedStaffName?: string;
+    secondStaffName?: string;
+    adminName?: string;
+    staffResponse?: string;
+    secondStaffResponse?: string;
+    adminResponse?: string;
+    resolutionNotes?: string;
+    rejectionReason?: string;
+    createdAt: string;
+    assignedAt?: string;
+    resolvedAt?: string;
+    updatedAt: string;
+}
+
+/**
+ * Complaint Action Request (Resolve/Reject)
+ */
+export interface ComplaintActionRequest {
+    response: string;
+    notes?: string;
+}
+
+/**
+ * Dashboard Statistics interface matching Backend DTO
+ */
+export interface DashboardStats {
+    totalBooks: number;
+    totalBookCopies: number;
+    availableCopies: number;
+    borrowedCopies: number;
+    totalUsers: number;
+    totalStaff: number;
+    totalAdmins: number;
+    defaulterUsers: number;
+    activeLoans: number;
+    overdueBooks: number;
+    totalLoansToday: number;
+    totalReturnsToday: number;
+    totalFinesCollected: number;
+    totalUnpaidFines: number;
+    unpaidFineCount: number;
+    pendingDonations: number;
+    approvedDonationsTotal: number;
+    pendingComplaints: number;
+    escalatedComplaints: number;
+    resolvedComplaintsToday: number;
+    totalAuthors: number;
+}
+
+/**
+ * Extended Borrowed Book with full book details for admin view
+ */
+export interface AdminBorrowedBook extends BorrowedBook {
+    user: {
+        publicId: string;
+        customerName: string;
+        email: string;
+    };
+    book: Book;
+}
+
+export interface User {
+    id: number;
+    publicId: string;
+    customerName: string;
+    email: string;
+    mobileNumber?: string;
+    countryCode?: string;
+    address?: string;
+    dateOfBirth?: string;
+    defaulter: boolean;
+    totalUnpaidFine: number;
+    roles: string[];
+}
+
+/**
+ * User registration/creation request
+ */
+export interface UserCreateRequest {
+    customerName: string;
+    email: string;
+    password?: string;
+    countryCode?: string;
+    mobileNumber?: string;
+    address?: string;
+    dateOfBirth?: string;
+    secretQuestion?: string;
+    secretAnswer?: string;
+}
+
+/**
+ * Result of a borrow operation
+ */
+export interface BorrowResult {
+    success: boolean;
+    message: string;
+    book?: Book;
+    data?: any;
+}
+
 /**
  * Maps an API book to frontend Book format
  * Handles potential circular references from backend gracefully
@@ -182,6 +355,18 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             }
         }
 
+        const book: Book = {
+            id: apiBook.id,
+            publicId: apiBook.publicId || '',
+            bookId: apiBook.publicId || '',
+            bookTitle: apiBook.bookTitle || 'Untitled',
+            title: apiBook.bookTitle || 'Untitled',
+            author: authorName,
+            authors: apiBook.authors,
+            category: apiBook.category || 'UNCATEGORIZED',
+            description: apiBook.description || '',
+            totalCopies: apiBook.totalCopies || 0,
+            coverUrl: apiBook.coverUrl,
         return {
             bookId: apiBook.publicId || '',
             title: apiBook.bookTitle || 'Untitled',
@@ -193,10 +378,19 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
                 ? AvailabilityStatus.AVAILABLE
                 : AvailabilityStatus.UNAVAILABLE
         };
+        return book;
     } catch (error) {
         console.error('Error mapping API book to frontend model:', error, apiBook);
         // Return a safe default
         return {
+            id: apiBook?.id || 0,
+            publicId: apiBook?.publicId || 'unknown',
+            bookId: apiBook?.publicId || 'unknown',
+            bookTitle: apiBook?.bookTitle || 'Error loading book',
+            title: apiBook?.bookTitle || 'Error loading book',
+            author: 'Unknown Author',
+            category: 'UNCATEGORIZED',
+            description: '',
             bookId: apiBook?.publicId || 'unknown',
             title: apiBook?.bookTitle || 'Error loading book',
             author: 'Unknown Author',

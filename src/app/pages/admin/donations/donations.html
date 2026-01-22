@@ -2,23 +2,224 @@
     <div class="page-container">
         <header class="page-header">
             <h1 class="page-title">🎁 Book Donations</h1>
-            <p class="page-subtitle">Manage book donation requests</p>
+            <p class="page-subtitle">Manage book donation requests from members</p>
         </header>
 
-        <div class="placeholder-content">
-            <div class="feature-list">
-                <h3>Coming Soon:</h3>
-                <ul>
-                    <li>📋 View pending donation requests</li>
-                    <li>✅ Approve book donations</li>
-                    <li>❌ Reject book donations</li>
-                    <li>📜 View donation history</li>
-                    <li>📝 Add notes to donations</li>
-                    <li>📊 Donation statistics</li>
-                </ul>
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn" [class.active]="activeTab === 'pending'" (click)="setTab('pending')">
+                Pending Requests ({{pendingDonations.length}})
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'history'" (click)="setTab('history')">
+                Donation History
+            </button>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-section">
+            <form [formGroup]="searchForm" class="search-form">
+                <div class="search-inputs">
+                    <div class="form-group">
+                        <input type="text" formControlName="searchTerm" placeholder="Search by book title, author, or donor name..."
+                            (input)="onSearchChange()" class="form-input">
+                    </div>
+                    <div class="form-group" *ngIf="activeTab === 'history'">
+                        <select formControlName="status" (change)="onSearchChange()" class="form-input">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="startDate" placeholder="Start Date"
+                            (change)="onSearchChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="endDate" placeholder="End Date"
+                            (change)="onSearchChange()" class="form-input">
+                    </div>
+                    <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
+                    <button type="button" (click)="exportDonations()" class="btn btn-primary">📥 Export</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pending Tab -->
+        <div *ngIf="activeTab === 'pending'" class="tab-content">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading donations...</p>
             </div>
 
-            <a routerLink="/admin" class="back-link">← Back to Dashboard</a>
+            <div *ngIf="!isLoading && filteredPendingDonations.length === 0" class="empty-state">
+                <p class="empty-message">{{ pendingDonations.length === 0 ? 'No pending donation requests' : 'No donations match your filters' }}</p>
+            </div>
+
+            <div *ngIf="!isLoading && filteredPendingDonations.length > 0" class="donations-grid">
+                <div *ngFor="let donation of filteredPendingDonations" class="donation-card">
+                    <div class="card-header">
+                        <span class="donation-date">{{ formatDate(donation.createdAt) }}</span>
+                        <span class="status-badge status-pending">PENDING</span>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="book-title">{{ donation.bookTitle }}</h3>
+                        <p class="book-author">by {{ donation.author }}</p>
+                        <hr>
+                        <div class="donor-info">
+                            <p><strong>Donor:</strong> {{ donation.user.customerName }} <small>({{ donation.user.publicId }})</small></p>
+                            <p><strong>Quantity:</strong> {{ donation.quantityOffered }} copies</p>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button (click)="openApproveModal(donation)" class="btn btn-primary btn-small">Approve</button>
+                        <button (click)="openRejectModal(donation)" class="btn btn-secondary btn-small">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div *ngIf="activeTab === 'history'" class="tab-content">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading history...</p>
+            </div>
+
+            <table *ngIf="!isLoading && donationHistory.length > 0" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Book</th>
+                        <th>Donor</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let donation of filteredDonationHistory">
+                        <td>{{ formatDate(donation.createdAt) }}</td>
+                        <td>
+                            <strong>{{ donation.bookTitle }}</strong><br>
+                            <small>{{ donation.author }}</small>
+                        </td>
+                        <td>{{ donation.user.customerName }}</td>
+                        <td>
+                            <span class="status-badge" [ngClass]="{
+                                'status-approved': donation.status === 'APPROVED',
+                                'status-rejected': donation.status === 'REJECTED'
+                            }">{{ donation.status }}</span>
+                        </td>
+                        <td>
+                            <button (click)="viewDetails(donation)" class="btn btn-link">View Details</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div *ngIf="!isLoading && totalPages > 1" class="pagination">
+                <button (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0" class="btn btn-pagination">←</button>
+                <span class="page-info">Page {{currentPage + 1}} of {{totalPages}}</span>
+                <button (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1" class="btn btn-pagination">→</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'approve'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>Approve Donation</h2>
+            <button (click)="closeModal()" class="modal-close">×</button>
+        </div>
+        <form [formGroup]="approvalForm" (ngSubmit)="onApproveSubmit()">
+            <div class="modal-body">
+                <p>How many copies of <strong>{{selectedDonation?.bookTitle}}</strong> are you accepting?</p>
+                <div class="form-group">
+                    <label>Approved Quantity (Offered: {{selectedDonation?.quantityOffered}})</label>
+                    <input type="number" formControlName="quantityApproved" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Admin Notes</label>
+                    <textarea formControlName="adminNotes" class="form-input" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" [disabled]="approvalForm.invalid || isSaving" class="btn btn-primary">
+                    {{ isSaving ? 'Processing...' : 'Approve & Add Books' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'reject'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>Reject Donation</h2>
+            <button (click)="closeModal()" class="modal-close">×</button>
+        </div>
+        <form [formGroup]="rejectForm" (ngSubmit)="onRejectSubmit()">
+            <div class="modal-body">
+                <p>Are you sure you want to reject the donation of <strong>{{selectedDonation?.bookTitle}}</strong>?</p>
+                <div class="form-group">
+                    <label>Rejection Reason (Notes)</label>
+                    <textarea formControlName="adminNotes" class="form-input" rows="3" placeholder="Explain why..."></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" [disabled]="rejectForm.invalid || isSaving" class="btn btn-danger">
+                    {{ isSaving ? 'Processing...' : 'Reject Donation' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'details'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>Donation Details</h2>
+            <button (click)="closeModal()" class="modal-close">×</button>
+        </div>
+        <div class="modal-body" *ngIf="selectedDonation">
+            <div class="details-grid">
+                <div class="detail-item"><strong>Book:</strong> {{selectedDonation.bookTitle}}</div>
+                <div class="detail-item"><strong>Author:</strong> {{selectedDonation.author}}</div>
+                <div class="detail-item"><strong>Status:</strong> {{selectedDonation.status}}</div>
+                <div class="detail-item"><strong>Donor:</strong> {{selectedDonation.user.customerName}} ({{selectedDonation.user.email}})</div>
+                <div class="detail-item"><strong>Offered:</strong> {{selectedDonation.quantityOffered}}</div>
+                <div class="detail-item"><strong>Approved:</strong> {{selectedDonation.quantityApproved}}</div>
+                <div class="detail-item"><strong>Submitted:</strong> {{formatDate(selectedDonation.createdAt)}}</div>
+                <div class="detail-item" *ngIf="selectedDonation.processedAt"><strong>Processed:</strong> {{formatDate(selectedDonation.processedAt)}}</div>
+            </div>
+            <div class="admin-notes-section" *ngIf="selectedDonation.adminNotes">
+                <strong>Admin Notes:</strong>
+                <p class="notes-text">{{selectedDonation.adminNotes}}</p>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'message'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content modal-message" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+        </div>
+        <div class="modal-body">
+            <p>{{ modalState.message }}</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">OK</button>
         </div>
     </div>
 </div>
