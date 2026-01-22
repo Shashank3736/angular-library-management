@@ -29,6 +29,7 @@ export interface ApiBook {
     category: string;
     coverUrl?: string;
     totalCopies: number;
+    description?: string;
     authors: ApiAuthor[];
 }
 
@@ -46,31 +47,20 @@ export interface ApiResponse<T> {
  * Book interface for frontend display (mapped from API)
  */
 export interface Book {
-<<<<<<< HEAD
     id: number;          // DB ID
     publicId: string;    // UUID
     bookId: string;      // Alias for publicId (UI uses this)
     bookTitle: string;   // Backend name
     title: string;       // Alias for bookTitle (UI uses this)
-    author: string;      // UI uses this
-    authors?: any[];     // Backend returns Set<Author>
+    author: string;      // UI uses this (joined from authors)
+    authors?: ApiAuthor[]; // Backend returns Set<Author>
     category: string;
     description: string;
     coverUrl?: string;
+    coverImage?: string; // Alias for coverUrl
     totalCopies: number;
-    availabilityStatus?: AvailabilityStatus;
+    availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string;
-=======
-    bookId: string;      // maps from publicId
-    title: string;       // maps from bookTitle
-    author: string;      // joined from authors[].name
-    category: string;
-    description?: string; // Optional description
-    totalCopies: number;
-    coverImage?: string; // maps from coverUrl
-    availabilityStatus: AvailabilityStatus; // derived from totalCopies
-    borrowedUntil?: string; // ISO date string, only present when status is BORROWED
->>>>>>> 8b2c74adcf3aa86d665e8b80c673e8113ba88fa4
 }
 
 /**
@@ -78,7 +68,6 @@ export interface Book {
  */
 export interface BookSearchFilters {
     query?: string; // Single search query for API
-    // Legacy fields for admin compatibility (used for client-side filtering)
     title?: string;
     author?: string;
     category?: string;
@@ -124,15 +113,6 @@ export interface BorrowedBook {
 }
 
 /**
- * Result of a borrow operation
- */
-export interface BorrowResult {
-    success: boolean;
-    message: string;
-    book?: Book;
-}
-
-/**
  * Pagination request parameters
  */
 export interface PageRequest {
@@ -151,6 +131,9 @@ export interface PageResult<T> {
     totalPages: number;
     size: number;
     number: number;
+    first?: boolean;
+    last?: boolean;
+    empty?: boolean;
 }
 
 /**
@@ -161,7 +144,6 @@ export interface BookUpdateRequest {
     author: string;
     category: string;
     description: string;
-    // bookId is intentionally omitted as it should not be editable
 }
 
 /**
@@ -182,7 +164,7 @@ export interface UpdateResult {
     message: string;
     book?: Book;
 }
-<<<<<<< HEAD
+
 export interface BookDonation {
     id: number;
     user: {
@@ -245,7 +227,7 @@ export interface Complaint {
     description: string;
     category: ComplaintCategory;
     status: ComplaintStatus;
-    complainantName?: string; // Customer name who submitted the complaint
+    complainantName?: string;
     assignedStaffName?: string;
     secondStaffName?: string;
     adminName?: string;
@@ -336,12 +318,15 @@ export interface UserCreateRequest {
     secretAnswer?: string;
 }
 
+/**
+ * Result of a borrow operation
+ */
 export interface BorrowResult {
     success: boolean;
     message: string;
+    book?: Book;
     data?: any;
 }
-=======
 
 /**
  * Maps an API book to frontend Book format
@@ -360,28 +345,38 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             }
         }
 
-        return {
+        const book: Book = {
+            id: apiBook.id,
+            publicId: apiBook.publicId || '',
             bookId: apiBook.publicId || '',
+            bookTitle: apiBook.bookTitle || 'Untitled',
             title: apiBook.bookTitle || 'Untitled',
             author: authorName,
+            authors: apiBook.authors,
             category: apiBook.category || 'UNCATEGORIZED',
+            description: apiBook.description || '',
             totalCopies: apiBook.totalCopies || 0,
+            coverUrl: apiBook.coverUrl,
             coverImage: apiBook.coverUrl,
             availabilityStatus: (apiBook.totalCopies || 0) > 0
                 ? AvailabilityStatus.AVAILABLE
                 : AvailabilityStatus.UNAVAILABLE
         };
+        return book;
     } catch (error) {
         console.error('Error mapping API book to frontend model:', error, apiBook);
         // Return a safe default
         return {
+            id: apiBook?.id || 0,
+            publicId: apiBook?.publicId || 'unknown',
             bookId: apiBook?.publicId || 'unknown',
+            bookTitle: apiBook?.bookTitle || 'Error loading book',
             title: apiBook?.bookTitle || 'Error loading book',
             author: 'Unknown Author',
             category: 'UNCATEGORIZED',
+            description: '',
             totalCopies: 0,
             availabilityStatus: AvailabilityStatus.UNAVAILABLE
         };
     }
 }
->>>>>>> 8b2c74adcf3aa86d665e8b80c673e8113ba88fa4

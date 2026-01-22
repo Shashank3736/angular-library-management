@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-<<<<<<< HEAD
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { delay, map } from 'rxjs/operators';
+import { delay, map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import {
     Book,
@@ -22,188 +21,18 @@ import {
     BorrowedBook,
     AvailabilityStatus,
     AdminBorrowedBook,
-    BorrowResult
-} from './models';
-
-export const BOOK_CATEGORIES = [
-    { value: 'FICTION', label: 'Fiction' },
-    { value: 'NON_FICTION', label: 'Non-Fiction' },
-    { value: 'SCIENCE', label: 'Science' },
-    { value: 'HISTORY', label: 'History' },
-    { value: 'BIOGRAPHY', label: 'Biography' },
-    { value: 'TECHNOLOGY', label: 'Technology' },
-    { value: 'OTHER', label: 'Other' }
-];
-/**
- * Mock book data - you can easily update this in the future
- */
-const MOCK_BOOKS: Book[] = [
-    {
-        bookId: 'B001',
-        title: 'The Great Gatsby',
-        author: 'F. Scott Fitzgerald',
-        category: 'Fiction',
-        description: 'A classic American novel set in the Jazz Age, exploring themes of wealth, love, and the American Dream.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B002',
-        title: 'To Kill a Mockingbird',
-        author: 'Harper Lee',
-        category: 'Fiction',
-        description: 'A powerful story of racial injustice and childhood innocence in the American South.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-    },
-    {
-        bookId: 'B003',
-        title: '1984',
-        author: 'George Orwell',
-        category: 'Science Fiction',
-        description: 'A dystopian masterpiece depicting a totalitarian society under constant surveillance.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B004',
-        title: 'Pride and Prejudice',
-        author: 'Jane Austen',
-        category: 'Romance',
-        description: 'A timeless romance novel exploring love, class, and social expectations in early 19th-century England.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B005',
-        title: 'The Catcher in the Rye',
-        author: 'J.D. Salinger',
-        category: 'Fiction',
-        description: 'A coming-of-age story following the experiences of a teenage protagonist in New York City.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days from now
-    },
-    {
-        bookId: 'B006',
-        title: 'The Hobbit',
-        author: 'J.R.R. Tolkien',
-        category: 'Fantasy',
-        description: 'An epic fantasy adventure following Bilbo Baggins on a quest to reclaim treasure from a dragon.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B007',
-        title: 'Harry Potter and the Philosopher\'s Stone',
-        author: 'J.K. Rowling',
-        category: 'Fantasy',
-        description: 'The first book in the magical series following a young wizard discovering his destiny.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B008',
-        title: 'The Da Vinci Code',
-        author: 'Dan Brown',
-        category: 'Mystery',
-        description: 'A thrilling mystery involving secret societies, religious history, and ancient codes.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B009',
-        title: 'A Brief History of Time',
-        author: 'Stephen Hawking',
-        category: 'Science',
-        description: 'An exploration of cosmology, black holes, and the nature of time and the universe.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B010',
-        title: 'The Art of War',
-        author: 'Sun Tzu',
-        category: 'Philosophy',
-        description: 'An ancient Chinese military treatise offering strategic wisdom applicable to various fields.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days from now
-    },
-    {
-        bookId: 'B011',
-        title: 'Sapiens',
-        author: 'Yuval Noah Harari',
-        category: 'History',
-        description: 'A comprehensive history of humankind from the Stone Age to the modern era.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B012',
-        title: 'The Lord of the Rings',
-        author: 'J.R.R. Tolkien',
-        category: 'Fantasy',
-        description: 'An epic fantasy trilogy about the quest to destroy a powerful ring and save Middle-earth.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B013',
-        title: 'Brave New World',
-        author: 'Aldous Huxley',
-        category: 'Science Fiction',
-        description: 'A dystopian novel depicting a futuristic society controlled through technology and conditioning.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B014',
-        title: 'The Alchemist',
-        author: 'Paulo Coelho',
-        category: 'Fiction',
-        description: 'A philosophical novel about a shepherd\'s journey to find treasure and discover his personal legend.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B015',
-        title: 'Think and Grow Rich',
-        author: 'Napoleon Hill',
-        category: 'Self-Help',
-        description: 'A motivational personal development book outlining principles for achieving success and wealth.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days from now
-    },
-];
-=======
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import {
-    Book,
-    BookSearchFilters,
-    AvailabilityStatus,
-    BookCategory,
     BorrowResult,
-    BorrowedBook,
-    ApiBorrowRecord,
-    PageRequest,
-    PageResult,
     ApiBook,
     ApiResponse,
     mapApiBookToBook,
-    BookBorrower,
-    BookUpdateRequest,
-    UpdateResult
+    ApiBorrowRecord,
+    BookCategory
 } from './models';
-import { environment } from '../../../environments/environment';
 import { AuthService } from '../../auth/auth.service';
->>>>>>> 8b2c74adcf3aa86d665e8b80c673e8113ba88fa4
 
 /**
  * Available book categories
  */
-<<<<<<< HEAD
-// export const BOOK_CATEGORIES: BookCategory[] = [
-//     { value: 'Fiction', label: 'Fiction' },
-//     { value: 'Science Fiction', label: 'Science Fiction' },
-//     { value: 'Fantasy', label: 'Fantasy' },
-//     { value: 'Mystery', label: 'Mystery' },
-//     { value: 'Romance', label: 'Romance' },
-//     { value: 'Science', label: 'Science' },
-//     { value: 'Philosophy', label: 'Philosophy' },
-//     { value: 'History', label: 'History' },
-//     { value: 'Self-Help', label: 'Self-Help' },
-// ];
-=======
 export const BOOK_CATEGORIES: BookCategory[] = [
     { value: 'TECHNOLOGY', label: 'Technology' },
     { value: 'FICTION', label: 'Fiction' },
@@ -211,8 +40,10 @@ export const BOOK_CATEGORIES: BookCategory[] = [
     { value: 'SCIENCE', label: 'Science' },
     { value: 'HISTORY', label: 'History' },
     { value: 'BIOGRAPHY', label: 'Biography' },
+    { value: 'PSYCHOLOGY', label: 'Psychology' },
+    { value: 'PROGRAMMING', label: 'Programming' },
+    { value: 'OTHER', label: 'Other' }
 ];
->>>>>>> 8b2c74adcf3aa86d665e8b80c673e8113ba88fa4
 
 /**
  * HTTP-based API service for book operations
@@ -317,7 +148,7 @@ export class BookApiService {
      */
     paginateClientSide<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
         const page = pageRequest?.page || 0;
-        const size = pageRequest?.size || 1000;
+        const size = pageRequest?.size || 10;
         const totalElements = items.length;
         const totalPages = Math.ceil(totalElements / size);
 
@@ -330,7 +161,10 @@ export class BookApiService {
             totalElements,
             totalPages,
             size,
-            number: page
+            number: page,
+            first: page === 0,
+            last: page >= totalPages - 1,
+            empty: content.length === 0
         };
     }
 
@@ -339,8 +173,6 @@ export class BookApiService {
      * @returns Observable of borrowed book IDs
      */
     getUserBorrowedBookIds(): Observable<Set<string>> {
-        // Return the client-side tracked set for now
-        // TODO: Fetch from API when endpoint is available
         return of(this.userBorrowedBookIds);
     }
 
@@ -359,7 +191,6 @@ export class BookApiService {
      * @returns Observable of borrow result
      */
     borrowBook(bookPublicId: string): Observable<BorrowResult> {
-        // Get user's public ID from AuthService (extracted from JWT token)
         const userPublicId = this.authService.getUserPublicId();
 
         if (!userPublicId) {
@@ -369,7 +200,6 @@ export class BookApiService {
             });
         }
 
-        // Check if already borrowed by user
         if (this.userBorrowedBookIds.has(bookPublicId)) {
             return of({
                 success: false,
@@ -385,7 +215,6 @@ export class BookApiService {
         return this.http.post<ApiResponse<any>>(`${this.borrowUrl}/issue`, issueRequest).pipe(
             map(response => {
                 if (response.status === 'SUCCESS') {
-                    // Track locally
                     this.userBorrowedBookIds.add(bookPublicId);
                     return {
                         success: true,
@@ -469,16 +298,9 @@ export class BookApiService {
 export class AdminBookApiService {
     private readonly bookApiService = inject(BookApiService);
 
-    /**
-     * Search books for admin with client-side filtering
-     * @param filters - Search criteria (title, author, category)
-     * @param pageRequest - Pagination parameters
-     * @returns Observable of paginated result of filtered books
-     */
     searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
         return this.bookApiService.getAllBooks().pipe(
             map((books: Book[]) => {
-                // Client-side filtering for admin
                 let filtered = [...books];
 
                 if (filters.title?.trim()) {
@@ -506,40 +328,23 @@ export class AdminBookApiService {
         );
     }
 
-    /**
-     * Check if a book can be edited (mock: always returns true for now)
-     * @param bookId - The book ID to check
-     * @returns Observable of boolean indicating if book can be edited
-     */
     canEditBook(bookId: string): Observable<boolean> {
-        // TODO: Implement actual API call when admin endpoint is available
         return of(true);
     }
 
-    /**
-     * Get list of members currently borrowing a book (mock: returns empty for now)
-     * @param bookId - The book ID
-     * @returns Observable of array of borrowers
-     */
     getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
-        // TODO: Implement actual API call when admin endpoint is available
         return of([]);
     }
 
-    /**
-     * Update book details (mock implementation)
-     * @param bookId - The book ID to update
-     * @param updateData - The updated book information
-     * @returns Observable of update result
-     */
     updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
-        // TODO: Implement actual API call when admin endpoint is available
-        // For now, return a mock success response
         return of({
             success: true,
             message: `Book ${bookId} updated successfully (mock).`,
             book: {
-                bookId,
+                id: 1,
+                publicId: bookId,
+                bookId: bookId,
+                bookTitle: updateData.title,
                 title: updateData.title,
                 author: updateData.author,
                 category: updateData.category,
@@ -550,9 +355,6 @@ export class AdminBookApiService {
         });
     }
 }
-<<<<<<< HEAD
-
-
 
 @Injectable({
     providedIn: 'root'
@@ -562,9 +364,6 @@ export class AdminBookService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get all books with pagination (Admin View)
-     */
     getAllBooks(pageRequest: PageRequest): Observable<PageResult<Book>> {
         let params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -578,48 +377,19 @@ export class AdminBookService {
         }
 
         return this.http.get<any>(`${this.apiUrl}/books`, { params }).pipe(
-            map(response => response.data) // Extract data from ApiResponse wrapper
+            map(response => response.data)
         );
     }
 
-    /**
-     * Search books (Admin View)
-     * NOTE: Backend currently uses separate endpoints for search.
-     * We'll map filters to the correct endpoint or parameters.
-     */
     searchBooks(filters: BookSearchFilters, pageRequest: PageRequest): Observable<PageResult<Book>> {
-        // Since backend has specific search endpoints (searchByTitle, etc.), 
-        // we might need to choose one or use a general search.
-        // For simplicity, let's assume we use the general 'search' endpoint if available, 
-        // or just getAllBooks with filtering if backend doesn't support complex filter combination yet.
-
-        // HOWEVER, BookService.java has:
-        // searchBooks(keyword, pageable) -> matches title OR author
-        // searchByTitle(title, pageable)
-        // searchByAuthor(author, pageable)
-
-        // Ideally we should use one general search endpoint. 
-        // AdminController currently exposes:
-        // getAllBooks() -> standard list
-
-        // AdminController doesn't seem to expose specific search endpoints directly?
-        // Let's check AdminController again.
-        // It has getAllUsers, searchUsers... 
-        // It has getAllBooks (paginated).
-
-        // Backend doesn't have a dedicated search endpoint, so we'll implement
-        // client-side filtering by fetching all books and filtering locally.
-
-        // For better UX, we fetch a larger page and filter client-side
         return this.http.get<any>(`${this.apiUrl}/books`, {
             params: new HttpParams()
                 .set('page', '0')
-                .set('size', '1000') // Get all books for client-side filtering
+                .set('size', '1000')
         }).pipe(
             map(response => {
                 let books: Book[] = response.data?.content || [];
 
-                // Apply filters client-side
                 if (filters.title) {
                     const titleLower = filters.title.toLowerCase();
                     books = books.filter(b => b.bookTitle?.toLowerCase().includes(titleLower));
@@ -639,7 +409,6 @@ export class AdminBookService {
                     books = books.filter(b => b.publicId?.toLowerCase().includes(idLower));
                 }
 
-                // Apply pagination
                 const start = pageRequest.page * pageRequest.size;
                 const end = start + pageRequest.size;
                 const paginatedBooks = books.slice(start, end);
@@ -658,27 +427,18 @@ export class AdminBookService {
         );
     }
 
-    /**
-     * Get active borrowers for a book
-     */
     getBookBorrowers(bookId: number): Observable<BookBorrower[]> {
         return this.http.get<any>(`${this.apiUrl}/books/${bookId}/borrowers`).pipe(
             map(response => response.data)
         );
     }
 
-    /**
-     * Check if book can be edited
-     */
     canEditBook(bookId: number): Observable<boolean> {
         return this.http.get<any>(`${this.apiUrl}/books/${bookId}/can-edit`).pipe(
             map(response => response.data)
         );
     }
 
-    /**
-     * Update book details
-     */
     updateBook(bookId: number, updateData: BookUpdateRequest): Observable<UpdateResult> {
         return this.http.put<any>(`${this.apiUrl}/books/${bookId}`, updateData).pipe(
             map(response => {
@@ -691,9 +451,6 @@ export class AdminBookService {
         );
     }
 
-    /**
-     * Add a new book
-     */
     addBook(bookData: any): Observable<UpdateResult> {
         return this.http.post<any>(`${this.apiUrl}/books`, bookData).pipe(
             map(response => {
@@ -706,17 +463,11 @@ export class AdminBookService {
         );
     }
 
-    /**
-     * Delete a book
-     */
     deleteBook(bookId: number): Observable<any> {
         return this.http.delete<any>(`${this.apiUrl}/books/${bookId}`);
     }
 }
 
-/**
- * API Service for User/Member Management (Admin)
- */
 @Injectable({
     providedIn: 'root'
 })
@@ -725,9 +476,6 @@ export class AdminUserService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get all users with pagination
-     */
     getAllUsers(pageRequest: PageRequest): Observable<PageResult<User>> {
         let params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -745,9 +493,6 @@ export class AdminUserService {
         );
     }
 
-    /**
-     * Search users by name
-     */
     searchUsers(name: string, pageRequest: PageRequest): Observable<PageResult<User>> {
         const params = new HttpParams()
             .set('name', name)
@@ -759,41 +504,25 @@ export class AdminUserService {
         );
     }
 
-    /**
-     * Delete user
-     */
     deleteUser(publicId: string): Observable<any> {
         return this.http.delete<any>(`${this.apiUrl}/${publicId}`);
     }
 
-    /**
-     * Add new member
-     */
     addUser(userData: UserCreateRequest): Observable<any> {
         return this.http.post<any>(this.apiUrl, userData);
     }
 
-    /**
-     * Update user role (Promote to Admin / Demote to User)
-     * role: 'ADMIN' or 'USER'
-     */
     updateUserRole(publicId: string, role: string): Observable<any> {
         const params = new HttpParams().set('role', role);
         return this.http.put<any>(`${this.apiUrl}/${publicId}/role`, null, { params });
     }
 
-    /**
-     * Toggle defaulter status
-     */
     toggleDefaulter(publicId: string, isDefaulter: boolean): Observable<any> {
         const params = new HttpParams().set('isDefaulter', isDefaulter.toString());
         return this.http.put<any>(`${this.apiUrl}/${publicId}/defaulter`, null, { params });
     }
 }
 
-/**
- * API Service for Book Donation Management (Admin)
- */
 @Injectable({
     providedIn: 'root'
 })
@@ -802,18 +531,12 @@ export class AdminDonationService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get pending donations
-     */
     getPendingDonations(): Observable<BookDonation[]> {
         return this.http.get<any>(this.apiUrl).pipe(
             map(response => response.data)
         );
     }
 
-    /**
-     * Get all donations (History)
-     */
     getAllDonations(pageRequest: PageRequest): Observable<PageResult<BookDonation>> {
         const params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -824,24 +547,15 @@ export class AdminDonationService {
         );
     }
 
-    /**
-     * Approve donation
-     */
     approveDonation(donationId: number, approvalDetail: DonationApprovalRequest): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/${donationId}/approve`, approvalDetail);
     }
 
-    /**
-     * Reject donation
-     */
     rejectDonation(donationId: number, adminNotes: string): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/${donationId}/reject`, adminNotes);
     }
 }
 
-/**
- * Filters for complaint search
- */
 export interface ComplaintFilters {
     searchTerm?: string;
     category?: string;
@@ -850,9 +564,6 @@ export interface ComplaintFilters {
     endDate?: string;
 }
 
-/**
- * API Service for Complaint Management (Admin)
- */
 @Injectable({
     providedIn: 'root'
 })
@@ -861,9 +572,6 @@ export class AdminComplaintService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get all complaints
-     */
     getAllComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
         let params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -882,9 +590,6 @@ export class AdminComplaintService {
         );
     }
 
-    /**
-     * Get escalated complaints
-     */
     getEscalatedComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
         let params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -903,9 +608,6 @@ export class AdminComplaintService {
         );
     }
 
-    /**
-     * Get assigned complaints (Staff)
-     */
     getAssignedComplaints(pageRequest: PageRequest): Observable<PageResult<Complaint>> {
         const params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -918,23 +620,14 @@ export class AdminComplaintService {
         );
     }
 
-    /**
-     * Resolve complaint
-     */
     resolveComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/${complaintId}/resolve`, action);
     }
 
-    /**
-     * Reject complaint
-     */
     rejectComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/${complaintId}/reject`, action);
     }
 
-    /**
-     * Get complaint details
-     */
     getComplaintDetails(complaintId: string): Observable<Complaint> {
         return this.http.get<any>(`${this.apiUrl}/${complaintId}`).pipe(
             map(response => response.data)
@@ -942,9 +635,6 @@ export class AdminComplaintService {
     }
 }
 
-/**
- * API Service for Admin Dashboard Statistics
- */
 @Injectable({
     providedIn: 'root'
 })
@@ -953,9 +643,6 @@ export class AdminDashboardService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get dashboard statistics
-     */
     getStats(): Observable<DashboardStats> {
         return this.http.get<any>(this.apiUrl).pipe(
             map(response => response.data)
@@ -963,9 +650,6 @@ export class AdminDashboardService {
     }
 }
 
-/**
- * Filters for borrowed books search
- */
 export interface BorrowedBooksFilters {
     memberName?: string;
     category?: string;
@@ -973,9 +657,6 @@ export interface BorrowedBooksFilters {
     endDate?: string;
 }
 
-/**
- * API Service for Admin Borrowed Books Management
- */
 @Injectable({
     providedIn: 'root'
 })
@@ -984,11 +665,6 @@ export class AdminBorrowedBooksService {
 
     constructor(private http: HttpClient) { }
 
-    /**
-     * Get all borrowed books with pagination and filters
-     * Note: This endpoint may need to be created in the backend
-     * For now, we'll use a workaround by calling the borrow service
-     */
     getAllBorrowedBooks(filters: BorrowedBooksFilters, pageRequest: PageRequest): Observable<PageResult<AdminBorrowedBook>> {
         let params = new HttpParams()
             .set('page', pageRequest.page.toString())
@@ -999,12 +675,8 @@ export class AdminBorrowedBooksService {
         if (filters.startDate) params = params.set('startDate', filters.startDate);
         if (filters.endDate) params = params.set('endDate', filters.endDate);
 
-        // If backend endpoint doesn't exist, we'll need to create it
-        // For now, using a placeholder that will need backend implementation
         return this.http.get<any>(this.apiUrl, { params }).pipe(
             map(response => response.data || { content: [], totalElements: 0, totalPages: 0, size: pageRequest.size, number: pageRequest.page, first: pageRequest.page === 0, last: false, empty: true })
         );
     }
 }
-=======
->>>>>>> 8b2c74adcf3aa86d665e8b80c673e8113ba88fa4
