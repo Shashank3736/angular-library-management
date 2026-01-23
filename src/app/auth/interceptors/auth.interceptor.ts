@@ -2,6 +2,7 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 const AUTH_TOKEN_KEY = 'auth_token';
 
@@ -18,16 +19,21 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/signup');
 
     if (!isAuthEndpoint) {
-        // Get token from localStorage
-        const token = localStorage.getItem(AUTH_TOKEN_KEY);
+        // Only add token to internal requests (relative URLs) or requests to our API base URL
+        const isApiRequest = req.url.startsWith('/') || req.url.startsWith(environment.apiBaseUrl);
 
-        if (token) {
-            // Clone request and add authorization header
-            req = req.clone({
-                setHeaders: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
+        if (isApiRequest) {
+            // Get token from localStorage
+            const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+            if (token) {
+                // Clone request and add authorization header
+                req = req.clone({
+                    setHeaders: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+            }
         }
     }
 
