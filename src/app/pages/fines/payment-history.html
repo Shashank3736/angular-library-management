@@ -56,16 +56,12 @@
 
             <div class="card-body">
                 <div class="detail-row">
-                    <span class="label">Transaction ID:</span>
-                    <span class="value">{{ payment.transactionId }}</span>
-                </div>
-                <div class="detail-row">
                     <span class="label">Payment Method:</span>
                     <span class="value">{{ getPaymentMethodName(payment.paymentMethod) }}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="label">Books Paid:</span>
-                    <span class="value">{{ payment.fineIds.length }} {{ payment.fineIds.length === 1 ? 'book' : 'books'
+                    <span class="label">Fines Paid:</span>
+                    <span class="value">{{ payment.fineCount }} {{ payment.fineCount === 1 ? 'fine' : 'fines'
                         }}</span>
                 </div>
             </div>

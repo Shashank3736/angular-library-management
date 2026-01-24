@@ -16,10 +16,13 @@ export interface ApiResponse<T> {
 export interface ApiFine {
     id: number;
     amount: number;
-    reason: string;
+    reason?: string;
     paid: boolean;
     createdAt: string;
     paidAt?: string;
+    bookTitle?: string;
+    issuedDate?: string;
+    dueDate?: string;
 }
 
 /**
@@ -27,7 +30,20 @@ export interface ApiFine {
  */
 export enum PaymentMethod {
     CARD = 'CARD',
-    UPI = 'UPI'
+    UPI = 'UPI',
+    ONLINE = 'ONLINE'
+}
+
+/**
+ * Payment record from backend API
+ */
+export interface ApiPaymentRecord {
+    paymentId: string;
+    receiptNumber: string;
+    paymentDate: string;
+    paymentMethod: string;
+    totalAmount: number;
+    fineCount: number;
 }
 
 /**

@@ -19,7 +19,11 @@ export class Fines implements OnInit {
     private readonly router = inject(Router);
 
     // Signals for reactive state management
-    fines = signal<ApiFine[]>([]);
+    fines = signal<ApiFine[]>([]); // Stores all fines (paid and unpaid)
+
+    // Computed signals for filtered lists
+    unpaidFines = computed(() => this.fines().filter(f => !f.paid));
+    paidFines = computed(() => this.fines().filter(f => f.paid));
     isLoading = signal<boolean>(true);
     isProcessingPayment = signal<boolean>(false);
     selectedPaymentMethod = signal<PaymentMethod>(PaymentMethod.CARD);
@@ -41,10 +45,11 @@ export class Fines implements OnInit {
 
     // Computed values
     totalFineAmount = computed(() => {
-        return this.fines().reduce((sum, fine) => sum + fine.amount, 0);
+        return this.unpaidFines().reduce((sum, fine) => sum + fine.amount, 0);
     });
 
-    hasFines = computed(() => this.fines().length > 0);
+    hasUnpaidFines = computed(() => this.unpaidFines().length > 0);
+    hasPaidFines = computed(() => this.paidFines().length > 0);
 
     // Check if payment form is valid
     isPaymentFormValid = computed(() => {
@@ -85,7 +90,7 @@ export class Fines implements OnInit {
         this.isLoading.set(true);
         this.errorMessage.set('');
 
-        this.fineService.getUnpaidFines().subscribe({
+        this.fineService.getMyFines().subscribe({
             next: (fines) => {
                 this.fines.set(fines);
                 this.isLoading.set(false);
@@ -198,7 +203,7 @@ export class Fines implements OnInit {
             return;
         }
 
-        if (!this.hasFines()) {
+        if (!this.hasUnpaidFines()) {
             return;
         }
 
@@ -211,8 +216,8 @@ export class Fines implements OnInit {
         this.errorMessage.set('');
         this.successMessage.set('');
 
-        // Call backend API to pay all fines
-        this.fineService.payAllFines(this.fines()).subscribe({
+        // Call backend API to pay all unpaid fines
+        this.fineService.payAllFines(this.unpaidFines()).subscribe({
             next: (result) => {
                 this.isProcessingPayment.set(false);
 

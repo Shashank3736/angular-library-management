@@ -1,8 +1,12 @@
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Fine, FineStatus, OverdueBook, PaymentMethod, PaymentRecord, PaymentReceipt, PaymentResult } from './models';
+import { delay, map } from 'rxjs/operators';
+import { ApiPaymentRecord, ApiResponse, Fine, FineStatus, OverdueBook, PaymentMethod, PaymentRecord, PaymentReceipt, PaymentResult } from './models';
 import { BookApiService } from '../books/api';
 import { AvailabilityStatus } from '../books/models';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../auth/auth.service';
 
 const FINE_PER_DAY = 5; // ₹5 per day
 const BORROWING_PERIOD_DAYS = 14; // 14 days borrowing period
