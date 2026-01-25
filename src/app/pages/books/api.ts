@@ -77,7 +77,8 @@ export class BookApiService {
      */
     getAllBooks(): Observable<Book[]> {
         // Fetch with large page size to get all books
-        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number }>>(this.baseUrl).pipe(
+        const params = new HttpParams().set('page', '0').set('size', '1000');
+        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number }>>(this.baseUrl, { params }).pipe(
             map(response => this.parsePagedResponse(response)),
             catchError(error => {
                 console.error('Error fetching books:', error);
@@ -87,42 +88,62 @@ export class BookApiService {
     }
 
     /**
-     * Filter books client-side by search query (searches both title and author)
-     * @param books - Array of books to filter
-     * @param query - Search keyword
-     * @returns Filtered array of books matching the query
-     */
-    private filterBooksByQuery(books: Book[], query: string): Book[] {
-        if (!query.trim()) {
-            return books;
-        }
-        const lowerQuery = query.toLowerCase().trim();
-        return books.filter(book =>
-            book.title.toLowerCase().includes(lowerQuery) ||
-            book.author.toLowerCase().includes(lowerQuery) ||
-            book.category.toLowerCase().includes(lowerQuery) ||
-            book.bookId.toLowerCase().includes(lowerQuery)
-        );
-    }
-
-    /**
-     * Search books based on provided filters with client-side filtering and pagination
-     * Fetches all books from API and filters them on the frontend
-     * @param filters - Search criteria (currently just query)
-     * @param pageRequest - Pagination parameters (handled client-side)
+     * Search books based on provided filters using server-side pagination
+     * @param filters - Search criteria
+     * @param pageRequest - Pagination parameters
      * @returns Observable of paginated result of filtered books
      */
     searchBooks(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        return this.getAllBooks().pipe(
-            map(books => {
-                // Apply client-side filtering if query is provided
-                const filteredBooks = filters.query?.trim()
-                    ? this.filterBooksByQuery(books, filters.query.trim())
-                    : books;
-                return this.paginateClientSide(filteredBooks, pageRequest);
+        let params = new HttpParams()
+            .set('page', (pageRequest?.page || 0).toString())
+            .set('size', (pageRequest?.size || 10).toString());
+
+        if (filters.query?.trim()) {
+            params = params.set('query', filters.query.trim());
+        }
+
+        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number; first: boolean; last: boolean }>>(this.baseUrl, { params }).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    const data = response.data;
+                    return {
+                        content: (data.content || []).map(mapApiBookToBook),
+                        totalElements: data.totalElements,
+                        totalPages: data.totalPages,
+                        size: data.size,
+                        number: data.page,
+                        first: data.first,
+                        last: data.last,
+                        empty: !data.content || data.content.length === 0
+                    };
+                }
+                return {
+                    content: [],
+                    totalElements: 0,
+                    totalPages: 0,
+                    size: pageRequest?.size || 10,
+                    number: pageRequest?.page || 0,
+                    first: true,
+                    last: true,
+                    empty: true
+                };
+            }),
+            catchError(error => {
+                console.error('Error searching books:', error);
+                return of({
+                    content: [],
+                    totalElements: 0,
+                    totalPages: 0,
+                    size: pageRequest?.size || 10,
+                    number: pageRequest?.page || 0,
+                    first: true,
+                    last: true,
+                    empty: true
+                });
             })
         );
     }
+
 
     /**
      * Get a single book by public ID
@@ -141,7 +162,7 @@ export class BookApiService {
     }
 
     /**
-     * Client-side pagination of results
+     * Client-side pagination helper (deprecated for main search, kept for admin compatibility)
      * @param items - Array of items to paginate
      * @param pageRequest - Pagination parameters
      * @returns PageResult containing the slice of items and metadata
@@ -152,6 +173,8 @@ export class BookApiService {
         const totalElements = items.length;
         const totalPages = Math.ceil(totalElements / size);
 
+        // If generic T is Book, simply slice. Admin helper might use this.
+        // For server-side search, this is no longer used by searchBooks
         const startIndex = page * size;
         const endIndex = Math.min(startIndex + size, totalElements);
         const content = items.slice(startIndex, endIndex);

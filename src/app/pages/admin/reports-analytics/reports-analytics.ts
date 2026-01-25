@@ -1,12 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { AdminDashboardService } from '../../books/api';
 import { DashboardStats } from '../../books/models';
 
 @Component({
     selector: 'app-reports-analytics',
-    imports: [CommonModule, RouterLink],
+    imports: [CommonModule],
     templateUrl: './reports-analytics.html',
     styleUrl: './reports-analytics.css',
 })

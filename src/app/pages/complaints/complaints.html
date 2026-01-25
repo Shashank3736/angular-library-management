@@ -8,18 +8,8 @@
   <!-- Actions -->
   <div class="actions-section" *ngIf="!showForm">
     <button class="btn btn-primary" (click)="openForm()">
-      <svg
-        class="btn-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
+      <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
       </svg>
@@ -35,23 +25,16 @@
         <!-- Category -->
         <div class="form-group">
           <label for="category" class="form-label">Complaint Category</label>
-          <select
-            id="category"
-            formControlName="category"
-            class="form-select"
-            [class.error-border]="
+          <select id="category" formControlName="category" class="form-select" [class.error-border]="
               complaintForm.get('category')?.touched && complaintForm.get('category')?.invalid
-            "
-          >
+            ">
             <option value="">Select Category</option>
             <option *ngFor="let cat of categories" [value]="cat">
               {{ getCategoryDisplayName(cat) }}
             </option>
           </select>
-          <div
-            class="error-message"
-            *ngIf="complaintForm.get('category')?.touched && complaintForm.get('category')?.errors?.['required']"
-          >
+          <div class="error-message"
+            *ngIf="complaintForm.get('category')?.touched && complaintForm.get('category')?.errors?.['required']">
             Complaint Category is required.
           </div>
         </div>
@@ -59,23 +42,13 @@
         <!-- Subject -->
         <div class="form-group full-width">
           <label for="subject" class="form-label">Complaint Subject</label>
-          <input
-            type="text"
-            id="subject"
-            formControlName="subject"
-            class="form-input"
-            [class.error-border]="
+          <input type="text" id="subject" formControlName="subject" class="form-input" [class.error-border]="
               complaintForm.get('subject')?.touched && complaintForm.get('subject')?.invalid
-            "
-            placeholder="10–100 characters"
-          />
+            " placeholder="10–100 characters" />
           <div class="error-message" *ngIf="complaintForm.get('subject')?.touched">
-            <span *ngIf="complaintForm.get('subject')?.errors?.['required']"
-              >Please fill in all required fields.</span
-            >
+            <span *ngIf="complaintForm.get('subject')?.errors?.['required']">Please fill in all required fields.</span>
             <span
-              *ngIf="complaintForm.get('subject')?.errors?.['minlength'] || complaintForm.get('subject')?.errors?.['maxlength']"
-            >
+              *ngIf="complaintForm.get('subject')?.errors?.['minlength'] || complaintForm.get('subject')?.errors?.['maxlength']">
               Please provide more details to help us resolve your issue.
             </span>
           </div>
@@ -84,22 +57,14 @@
         <!-- Description -->
         <div class="form-group full-width">
           <label for="description" class="form-label">Complaint Description</label>
-          <textarea
-            id="description"
-            formControlName="description"
-            class="form-textarea"
-            [class.error-border]="
+          <textarea id="description" formControlName="description" class="form-textarea" [class.error-border]="
               complaintForm.get('description')?.touched && complaintForm.get('description')?.invalid
-            "
-            placeholder="20–500 characters"
-          ></textarea>
+            " placeholder="20–500 characters"></textarea>
           <div class="error-message" *ngIf="complaintForm.get('description')?.touched">
-            <span *ngIf="complaintForm.get('description')?.errors?.['required']"
-              >Please fill in all required fields.</span
-            >
+            <span *ngIf="complaintForm.get('description')?.errors?.['required']">Please fill in all required
+              fields.</span>
             <span
-              *ngIf="complaintForm.get('description')?.errors?.['minlength'] || complaintForm.get('description')?.errors?.['maxlength']"
-            >
+              *ngIf="complaintForm.get('description')?.errors?.['minlength'] || complaintForm.get('description')?.errors?.['maxlength']">
               Please provide more details to help us resolve your issue.
             </span>
           </div>
@@ -109,28 +74,14 @@
       <div class="form-actions">
         <button type="button" (click)="closeForm()" class="btn btn-secondary">Cancel</button>
         <button type="button" (click)="onReset()" class="btn btn-reset">
-          <svg
-            class="btn-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
           Reset
         </button>
-        <button
-          type="submit"
-          [disabled]="complaintForm.invalid || isSubmitting"
-          class="btn btn-primary"
-        >
+        <button type="submit" [disabled]="complaintForm.invalid || isSubmitting" class="btn btn-primary">
           <span *ngIf="!isSubmitting">Submit Complaint</span>
           <span *ngIf="isSubmitting">Submitting...</span>
         </button>
@@ -149,18 +100,8 @@
     </div>
 
     <div *ngIf="!isLoading && complaints.length === 0" class="empty-state">
-      <svg
-        class="empty-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="64"
-        height="64"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="8" x2="12" y2="12"></line>
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -172,7 +113,7 @@
     <div class="complaints-grid" *ngIf="!isLoading && complaints.length > 0">
       <div class="complaint-card" *ngFor="let complaint of complaints">
         <div class="card-header">
-          <span class="complaint-id">#{{ complaint.id }}</span>
+          <span class="complaint-id">#{{ complaint.complaintId }}</span>
           <span class="status-badge" [ngClass]="'status-' + complaint.status.toLowerCase()">
             <span class="badge-dot"></span>
             {{ getStatusDisplayName(complaint.status) }}
@@ -182,18 +123,8 @@
         <div class="card-content">
           <h3 class="card-title">{{ complaint.subject }}</h3>
           <p class="card-category">
-            <svg
-              class="icon"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
@@ -204,57 +135,25 @@
           </div>
           <div class="card-meta">
             <span class="meta-item">
-              <svg
-                class="icon"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
-              {{ complaint.membershipId }}
+              {{ complaint.complainantName }}
             </span>
-            <span class="meta-item">
-              <svg
-                *ngIf="complaint.contactPreference === 'PHONE'"
-                class="icon"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
+            <span class="meta-item" *ngIf="complaint.contactPreference">
+              <svg *ngIf="complaint.contactPreference === 'PHONE'" class="icon" xmlns="http://www.w3.org/2000/svg"
+                width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path
-                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                ></path>
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                </path>
               </svg>
-              <svg
-                *ngIf="complaint.contactPreference === 'EMAIL'"
-                class="icon"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-                ></path>
+              <svg *ngIf="complaint.contactPreference === 'EMAIL'" class="icon" xmlns="http://www.w3.org/2000/svg"
+                width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
               {{ complaint.contactPreference }}
@@ -279,17 +178,8 @@
       </div>
       <div class="modal-body">
         <div class="modal-icon success-icon">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
@@ -309,17 +199,8 @@
       </div>
       <div class="modal-body">
         <div class="modal-icon error-icon">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>

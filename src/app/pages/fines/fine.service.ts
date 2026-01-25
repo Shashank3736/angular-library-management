@@ -46,7 +46,7 @@ export class FineService {
      */
     getUnpaidFines(): Observable<ApiFine[]> {
         return this.http.get<ApiResponse<ApiFine[]>>(
-            `${this.baseUrl}/unpaid`,
+            `${this.baseUrl}`,
             { headers: this.getHeaders() }
         ).pipe(
             map(response => response.data || [])

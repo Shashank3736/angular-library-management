@@ -1,4 +1,4 @@
-export type ComplaintStatus = 'OPEN' | 'RESOLVED' | 'CLOSED';
+export type ComplaintStatus = 'OPEN' | 'ASSIGNED' | 'RESOLVED' | 'CLOSED';
 
 export enum ComplaintCategory {
     /** Issues related to book condition or quality */
@@ -29,14 +29,28 @@ export enum ComplaintCategory {
 export type ContactPreference = 'PHONE' | 'EMAIL';
 
 export interface Complaint {
-    id: string;
-    category: ComplaintCategory;
-    membershipId: string;
-    subject: string; // API uses 'subject' instead of 'title'
+    complaintId: string;
+    subject: string;
     description: string;
-    contactPreference: ContactPreference;
+    category: ComplaintCategory;
     status: ComplaintStatus;
-    createdAt: string; // ISO Date string
+    complainantName: string;
+    assignedStaffName?: string;
+    secondStaffName?: string;
+    adminName?: string;
+    staffResponse?: string;
+    secondStaffResponse?: string;
+    adminResponse?: string;
+    resolutionNotes?: string;
+    rejectionReason?: string;
+    createdAt: string;
+    assignedAt?: string;
+    resolvedAt?: string;
+    updatedAt: string;
+    // Optional fields that might not be in the new response but kept for compatibility if needed, 
+    // or marked optional as they are missing in the provided JSON
+    membershipId?: string;
+    contactPreference?: ContactPreference;
 }
 
 export interface CreateComplaintRequest {
@@ -105,6 +119,7 @@ export const CATEGORY_DISPLAY_NAMES: Record<ComplaintCategory, string> = {
 // Display mapping for statuses (for UI display)
 export const STATUS_DISPLAY_NAMES: Record<ComplaintStatus, string> = {
     'OPEN': 'Open',
+    'ASSIGNED': 'Assigned',
     'RESOLVED': 'Resolved',
     'CLOSED': 'Closed'
 };

@@ -31,7 +31,8 @@ export interface ApiBook {
     totalCopies: number;
     totalAvailableCopies?: number; // Available from admin/books endpoint
     description?: string;
-    authors: ApiAuthor[];
+    authors?: ApiAuthor[]; // Made optional as backend might send flattened author
+    author?: string; // Flattened author name from backend
 }
 
 /**
@@ -368,7 +369,10 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
     try {
         // Safely extract author names, avoiding circular references
         let authorName = 'Unknown Author';
-        if (apiBook.authors && Array.isArray(apiBook.authors) && apiBook.authors.length > 0) {
+
+        if (apiBook.author) {
+            authorName = apiBook.author;
+        } else if (apiBook.authors && Array.isArray(apiBook.authors) && apiBook.authors.length > 0) {
             const authorNames = apiBook.authors
                 .filter(a => a && typeof a.name === 'string')
                 .map(a => a.name);

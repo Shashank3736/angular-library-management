@@ -5,13 +5,23 @@ export interface Donation {
     bookTitle: string;
     author: string;
     quantityOffered: number;
+    quantityApproved: number;
     status: DonationStatus;
-    submittedAt: string; // ISO Date string
+    adminNotes: string | null;
+    createdAt: string;
+    processedAt: string | null;
 }
 
 export interface CreateDonationRequest {
     bookTitle: string;
     author: string;
     quantityOffered: number;
+}
+
+export interface DonationResponse {
+    status: string;
+    message: string;
+    data: Donation[];
+    timestamp: string;
 }
 

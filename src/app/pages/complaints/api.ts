@@ -24,6 +24,8 @@ interface PageResponse<T> {
     size: number;
     totalElements: number;
     totalPages: number;
+    first: boolean;
+    last: boolean;
 }
 
 /**
@@ -444,24 +446,27 @@ export class ComplaintsApiService {
 export class ComplaintsMockService {
     private static MOCK_COMPLAINTS: Complaint[] = [
         {
-            id: 'CMP-001',
+            complaintId: 'CMP-001',
             category: ComplaintCategory.STAFF_BEHAVIOR,
-            membershipId: 'MEM123',
+            // membershipId removed or optional, adding complainantName
+            complainantName: 'Test User',
             subject: 'Slow service at counter',
             description: 'I had to wait for 20 minutes to return a book.',
             contactPreference: 'EMAIL',
             status: 'OPEN',
-            createdAt: new Date(Date.now() - 86400000).toISOString()
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 86400000).toISOString()
         },
         {
-            id: 'CMP-002',
+            complaintId: 'CMP-002',
             category: ComplaintCategory.BOOK_DAMAGE,
-            membershipId: 'MEM456',
+            complainantName: 'Another User',
             subject: 'Torn pages in Harry Potter',
             description: 'The copy of Harry Potter has torn pages in chapter 3.',
             contactPreference: 'PHONE',
             status: 'RESOLVED',
-            createdAt: new Date(Date.now() - 172800000).toISOString()
+            createdAt: new Date(Date.now() - 172800000).toISOString(),
+            updatedAt: new Date(Date.now() - 172800000).toISOString()
         }
     ];
 
@@ -471,21 +476,22 @@ export class ComplaintsMockService {
 
     static createComplaint(request: CreateComplaintRequest): Observable<Complaint> {
         const newComplaint: Complaint = {
-            id: `CMP-${Date.now()}`,
+            complaintId: `CMP-${Date.now()}`,
             subject: request.subject,
             description: request.description,
             category: request.category,
-            membershipId: 'MEM-USER', // Mock membership ID
+            complainantName: 'Current User', // Mock complainant name
             contactPreference: 'EMAIL', // Mock contact preference
             status: 'OPEN',
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
         };
         this.MOCK_COMPLAINTS.unshift(newComplaint);
         return of(newComplaint).pipe(tap(() => console.log('MOCK: createComplaint emitted')));
     }
 
     static updateComplaint(id: string, request: UpdateComplaintRequest): Observable<Complaint> {
-        const index = this.MOCK_COMPLAINTS.findIndex(c => c.id === id);
+        const index = this.MOCK_COMPLAINTS.findIndex(c => c.complaintId === id);
         if (index === -1) {
             throw new Error('Complaint not found');
         }
@@ -499,17 +505,17 @@ export class ComplaintsMockService {
     }
 
     static getComplaintById(id: string): Observable<Complaint | undefined> {
-        const complaint = this.MOCK_COMPLAINTS.find(c => c.id === id);
+        const complaint = this.MOCK_COMPLAINTS.find(c => c.complaintId === id);
         return of(complaint).pipe(tap(() => console.log('MOCK: getComplaintById emitted')));
     }
 
     static trackComplaint(id: string): Observable<ComplaintTrackingInfo | undefined> {
-        const complaint = this.MOCK_COMPLAINTS.find(c => c.id === id);
+        const complaint = this.MOCK_COMPLAINTS.find(c => c.complaintId === id);
         if (!complaint) {
             return of(undefined);
         }
         return of({
-            id: complaint.id,
+            id: complaint.complaintId,
             status: complaint.status,
             currentStage: complaint.status === 'OPEN' ? 'In Progress' : 'Completed',
             estimatedResolutionDate: complaint.status === 'OPEN' ? new Date(Date.now() + 86400000 * 3).toISOString() : undefined,

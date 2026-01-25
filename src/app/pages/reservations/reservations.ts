@@ -31,13 +31,12 @@ export class Reservations implements OnInit {
         this.bookApiService.getUserBorrowedBooksRaw().subscribe({
             next: (borrowedBooks) => {
                 this.currentlyBorrowed = borrowedBooks
-                    .filter(record => record.status !== 'BORROWED')
                     .map(record => ({
                         bookId: record.book?.publicId || '',
                         borrowedDate: record.borrowedDate || record.issueDate,
                         dueDate: record.dueDate,
                         returnedDate: record.returnDate || undefined,
-                        book: this.createBookFromApiRecord(record)
+                        book: mapApiBookToBook(record.book)
                     }));
                 this.isLoading = false;
             },
@@ -58,7 +57,7 @@ export class Reservations implements OnInit {
                         borrowedDate: record.borrowedDate || record.issueDate,
                         dueDate: record.dueDate,
                         returnedDate: record.returnDate || undefined,
-                        book: this.createBookFromApiRecord(record)
+                        book: mapApiBookToBook(record.book)
                     }));
             },
             error: (error) => {
@@ -66,28 +65,6 @@ export class Reservations implements OnInit {
                 this.borrowingHistory = [];
             }
         });
-    }
-
-    private createBookFromApiRecord(record: ApiBorrowRecord): Book {
-        const apiBook = record.book;
-        return {
-            id: apiBook.id,
-            publicId: apiBook.publicId,
-            bookId: apiBook.publicId,
-            bookTitle: apiBook.bookTitle || 'Unknown Book',
-            title: apiBook.bookTitle || 'Unknown Book',
-            author: apiBook.authors && apiBook.authors.length > 0
-                ? apiBook.authors.map(a => a.name).join(', ')
-                : 'Unknown Author',
-            authors: apiBook.authors,
-            category: apiBook.category || 'Unknown',
-            description: apiBook.description || '',
-            totalCopies: apiBook.totalCopies || 0,
-            coverUrl: apiBook.coverUrl,
-            coverImage: apiBook.coverUrl,
-            availabilityStatus: AvailabilityStatus.AVAILABLE,
-            totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0
-        };
     }
 
 }

@@ -1,8 +1,9 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FineApiService } from './api';
-import { PaymentReceipt, PaymentMethod } from './models';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ApiResponse, PaymentMethod, PaymentReceipt } from './models';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../auth/auth.service';
 
 @Component({
@@ -16,6 +17,7 @@ export class PaymentReceiptComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly authService = inject(AuthService);
+    private readonly http = inject(HttpClient);
 
     receipt = signal<PaymentReceipt | null>(null);
     isLoading = signal<boolean>(true);
@@ -35,19 +37,30 @@ export class PaymentReceiptComponent implements OnInit {
     }
 
     /**
+     * Get HTTP headers with authorization token
+     */
+    private getHeaders(): HttpHeaders {
+        const token = this.authService.getToken();
+        return new HttpHeaders({
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        });
+    }
+
+    /**
      * Load receipt from API
      */
     private loadReceipt(paymentId: string) {
         this.isLoading.set(true);
         this.errorMessage.set('');
 
-        const user = this.authService.currentUser();
-        const mobileNumber = user ? `${user.countryCode} ${user.mobileNumber}` : '';
-
-        FineApiService.generateReceipt(paymentId, mobileNumber).subscribe({
-            next: (receipt) => {
-                if (receipt) {
-                    this.receipt.set(receipt);
+        this.http.get<ApiResponse<PaymentReceipt>>(
+            `${environment.apiBaseUrl}/payment-history/${paymentId}`,
+            { headers: this.getHeaders() }
+        ).subscribe({
+            next: (response) => {
+                if (response.data) {
+                    this.receipt.set(response.data);
                 } else {
                     this.errorMessage.set('Receipt not found.');
                 }

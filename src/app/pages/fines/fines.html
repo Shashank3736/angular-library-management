@@ -38,41 +38,42 @@
     }
 
     <!-- Empty State -->
-    @if (!isLoading() && !hasFines()) {
+    @if (!isLoading() && !hasUnpaidFines() && !hasPaidFines()) {
     <div class="empty-state">
         <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="1.5">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
-        <h2>No Pending Fines</h2>
-        <p>You don't have any unpaid fines. Great job!</p>
+        <h2>No Fines</h2>
+        <p>You don't have any fines history. Great job!</p>
         <button class="btn-primary" (click)="goToBooks()">Browse Books</button>
     </div>
     }
 
     <!-- Fines List -->
-    @if (!isLoading() && hasFines()) {
+    @if (!isLoading() && (hasUnpaidFines() || hasPaidFines())) {
     <div class="content">
         <!-- Fines Table -->
         <div class="books-section">
-            <h2>Unpaid Fines ({{ fines().length }})</h2>
+            @if (hasUnpaidFines()) {
+            <h2>Unpaid Fines ({{ unpaidFines().length }})</h2>
 
             <div class="books-table">
                 <div class="table-header">
                     <div class="col-id">Fine ID</div>
-                    <div class="col-reason">Reason</div>
+                    <div class="col-reason">Book / Reason</div>
                     <div class="col-dates">Created</div>
                     <div class="col-fine">Amount</div>
                 </div>
 
-                @for (fine of fines(); track fine.id) {
+                @for (fine of unpaidFines(); track fine.id) {
                 <div class="table-row">
                     <div class="col-id">
                         <span class="fine-id">#{{ fine.id }}</span>
                     </div>
                     <div class="col-reason">
-                        <span class="reason-text">{{ fine.reason }}</span>
+                        <span class="reason-text">{{ fine.bookTitle || fine.reason }}</span>
                     </div>
                     <div class="col-dates">
                         <span class="date">{{ fine.createdAt | date: 'MMM d, y' }}</span>
@@ -83,16 +84,48 @@
                 </div>
                 }
             </div>
+            }
+
+            @if (hasPaidFines()) {
+            <h2 [style.margin-top.rem]="hasUnpaidFines() ? 3 : 0">Past Fines ({{ paidFines().length }})</h2>
+
+            <div class="books-table">
+                <div class="table-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="col-id">Fine ID</div>
+                    <div class="col-reason">Book / Reason</div>
+                    <div class="col-dates">Paid On</div>
+                    <div class="col-fine">Amount</div>
+                </div>
+
+                @for (fine of paidFines(); track fine.id) {
+                <div class="table-row">
+                    <div class="col-id">
+                        <span class="fine-id" style="color: #059669;">#{{ fine.id }}</span>
+                    </div>
+                    <div class="col-reason">
+                        <span class="reason-text">{{ fine.bookTitle || fine.reason }}</span>
+                    </div>
+                    <div class="col-dates">
+                        <span class="date">{{ fine.paidAt ? (fine.paidAt | date: 'MMM d, y') : '-' }}</span>
+                    </div>
+                    <div class="col-fine">
+                        <span class="fine-amount" style="color: #059669;">{{ formatCurrency(fine.amount) }}</span>
+                    </div>
+                </div>
+                }
+            </div>
+            }
         </div>
 
-        <!-- Payment Section -->
+        <!-- Payment Section (Only if unpaid fines exist) -->
+        @if (hasUnpaidFines()) {
         <div class="payment-section">
             <div class="payment-card">
                 <h2>Payment Summary</h2>
 
                 <div class="summary-row">
                     <span>Total Fines:</span>
-                    <strong>{{ fines().length }}</strong>
+                    <strong>{{ unpaidFines().length }}</strong>
                 </div>
 
                 <div class="summary-row total">
@@ -223,7 +256,8 @@
                     <span>Partial payments are not allowed. You must pay all fines to continue borrowing.</span>
                 </div>
 
-                <button class="btn-pay" [disabled]="!hasFines() || isProcessingPayment()" (click)="processPayment()">
+                <button class="btn-pay" [disabled]="!hasUnpaidFines() || isProcessingPayment()"
+                    (click)="processPayment()">
                     @if (isProcessingPayment()) {
                     <span class="btn-spinner"></span>
                     <span>Processing Payment...</span>
@@ -233,6 +267,20 @@
                 </button>
             </div>
         </div>
+
+        } @else {
+        <div class="payment-section">
+            <div class="payment-card" style="text-align: center; padding: 3rem 1rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                    stroke="#10b981" stroke-width="2" style="margin-bottom: 1rem;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <h3>All caught up!</h3>
+                <p style="color: #666;">No unpaid fines.</p>
+            </div>
+        </div>
+        }
     </div>
     }
 </div>

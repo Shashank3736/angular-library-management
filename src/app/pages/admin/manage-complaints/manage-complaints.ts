@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Complaint, ComplaintStatus, PageRequest, ComplaintActionRequest } from '../../books/models';
 import { AdminComplaintService, ComplaintFilters } from '../../books/api';
 import { AuthService } from '../../../auth/auth.service';
@@ -15,7 +14,7 @@ interface ModalState {
 
 @Component({
     selector: 'app-manage-complaints',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './manage-complaints.html',
     styleUrl: './manage-complaints.css',
 })
