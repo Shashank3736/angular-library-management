@@ -29,6 +29,7 @@ export interface ApiBook {
     category: string;
     coverUrl?: string;
     totalCopies: number;
+    totalAvailableCopies?: number; // Available from admin/books endpoint
     description?: string;
     authors: ApiAuthor[];
 }
@@ -63,6 +64,7 @@ export interface Book {
     totalCopies: number;
     availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string;
+    totalAvailableCopies: number;
 }
 
 /**
@@ -390,7 +392,8 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             coverImage: apiBook.coverUrl,
             availabilityStatus: (apiBook.totalCopies || 0) > 0
                 ? AvailabilityStatus.AVAILABLE
-                : AvailabilityStatus.UNAVAILABLE
+                : AvailabilityStatus.UNAVAILABLE,
+            totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0
         };
     } catch (error) {
         console.error('Error mapping API book to frontend model:', error, apiBook);
@@ -405,7 +408,8 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             category: 'UNCATEGORIZED',
             description: '',
             totalCopies: 0,
-            availabilityStatus: AvailabilityStatus.UNAVAILABLE
+            availabilityStatus: AvailabilityStatus.UNAVAILABLE,
+            totalAvailableCopies: 0
         };
     }
 }

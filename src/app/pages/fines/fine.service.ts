@@ -14,7 +14,7 @@ import { AuthService } from '../../auth/auth.service';
 export class FineService {
     private readonly http = inject(HttpClient);
     private readonly authService = inject(AuthService);
-    private readonly baseUrl = `${environment.apiBaseUrl}/api/v1/fines`;
+    private readonly baseUrl = `${environment.apiBaseUrl}/fines`;
 
     /**
      * Get HTTP headers with authorization token

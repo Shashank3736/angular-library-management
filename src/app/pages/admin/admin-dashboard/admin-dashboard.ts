@@ -43,7 +43,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
         return [
             {
-                title: 'Active Loans',
+                title: 'Books Borrowed',
                 value: data.activeLoans.toLocaleString(),
                 description: 'Total currently out',
                 icon: '📚',

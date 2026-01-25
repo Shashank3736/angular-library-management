@@ -85,7 +85,8 @@ export class Reservations implements OnInit {
             totalCopies: apiBook.totalCopies || 0,
             coverUrl: apiBook.coverUrl,
             coverImage: apiBook.coverUrl,
-            availabilityStatus: AvailabilityStatus.AVAILABLE
+            availabilityStatus: AvailabilityStatus.AVAILABLE,
+            totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0
         };
     }
 

@@ -419,7 +419,8 @@ export class AdminBookApiService {
                 category: updateData.category,
                 description: updateData.description,
                 totalCopies: 5,
-                availabilityStatus: AvailabilityStatus.AVAILABLE
+                availabilityStatus: AvailabilityStatus.AVAILABLE,
+                totalAvailableCopies: 5
             }
         });
     }
