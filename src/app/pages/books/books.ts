@@ -438,7 +438,7 @@ export class Books implements OnInit, OnDestroy {
       case AvailabilityStatus.BORROWED:
         return 'Borrowed';
       case AvailabilityStatus.UNAVAILABLE:
-        return 'Unavailable';
+        return 'Not Available';
       default:
         return '';
     }

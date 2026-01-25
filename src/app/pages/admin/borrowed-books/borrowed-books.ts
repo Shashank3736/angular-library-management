@@ -49,6 +49,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         this.filterForm = this.fb.group({
             memberName: [''],
             category: [''],
+            status: [''],
             startDate: [''],
             endDate: ['']
         });
@@ -76,6 +77,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         return {
             memberName: formValue.memberName?.trim() || undefined,
             category: formValue.category?.trim() || undefined,
+            status: formValue.status?.trim() || undefined,
             startDate: formValue.startDate || undefined,
             endDate: formValue.endDate || undefined
         };
@@ -106,6 +108,27 @@ export class BorrowedBooks implements OnInit, OnDestroy {
                 this.totalPages = 0;
                 this.isLoading = false;
                 this.cdr.markForCheck();
+            }
+        });
+    }
+
+    approveReturn(recordId: number) {
+        if (!confirm('Are you sure you want to approve this return?')) return;
+
+        this.isLoading = true;
+        this.cdr.markForCheck();
+
+        this.borrowedBooksService.approveReturn(recordId).subscribe({
+            next: () => {
+                this.isLoading = false;
+                this.loadBorrowedBooks(this.getFiltersFromForm());
+                alert('Return approved successfully!');
+            },
+            error: (err) => {
+                console.error('Error approving return:', err);
+                this.isLoading = false;
+                this.cdr.markForCheck();
+                alert('Failed to approve return. Please try again.');
             }
         });
     }

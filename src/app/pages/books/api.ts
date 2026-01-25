@@ -351,8 +351,41 @@ export class BookApiService {
             bookId: record.book?.publicId || '',
             borrowedDate: record.borrowedDate || record.issueDate,
             dueDate: record.dueDate,
-            returnDate: record.returnDate || undefined
+            returnDate: record.returnDate || undefined,
+            status: record.status
         };
+    }
+
+    /**
+     * Return a borrowed book
+     * @param bookId - The public ID of the book to return
+     * @returns Observable of the operation result
+     */
+    returnBook(bookId: string): Observable<{ success: boolean; message: string }> {
+        return this.http.post<ApiResponse<any>>(`${this.borrowUrl}/my/return/${bookId}`, {}).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS') {
+                    // Remove from local cache if successful
+                    this.userBorrowedBookIds.delete(bookId);
+                    return {
+                        success: true,
+                        message: response.message || 'Book return initiated successfully.'
+                    };
+                }
+                return {
+                    success: false,
+                    message: response.message || 'Failed to initiate book return.'
+                };
+            }),
+            catchError(error => {
+                console.error('Error returning book:', error);
+                const errorMessage = error.error?.message || 'An error occurred while returning the book.';
+                return of({
+                    success: false,
+                    message: errorMessage
+                });
+            })
+        );
     }
 }
 
@@ -749,6 +782,7 @@ export class AdminDashboardService {
 export interface BorrowedBooksFilters {
     memberName?: string;
     category?: string;
+    status?: string;
     startDate?: string;
     endDate?: string;
 }
@@ -767,6 +801,7 @@ export class AdminBorrowedBooksService {
             .set('size', pageRequest.size.toString());
 
         if (filters.memberName) params = params.set('memberName', filters.memberName);
+        if (filters.status) params = params.set('status', filters.status);
         if (filters.category) params = params.set('category', filters.category);
         if (filters.startDate) params = params.set('startDate', filters.startDate);
         if (filters.endDate) params = params.set('endDate', filters.endDate);
@@ -774,5 +809,9 @@ export class AdminBorrowedBooksService {
         return this.http.get<any>(this.apiUrl, { params }).pipe(
             map(response => response.data || { content: [], totalElements: 0, totalPages: 0, size: pageRequest.size, number: pageRequest.page, first: pageRequest.page === 0, last: false, empty: true })
         );
+    }
+
+    approveReturn(recordId: number): Observable<any> {
+        return this.http.post<any>(`${environment.apiBaseUrl}/borrow/return/approve/${recordId}`, {});
     }
 }

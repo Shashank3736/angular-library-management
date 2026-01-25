@@ -196,16 +196,22 @@ export class AuthService {
                 return { success: true };
             }),
             catchError((error: HttpErrorResponse) => {
-                // Handle 400 Bad Request (Incorrect Credentials)
-                if (error.status === 400) {
-                    const errorMessage = typeof error.error === 'string'
-                        ? error.error
-                        : 'Incorrect Credentials';
-                    return throwError(() => ({ success: false, error: errorMessage }));
+                let errorMessage: string;
+
+                if (error.error?.message) {
+                    // Start with specific message from server object response (e.g. "User account is locked")
+                    errorMessage = error.error.message;
+                } else if (typeof error.error === 'string') {
+                    // Handle string error responses
+                    errorMessage = error.error;
+                } else if (error.status === 400) {
+                    // Fallback for 400
+                    errorMessage = 'Incorrect Credentials';
+                } else {
+                    // Generic fallback
+                    errorMessage = 'Login failed. Please try again.';
                 }
 
-                // Handle other errors
-                const errorMessage = error.error?.message || 'Login failed. Please try again.';
                 return throwError(() => ({ success: false, error: errorMessage }));
             })
         );

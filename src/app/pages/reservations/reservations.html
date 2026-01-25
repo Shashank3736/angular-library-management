@@ -12,7 +12,10 @@
             <div *ngFor="let item of currentlyBorrowed" class="book-card">
                 <div class="book-header">
                     <span class="book-id">{{ item.book.bookId }}</span>
-                    <span class="status-badge status-active">Active</span>
+                    <span class="status-badge"
+                        [ngClass]="{'status-active': item.status !== 'RETURN_INITIATED', 'status-initiated': item.status === 'RETURN_INITIATED'}">
+                        {{ item.status === 'RETURN_INITIATED' ? 'Return Initiated' : 'Active' }}
+                    </span>
                 </div>
 
                 <div class="book-content">
@@ -46,6 +49,16 @@
                         <span class="date-label">Due date:</span>
                         <span class="date-value">{{ item.dueDate | date:'mediumDate' }}</span>
                     </div>
+                </div>
+
+                <div class="actions">
+                    <button *ngIf="item.status !== 'RETURN_INITIATED'" class="btn-return"
+                        (click)="onReturnBook(item.bookId)">
+                        Return Book
+                    </button>
+                    <span *ngIf="item.status === 'RETURN_INITIATED'" class="return-pending-msg">
+                        Return processing...
+                    </span>
                 </div>
             </div>
         </div>
