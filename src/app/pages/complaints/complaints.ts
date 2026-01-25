@@ -92,7 +92,7 @@ export class Complaints implements OnInit {
 
     this.showForm = true;
     this.isEditing = true;
-    this.editingId = complaint.id;
+    this.editingId = complaint.complaintId;
     this.errorMessage = null;
     this.complaintForm.patchValue({
       category: complaint.category,
@@ -138,7 +138,7 @@ export class Complaints implements OnInit {
       this.complaintsApi.updateComplaint(this.editingId, updateRequest).subscribe({
         next: (updatedComplaint: Complaint) => {
           this.isSubmitting = false;
-          this.successMessage = `Complaint #${updatedComplaint.id} updated successfully.`;
+          this.successMessage = `Complaint #${updatedComplaint.complaintId} updated successfully.`;
           this.loadComplaints();
           this.closeForm();
         },
@@ -158,7 +158,7 @@ export class Complaints implements OnInit {
       this.complaintsApi.createComplaint(createRequest).subscribe({
         next: (newComplaint: Complaint) => {
           this.isSubmitting = false;
-          this.successMessage = `Complaint Registered Successfully! Complaint ID: ${newComplaint.id}`;
+          this.successMessage = `Complaint Registered Successfully! Complaint ID: ${newComplaint.complaintId}`;
           this.loadComplaints();
           this.closeForm();
         },
