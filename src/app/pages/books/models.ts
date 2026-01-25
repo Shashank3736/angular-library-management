@@ -66,6 +66,9 @@ export interface Book {
     availabilityStatus: AvailabilityStatus;
     borrowedUntil?: string;
     totalAvailableCopies: number;
+    authorEmail?: string;
+    authorName?: string;
+
 }
 
 /**
@@ -260,6 +263,7 @@ export interface Complaint {
     category: ComplaintCategory;
     status: ComplaintStatus;
     complainantName?: string;
+    assignedStaffId?: string; // UUID
     assignedStaffName?: string;
     secondStaffName?: string;
     adminName?: string;
@@ -398,7 +402,9 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             availabilityStatus: (apiBook.totalCopies || 0) > 0
                 ? AvailabilityStatus.AVAILABLE
                 : AvailabilityStatus.UNAVAILABLE,
-            totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0
+            totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0,
+            authorName: authorName,
+            authorEmail: apiBook.authors && apiBook.authors.length > 0 ? apiBook.authors[0].email : undefined
         };
     } catch (error) {
         console.error('Error mapping API book to frontend model:', error, apiBook);

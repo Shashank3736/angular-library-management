@@ -37,13 +37,14 @@ export const BOOK_CATEGORIES: BookCategory[] = [
     { value: 'TECHNOLOGY', label: 'Technology' },
     { value: 'FICTION', label: 'Fiction' },
     { value: 'NON_FICTION', label: 'Non-Fiction' },
-    { value: 'SCIENCE', label: 'Science' },
+    { value: 'SCIFI', label: 'SciFi' },
     { value: 'HISTORY', label: 'History' },
     { value: 'BIOGRAPHY', label: 'Biography' },
-    { value: 'PSYCHOLOGY', label: 'Psychology' },
-    { value: 'PROGRAMMING', label: 'Programming' },
+    { value: 'ACTION', label: 'Action' },
+    { value: 'SCIENCE', label: 'Science' },
     { value: 'OTHER', label: 'Other' }
 ];
+
 
 /**
  * HTTP-based API service for book operations
@@ -699,6 +700,11 @@ export class AdminComplaintService {
         return this.http.get<any>(`${this.apiUrl}/escalated`, { params }).pipe(
             map(response => response.data)
         );
+    }
+
+    assignComplaint(complaintId: string, staffId: string): Observable<any> {
+        const params = new HttpParams().set('staffId', staffId);
+        return this.http.put<any>(`${this.apiUrl}/${complaintId}/assign`, null, { params });
     }
 
     getAssignedComplaints(pageRequest: PageRequest): Observable<PageResult<Complaint>> {
