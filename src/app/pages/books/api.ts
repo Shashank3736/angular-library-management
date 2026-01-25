@@ -351,7 +351,7 @@ export class BookApiService {
             bookId: record.book?.publicId || '',
             borrowedDate: record.borrowedDate || record.issueDate,
             dueDate: record.dueDate,
-            returnedDate: record.returnDate || undefined
+            returnDate: record.returnDate || undefined
         };
     }
 }

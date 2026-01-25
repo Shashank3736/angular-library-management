@@ -49,7 +49,8 @@
                         <td class="member-title">{{ member.customerName }}</td>
                         <td>{{ member.email }}</td>
                         <td>
-                            <span class="status-badge" [ngClass]="member.defaulter ? 'status-borrowed' : 'status-available'">
+                            <span class="status-badge"
+                                [ngClass]="member.defaulter ? 'status-borrowed' : 'status-available'">
                                 {{ member.defaulter ? 'Defaulter' : 'Active' }}
                             </span>
                         </td>
@@ -57,12 +58,14 @@
                             ₹{{ member.totalUnpaidFine | number:'1.2-2' }}
                         </td>
                         <td>
-                           <span class="role-badge" [ngClass]="member.roles.includes('ADMIN') ? 'role-admin' : 'role-user'">
-                                {{ member.roles.includes('ADMIN') ? 'Admin' : 'Member' }}
-                           </span>
+                            <span class="role-badge"
+                                [ngClass]="member.roles.includes('ADMIN') ? 'role-admin' : 'role-user'">
+                                {{ member.roles.join(', ') }}
+                            </span>
                         </td>
                         <td class="actions-cell">
-                            <button type="button" (click)="toggleDefaulter(member)" class="btn btn-small"
+                            <button type="button" *ngIf="!member.roles.includes('STAFF')"
+                                (click)="toggleDefaulter(member)" class="btn btn-small"
                                 [class.btn-warning]="!member.defaulter" [class.btn-success]="member.defaulter"
                                 [title]="member.defaulter ? 'Remove from defaulters' : 'Mark as defaulter'">
                                 {{ member.defaulter ? '✅ Normal' : '🚫 Mark Defaulter' }}
@@ -124,8 +127,10 @@
                     <div class="form-group">
                         <label>Mobile Number <span class="required">*</span></label>
                         <div class="mobile-group">
-                            <input type="text" formControlName="countryCode" class="form-input country-code" placeholder="+91">
-                            <input type="text" formControlName="mobileNumber" class="form-input" placeholder="Phone number">
+                            <input type="text" formControlName="countryCode" class="form-input country-code"
+                                placeholder="+91">
+                            <input type="text" formControlName="mobileNumber" class="form-input"
+                                placeholder="Phone number">
                         </div>
                     </div>
                 </div>
@@ -144,8 +149,10 @@
                         <label>Security Question <span class="required">*</span></label>
                         <select formControlName="secretQuestion" class="form-input">
                             <option value="What is your pet name?">What is your pet name?</option>
-                            <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
-                            <option value="What was the name of your first school?">What was the name of your first school?</option>
+                            <option value="What is your mother's maiden name?">What is your mother's maiden name?
+                            </option>
+                            <option value="What was the name of your first school?">What was the name of your first
+                                school?</option>
                         </select>
                     </div>
                 </div>

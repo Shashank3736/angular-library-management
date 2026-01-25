@@ -53,7 +53,7 @@ describe('Reservations', () => {
             {
                 bookId: 'B001',
                 borrowedDate: new Date(Date.now() - 1000000).toISOString(),
-                returnedDate: new Date().toISOString()
+                returnDate: new Date().toISOString()
             }
         ]));
 

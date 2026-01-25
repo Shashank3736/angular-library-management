@@ -391,4 +391,37 @@ export class AuthService {
             })
         );
     }
+
+    /**
+     * Get user security question for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    getUserSecurityQuestion(email: string): { success: boolean; question?: string; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, return a mock security question
+        return {
+            success: true,
+            question: 'What is your birthplace?'
+        };
+    }
+
+    /**
+     * Verify security answer for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    verifySecretAnswer(email: string, answer: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
+        return { success: true };
+    }
+
+    /**
+     * Reset password
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
+        return { success: true };
+    }
 }
