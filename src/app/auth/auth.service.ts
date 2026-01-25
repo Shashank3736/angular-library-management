@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable, catchError, map, throwError, tap } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
     LoginRequest,
@@ -123,11 +123,18 @@ export class AuthService {
     private getUserFromToken(token: string): CurrentUser | null {
         const decoded = this.decodeToken(token);
         if (!decoded) return null;
-
         return {
-            email: decoded.email || decoded.sub,
-            name: decoded.email || decoded.sub, // Backend may not provide name in token
-            role: (decoded.role?.toLowerCase() as 'admin' | 'member' | 'user') || 'member',
+            email: decoded.sub,
+            name: decoded.customerName,
+            role: (decoded.roles?.[0].toLowerCase() as 'admin' | 'member' | 'user' | 'staff') || 'member',
+            publicId: decoded.userPublicId || '',
+            countryCode: '',
+            mobileNumber: '',
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            state: '',
+            pincode: '',
         };
     }
 
@@ -145,6 +152,14 @@ export class AuthService {
     isAuthenticated(): boolean {
         const token = this.getToken();
         return token !== null && this.isTokenValid(token);
+    }
+
+    /**
+     * Get the current user's public ID (for API calls like borrowing books)
+     */
+    getUserPublicId(): string | null {
+        const user = this._currentUser();
+        return user?.publicId || null;
     }
 
     /**
@@ -248,6 +263,14 @@ export class AuthService {
     }
 
     /**
+     * Check if current user is staff
+     */
+    isStaff(): boolean {
+        const user = this._currentUser();
+        return user?.role === 'staff';
+    }
+
+    /**
      * Check if account is locked (kept for backward compatibility)
      * Note: Account locking is now handled by backend
      */
@@ -275,6 +298,39 @@ export class AuthService {
             localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
         }
 
+        return { success: true };
+    }
+
+    /**
+     * Get user security question for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    getUserSecurityQuestion(email: string): { success: boolean; question?: string; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, return a mock security question
+        return {
+            success: true,
+            question: 'What is your birthplace?'
+        };
+    }
+
+    /**
+     * Verify security answer for password recovery
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    verifySecretAnswer(email: string, answer: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
+        return { success: true };
+    }
+
+    /**
+     * Reset password
+     * Note: This is a placeholder. Backend API needs to be implemented.
+     */
+    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
+        // TODO: Implement actual API call when backend is ready
+        // For now, always return success
         return { success: true };
     }
 }

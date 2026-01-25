@@ -2,8 +2,8 @@ import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { FineApiService } from './api';
-import { OverdueBook, PaymentMethod, CardPaymentDetails, UpiPaymentDetails } from './models';
+import { FineService } from './fine.service';
+import { ApiFine, PaymentMethod } from './models';
 import { AuthService } from '../../auth/auth.service';
 
 @Component({
@@ -15,10 +15,15 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class Fines implements OnInit {
     private readonly authService = inject(AuthService);
+    private readonly fineService = inject(FineService);
     private readonly router = inject(Router);
 
     // Signals for reactive state management
-    overdueBooks = signal<OverdueBook[]>([]);
+    fines = signal<ApiFine[]>([]); // Stores all fines (paid and unpaid)
+
+    // Computed signals for filtered lists
+    unpaidFines = computed(() => this.fines().filter(f => !f.paid));
+    paidFines = computed(() => this.fines().filter(f => f.paid));
     isLoading = signal<boolean>(true);
     isProcessingPayment = signal<boolean>(false);
     selectedPaymentMethod = signal<PaymentMethod>(PaymentMethod.CARD);
@@ -40,10 +45,11 @@ export class Fines implements OnInit {
 
     // Computed values
     totalFineAmount = computed(() => {
-        return this.overdueBooks().reduce((sum, book) => sum + book.fineAmount, 0);
+        return this.unpaidFines().reduce((sum, fine) => sum + fine.amount, 0);
     });
 
-    hasOverdueBooks = computed(() => this.overdueBooks().length > 0);
+    hasUnpaidFines = computed(() => this.unpaidFines().length > 0);
+    hasPaidFines = computed(() => this.paidFines().length > 0);
 
     // Check if payment form is valid
     isPaymentFormValid = computed(() => {
@@ -69,24 +75,30 @@ export class Fines implements OnInit {
     });
 
     ngOnInit() {
-        this.loadOverdueBooks();
+        // Debug: Check current user role
+        const user = this.authService.currentUser();
+        console.log('Current User used for Fines API:', user);
+        console.log('User Role:', user?.role);
+
+        this.loadFines();
     }
 
     /**
-     * Load overdue books from API
+     * Load fines from API
      */
-    private loadOverdueBooks() {
+    private loadFines() {
         this.isLoading.set(true);
         this.errorMessage.set('');
 
-        FineApiService.getOverdueBooks().subscribe({
-            next: (books) => {
-                this.overdueBooks.set(books);
+        this.fineService.getMyFines().subscribe({
+            next: (fines) => {
+                this.fines.set(fines);
                 this.isLoading.set(false);
             },
             error: (err) => {
-                console.error('Error loading overdue books:', err);
-                this.errorMessage.set('Failed to load overdue books. Please try again.');
+                console.error('Error loading fines:', err);
+                const msg = err.error?.message || 'Failed to load fines. Please try again.';
+                this.errorMessage.set(msg);
                 this.isLoading.set(false);
             }
         });
@@ -191,11 +203,11 @@ export class Fines implements OnInit {
             return;
         }
 
-        if (!this.hasOverdueBooks()) {
+        if (!this.hasUnpaidFines()) {
             return;
         }
 
-        // Validate payment form
+        // Validate payment form (frontend only - backend doesn't use these)
         if (!this.validateForm()) {
             return;
         }
@@ -204,23 +216,17 @@ export class Fines implements OnInit {
         this.errorMessage.set('');
         this.successMessage.set('');
 
-        FineApiService.processPayment(
-            this.selectedPaymentMethod(),
-            user.email,
-            user.name
-        ).subscribe({
+        // Call backend API to pay all unpaid fines
+        this.fineService.payAllFines(this.unpaidFines()).subscribe({
             next: (result) => {
                 this.isProcessingPayment.set(false);
 
                 if (result.success) {
                     this.successMessage.set(result.message);
-
-                    // Navigate to receipt page after short delay
-                    setTimeout(() => {
-                        if (result.paymentId) {
-                            this.router.navigate(['/payment-receipt', result.paymentId]);
-                        }
-                    }, 1500);
+                    // Clear the fines list
+                    this.fines.set([]);
+                    // Clear payment form
+                    this.clearPaymentForm();
                 } else {
                     this.errorMessage.set(result.message);
                 }
@@ -231,6 +237,19 @@ export class Fines implements OnInit {
                 this.isProcessingPayment.set(false);
             }
         });
+    }
+
+    /**
+     * Clear payment form fields
+     */
+    private clearPaymentForm() {
+        this.cardNumber.set('');
+        this.cardholderName.set('');
+        this.expiryMonth.set('');
+        this.expiryYear.set('');
+        this.cvv.set('');
+        this.upiId.set('');
+        this.formErrors.set({});
     }
 
     /**
@@ -247,4 +266,3 @@ export class Fines implements OnInit {
         this.router.navigate(['/books']);
     }
 }
-

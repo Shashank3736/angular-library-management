@@ -1,26 +1,27 @@
-export type DonationStatus = 'Pending' | 'Accepted' | 'Rejected';
-
-export type BookCondition = 'New' | 'Good' | 'Fair' | 'Poor';
+export type DonationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface Donation {
-    id: string;
+    id: number;
     bookTitle: string;
     author: string;
-    condition: BookCondition;
-    quantity: number;
-    photoUrl?: string;
+    quantityOffered: number;
+    quantityApproved: number;
     status: DonationStatus;
-    submissionDate: string; // ISO Date string
+    adminNotes: string | null;
+    createdAt: string;
+    processedAt: string | null;
 }
 
 export interface CreateDonationRequest {
     bookTitle: string;
     author: string;
-    condition: BookCondition;
-    quantity: number;
-    photoUrl?: string;
+    quantityOffered: number;
 }
 
-export const BOOK_CONDITIONS: BookCondition[] = [
-    'New', 'Good', 'Fair', 'Poor'
-];
+export interface DonationResponse {
+    status: string;
+    message: string;
+    data: Donation[];
+    timestamp: string;
+}
+

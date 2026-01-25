@@ -100,6 +100,8 @@ export class Register {
     ],
     addressLine1: ['', [Validators.required]],
     addressLine2: [''],
+    city: ['Pune', [Validators.required]],
+    state: ['Maharashtra', [Validators.required]],
     pincode: ['', [Validators.required, digitsOnlyValidator(), Validators.minLength(4)]],
     dateOfBirth: ['', [Validators.required, minimumAgeValidator(14)]],
     password: ['', [Validators.required, Validators.minLength(8), passwordStrengthValidator()]],
@@ -236,7 +238,9 @@ export class Register {
           this.submitSuccess.set(true);
           console.log('Registration successful for:', formValue.email);
           console.log('Client ID:', result.client_id);
+
           // Navigate to login page after successful registration
+          // Note: userPublicId is now available in JWT token after login
           setTimeout(() => {
             this.router.navigate(['/login']);
           }, 1500);

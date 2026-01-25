@@ -1,8 +1,12 @@
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Fine, FineStatus, OverdueBook, PaymentMethod, PaymentRecord, PaymentReceipt, PaymentResult } from './models';
+import { delay, map } from 'rxjs/operators';
+import { ApiPaymentRecord, ApiResponse, Fine, FineStatus, OverdueBook, PaymentMethod, PaymentRecord, PaymentReceipt, PaymentResult } from './models';
 import { BookApiService } from '../books/api';
 import { AvailabilityStatus } from '../books/models';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../auth/auth.service';
 
 const FINE_PER_DAY = 5; // ₹5 per day
 const BORROWING_PERIOD_DAYS = 14; // 14 days borrowing period
@@ -83,12 +87,17 @@ export class FineApiService {
                 bookId: fine.bookId,
                 borrowedDate: fine.borrowedDate,
                 book: {
+                    id: 0,
+                    publicId: fine.bookId,
+                    bookTitle: fine.bookTitle,
                     bookId: fine.bookId,
                     title: fine.bookTitle,
                     author: fine.bookAuthor,
                     category: 'Fiction', // Mock category
                     description: 'Book description', // Mock description
-                    availabilityStatus: AvailabilityStatus.BORROWED
+                    totalCopies: 0, // 0 because it's borrowed/overdue
+                    availabilityStatus: AvailabilityStatus.BORROWED,
+                    totalAvailableCopies: 0
                 },
                 dueDate: fine.dueDate,
                 daysOverdue: fine.daysOverdue,

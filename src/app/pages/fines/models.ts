@@ -1,11 +1,49 @@
 import { Book, BorrowedBook } from '../books/models';
 
 /**
+ * API Response wrapper from backend
+ */
+export interface ApiResponse<T> {
+    status: 'SUCCESS' | 'ERROR';
+    message: string;
+    data: T;
+    timestamp: string;
+}
+
+/**
+ * Fine record from backend API
+ */
+export interface ApiFine {
+    id: number;
+    amount: number;
+    reason?: string;
+    paid: boolean;
+    createdAt: string;
+    paidAt?: string;
+    bookTitle?: string;
+    issuedDate?: string;
+    dueDate?: string;
+}
+
+/**
  * Payment method options
  */
 export enum PaymentMethod {
     CARD = 'CARD',
-    UPI = 'UPI'
+    UPI = 'UPI',
+    ONLINE = 'ONLINE'
+}
+
+/**
+ * Payment record from backend API
+ */
+export interface ApiPaymentRecord {
+    paymentId: string;
+    receiptNumber: string;
+    paymentDate: string;
+    paymentMethod: string;
+    totalAmount: number;
+    fineCount: number;
 }
 
 /**

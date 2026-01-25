@@ -1,8 +1,10 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { FineApiService } from './api';
-import { PaymentRecord, PaymentMethod } from './models';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ApiPaymentRecord, ApiResponse, PaymentMethod } from './models';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
     selector: 'app-payment-history',
@@ -13,8 +15,10 @@ import { PaymentRecord, PaymentMethod } from './models';
 })
 export class PaymentHistory implements OnInit {
     private readonly router = inject(Router);
+    private readonly http = inject(HttpClient);
+    private readonly authService = inject(AuthService);
 
-    paymentHistory = signal<PaymentRecord[]>([]);
+    paymentHistory = signal<ApiPaymentRecord[]>([]);
     isLoading = signal<boolean>(true);
     errorMessage = signal<string>('');
 
@@ -26,15 +30,29 @@ export class PaymentHistory implements OnInit {
     }
 
     /**
+     * Get HTTP headers with authorization token
+     */
+    private getHeaders(): HttpHeaders {
+        const token = this.authService.getToken();
+        return new HttpHeaders({
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        });
+    }
+
+    /**
      * Load payment history from API
      */
     private loadPaymentHistory() {
         this.isLoading.set(true);
         this.errorMessage.set('');
 
-        FineApiService.getPaymentHistory().subscribe({
-            next: (history) => {
-                this.paymentHistory.set(history);
+        this.http.get<ApiResponse<ApiPaymentRecord[]>>(
+            `${environment.apiBaseUrl}/payment-history`,
+            { headers: this.getHeaders() }
+        ).subscribe({
+            next: (response) => {
+                this.paymentHistory.set(response.data || []);
                 this.isLoading.set(false);
             },
             error: (err) => {
@@ -62,8 +80,17 @@ export class PaymentHistory implements OnInit {
     /**
      * Get payment method display name
      */
-    getPaymentMethodName(method: PaymentMethod): string {
-        return method === PaymentMethod.CARD ? 'Credit/Debit Card' : 'UPI';
+    getPaymentMethodName(method: string): string {
+        switch (method) {
+            case 'CARD':
+                return 'Credit/Debit Card';
+            case 'UPI':
+                return 'UPI';
+            case 'ONLINE':
+                return 'Online Payment';
+            default:
+                return method;
+        }
     }
 
     /**

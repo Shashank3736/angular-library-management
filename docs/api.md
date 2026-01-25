@@ -67,6 +67,36 @@ Authenticate a user and receive a JWT token.
 }
 ```
 
+#### JWT Token Payload
+
+The JWT token contains the following claims:
+
+| Claim | Type | Description |
+|-------|------|-------------|
+| `sub` | String | User's email address |
+| `iat` | Number | Token issued at timestamp |
+| `exp` | Number | Token expiration timestamp |
+| `roles` | String[] | Array of user roles (e.g., `USER`, `ADMIN`, `STAFF`) |
+| `userPublicId` | String (UUID) | User's unique public identifier (used for API operations like borrowing books) |
+| `customerName` | String | User's display name |
+
+**Example decoded payload:**
+
+```json
+{
+  "sub": "admin@library.com",
+  "iat": 1769015070,
+  "exp": 1769015670,
+  "roles": [
+    "ADMIN"
+  ],
+  "userPublicId": "ae348051-ccbe-4d1c-8044-244ee6ab3659",
+  "customerName": "System Admin"
+}
+```
+
+> **Note:** The `userPublicId` is required when calling endpoints like `/api/borrow/issue` to identify the user making the request.
+
 #### Error Response (400 Bad Request)
 
 ```json
@@ -136,7 +166,7 @@ Retrieve a list of all books in the library.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books` |
+| **URL** | `/books` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -169,7 +199,7 @@ Retrieve a specific book by its public ID.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books/{publicId}` |
+| **URL** | `/books/{publicId}` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -206,7 +236,7 @@ Search books by keyword (searches both title and author name).
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books/search` |
+| **URL** | `/books/search` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -219,7 +249,7 @@ Search books by keyword (searches both title and author name).
 #### Example Request
 
 ```
-GET /api/books/search?q=clean
+GET /books/search?q=clean
 ```
 
 #### Success Response (200 OK)
@@ -241,7 +271,7 @@ Search books by title only.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books/search/title` |
+| **URL** | `/books/search/title` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -259,7 +289,7 @@ Search books by author name only.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books/search/author` |
+| **URL** | `/books/search/author` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -277,7 +307,7 @@ Get all books by a specific author.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/books/author/{id}` |
+| **URL** | `/books/author/{id}` |
 | **Method** | `GET` |
 | **Auth Required** | No |
 
@@ -320,7 +350,7 @@ Issue a book to a user.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/borrow/issue` |
+| **URL** | `/borrow/issue` |
 | **Method** | `POST` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `STAFF`, `ADMIN` |
@@ -360,7 +390,7 @@ Return a borrowed book.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/borrow/return/{bookCopyId}` |
+| **URL** | `/borrow/return/{bookCopyId}` |
 | **Method** | `POST` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `STAFF`, `ADMIN` |
@@ -399,7 +429,7 @@ Submit a book donation request.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/donations` |
+| **URL** | `/donations` |
 | **Method** | `POST` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `ADMIN` |
@@ -466,7 +496,7 @@ Retrieve all fines for the current user.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/fines` |
+| **URL** | `/fines` |
 | **Method** | `GET` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `ADMIN` |
@@ -498,7 +528,7 @@ Retrieve only unpaid fines for the current user.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/fines/unpaid` |
+| **URL** | `/fines/unpaid` |
 | **Method** | `GET` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `ADMIN` |
@@ -511,7 +541,7 @@ Pay a specific fine.
 
 | Property | Value |
 |----------|-------|
-| **URL** | `/api/fines/{fineId}/pay` |
+| **URL** | `/fines/{fineId}/pay` |
 | **Method** | `POST` |
 | **Auth Required** | Yes |
 | **Required Roles** | `USER`, `ADMIN` |

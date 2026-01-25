@@ -89,6 +89,8 @@ export class Profile implements OnInit {
         state: user.state,
         pincode: user.pincode,
       });
+
+      console.log(user)
     } else {
       // Redirect to login if not authenticated
       this.router.navigate(['/login']);

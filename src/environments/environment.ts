@@ -1,8 +1,8 @@
 export const environment = {
     production: true,
-    apiBaseUrl: 'http://localhost:8080',
+    apiBaseUrl: 'http://localhost:8080/api/v1',
     auth: {
-        loginEndpoint: '/api/v1/auth/login',
-        signupEndpoint: '/api/v1/auth/signup'
+        loginEndpoint: '/auth/login',
+        signupEndpoint: '/auth/signup'
     }
 };

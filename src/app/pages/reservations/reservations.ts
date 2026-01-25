@@ -1,8 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BookApiService } from '../books/api';
-import { BorrowedBook, Book } from '../books/models';
-import { forkJoin } from 'rxjs';
+import { BorrowedBook, Book, AvailabilityStatus, ApiBorrowRecord, mapApiBookToBook } from '../books/models';
 
 interface ExtendedBorrowedBook extends BorrowedBook {
     book: Book;
@@ -19,8 +18,7 @@ export class Reservations implements OnInit {
     currentlyBorrowed: ExtendedBorrowedBook[] = [];
     borrowingHistory: ExtendedBorrowedBook[] = [];
     isLoading = true;
-
-    constructor(private cdr: ChangeDetectorRef) { }
+    private readonly bookApiService = inject(BookApiService);
 
     ngOnInit() {
         this.loadData();
@@ -29,46 +27,45 @@ export class Reservations implements OnInit {
     private loadData() {
         this.isLoading = true;
 
-        forkJoin({
-            books: BookApiService.getAllBooks(),
-            borrowed: BookApiService.getUserBorrowedBooks(),
-            history: BookApiService.getUserBorrowHistory()
-        }).subscribe({
-            next: (data) => {
-                const bookMap = new Map(data.books.content.map(b => [b.bookId, b]));
-
-                this.currentlyBorrowed = data.borrowed
-                    .map(b => this.mapToExtended(b, bookMap))
-                    .filter((b): b is ExtendedBorrowedBook => !!b);
-
-                this.borrowingHistory = data.history
-                    .map(b => this.mapToExtended(b, bookMap))
-                    .filter((b): b is ExtendedBorrowedBook => !!b);
-
+        // Fetch currently borrowed books from API
+        this.bookApiService.getUserBorrowedBooksRaw().subscribe({
+            next: (borrowedBooks) => {
+                this.currentlyBorrowed = borrowedBooks
+                    .map(record => ({
+                        bookId: record.book?.publicId || '',
+                        borrowedDate: record.borrowedDate || record.issueDate,
+                        dueDate: record.dueDate,
+                        returnedDate: record.returnDate || undefined,
+                        book: mapApiBookToBook(record.book)
+                    }));
                 this.isLoading = false;
-                this.cdr.markForCheck();
             },
-            error: (err) => {
-                console.error('Error loading reservations data:', err);
+            error: (error) => {
+                console.error('Error fetching borrowed books:', error);
+                this.currentlyBorrowed = [];
                 this.isLoading = false;
-                this.cdr.markForCheck();
+            }
+        });
+
+        // Fetch borrowing history from API
+        this.bookApiService.getUserBorrowHistoryRaw().subscribe({
+            next: (historyBooks) => {
+                this.borrowingHistory = historyBooks
+                    .filter(record => record.status !== 'BORROWED')
+                    .map(record => ({
+                        bookId: record.book?.publicId || '',
+                        borrowedDate: record.borrowedDate || record.issueDate,
+                        dueDate: record.dueDate,
+                        returnedDate: record.returnDate || undefined,
+                        book: mapApiBookToBook(record.book)
+                    }));
+            },
+            error: (error) => {
+                console.error('Error fetching borrow history:', error);
+                this.borrowingHistory = [];
             }
         });
     }
 
-    private mapToExtended(borrowedBook: BorrowedBook, bookMap: Map<string, Book>): ExtendedBorrowedBook | null {
-        const book = bookMap.get(borrowedBook.bookId);
-        if (!book) return null;
-
-        return {
-            ...borrowedBook,
-            book
-        };
-    }
-
-    getDueDate(borrowedDate: string): Date {
-        const date = new Date(borrowedDate);
-        date.setDate(date.getDate() + 14); // 14 days borrowing period
-        return date;
-    }
 }
+

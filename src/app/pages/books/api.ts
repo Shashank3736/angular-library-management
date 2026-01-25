@@ -1,243 +1,180 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Book, BookSearchFilters, AvailabilityStatus, BookCategory, BorrowResult, BorrowedBook, PageRequest, PageResult, BookUpdateRequest, UpdateResult, BookBorrower } from './models';
-
-/**
- * Mock book data - you can easily update this in the future
- */
-const MOCK_BOOKS: Book[] = [
-    {
-        bookId: 'B001',
-        title: 'The Great Gatsby',
-        author: 'F. Scott Fitzgerald',
-        category: 'Fiction',
-        description: 'A classic American novel set in the Jazz Age, exploring themes of wealth, love, and the American Dream.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B002',
-        title: 'To Kill a Mockingbird',
-        author: 'Harper Lee',
-        category: 'Fiction',
-        description: 'A powerful story of racial injustice and childhood innocence in the American South.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-    },
-    {
-        bookId: 'B003',
-        title: '1984',
-        author: 'George Orwell',
-        category: 'Science Fiction',
-        description: 'A dystopian masterpiece depicting a totalitarian society under constant surveillance.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B004',
-        title: 'Pride and Prejudice',
-        author: 'Jane Austen',
-        category: 'Romance',
-        description: 'A timeless romance novel exploring love, class, and social expectations in early 19th-century England.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B005',
-        title: 'The Catcher in the Rye',
-        author: 'J.D. Salinger',
-        category: 'Fiction',
-        description: 'A coming-of-age story following the experiences of a teenage protagonist in New York City.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days from now
-    },
-    {
-        bookId: 'B006',
-        title: 'The Hobbit',
-        author: 'J.R.R. Tolkien',
-        category: 'Fantasy',
-        description: 'An epic fantasy adventure following Bilbo Baggins on a quest to reclaim treasure from a dragon.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B007',
-        title: 'Harry Potter and the Philosopher\'s Stone',
-        author: 'J.K. Rowling',
-        category: 'Fantasy',
-        description: 'The first book in the magical series following a young wizard discovering his destiny.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B008',
-        title: 'The Da Vinci Code',
-        author: 'Dan Brown',
-        category: 'Mystery',
-        description: 'A thrilling mystery involving secret societies, religious history, and ancient codes.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B009',
-        title: 'A Brief History of Time',
-        author: 'Stephen Hawking',
-        category: 'Science',
-        description: 'An exploration of cosmology, black holes, and the nature of time and the universe.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B010',
-        title: 'The Art of War',
-        author: 'Sun Tzu',
-        category: 'Philosophy',
-        description: 'An ancient Chinese military treatise offering strategic wisdom applicable to various fields.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days from now
-    },
-    {
-        bookId: 'B011',
-        title: 'Sapiens',
-        author: 'Yuval Noah Harari',
-        category: 'History',
-        description: 'A comprehensive history of humankind from the Stone Age to the modern era.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B012',
-        title: 'The Lord of the Rings',
-        author: 'J.R.R. Tolkien',
-        category: 'Fantasy',
-        description: 'An epic fantasy trilogy about the quest to destroy a powerful ring and save Middle-earth.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B013',
-        title: 'Brave New World',
-        author: 'Aldous Huxley',
-        category: 'Science Fiction',
-        description: 'A dystopian novel depicting a futuristic society controlled through technology and conditioning.',
-        availabilityStatus: AvailabilityStatus.UNAVAILABLE,
-    },
-    {
-        bookId: 'B014',
-        title: 'The Alchemist',
-        author: 'Paulo Coelho',
-        category: 'Fiction',
-        description: 'A philosophical novel about a shepherd\'s journey to find treasure and discover his personal legend.',
-        availabilityStatus: AvailabilityStatus.AVAILABLE,
-    },
-    {
-        bookId: 'B015',
-        title: 'Think and Grow Rich',
-        author: 'Napoleon Hill',
-        category: 'Self-Help',
-        description: 'A motivational personal development book outlining principles for achieving success and wealth.',
-        availabilityStatus: AvailabilityStatus.BORROWED,
-        borrowedUntil: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days from now
-    },
-];
+import { delay, map, catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import {
+    Book,
+    BookSearchFilters,
+    PageRequest,
+    PageResult,
+    BookUpdateRequest,
+    UpdateResult,
+    BookBorrower,
+    User,
+    UserCreateRequest,
+    BookDonation,
+    DonationApprovalRequest,
+    Complaint,
+    ComplaintActionRequest,
+    DashboardStats,
+    BorrowedBook,
+    AvailabilityStatus,
+    AdminBorrowedBook,
+    BorrowResult,
+    ApiBook,
+    ApiResponse,
+    mapApiBookToBook,
+    ApiBorrowRecord,
+    BookCategory
+} from './models';
+import { AuthService } from '../../auth/auth.service';
 
 /**
  * Available book categories
  */
 export const BOOK_CATEGORIES: BookCategory[] = [
-    { value: 'Fiction', label: 'Fiction' },
-    { value: 'Science Fiction', label: 'Science Fiction' },
-    { value: 'Fantasy', label: 'Fantasy' },
-    { value: 'Mystery', label: 'Mystery' },
-    { value: 'Romance', label: 'Romance' },
-    { value: 'Science', label: 'Science' },
-    { value: 'Philosophy', label: 'Philosophy' },
-    { value: 'History', label: 'History' },
-    { value: 'Self-Help', label: 'Self-Help' },
+    { value: 'TECHNOLOGY', label: 'Technology' },
+    { value: 'FICTION', label: 'Fiction' },
+    { value: 'NON_FICTION', label: 'Non-Fiction' },
+    { value: 'SCIENCE', label: 'Science' },
+    { value: 'HISTORY', label: 'History' },
+    { value: 'BIOGRAPHY', label: 'Biography' },
+    { value: 'PSYCHOLOGY', label: 'Psychology' },
+    { value: 'PROGRAMMING', label: 'Programming' },
+    { value: 'OTHER', label: 'Other' }
 ];
 
 /**
- * Mock API service for book operations
- * This simulates async behavior and can be easily replaced with real HTTP calls
+ * HTTP-based API service for book operations
+ * Uses Angular HttpClient to communicate with backend
  */
+@Injectable({
+    providedIn: 'root'
+})
 export class BookApiService {
+    private readonly http = inject(HttpClient);
+    private readonly authService = inject(AuthService);
+    private readonly baseUrl = `${environment.apiBaseUrl}/books`;
+    private readonly borrowUrl = `${environment.apiBaseUrl}/borrow`;
+
+    // Track books borrowed by current user (client-side until API provides this)
+    private userBorrowedBookIds: Set<string> = new Set();
+
     /**
-     * Search books based on provided filters
-     * @param filters - Search criteria (author, title, category, bookId)
+     * Paginated API response structure
+     */
+    private parsePagedResponse(response: ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number }>): Book[] {
+        if (response.status === 'SUCCESS' && response.data?.content) {
+            return response.data.content.map(mapApiBookToBook);
+        }
+        return [];
+    }
+
+    /**
+     * Get all books from the API
+     * @returns Observable of all books
+     */
+    getAllBooks(): Observable<Book[]> {
+        // Fetch with large page size to get all books
+        const params = new HttpParams().set('page', '0').set('size', '1000');
+        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number }>>(this.baseUrl, { params }).pipe(
+            map(response => this.parsePagedResponse(response)),
+            catchError(error => {
+                console.error('Error fetching books:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
+     * Search books based on provided filters using server-side pagination
+     * @param filters - Search criteria
      * @param pageRequest - Pagination parameters
      * @returns Observable of paginated result of filtered books
      */
-    static searchBooks(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        const filtered = this.filterBooks(filters);
-        const paginated = this.paginate(filtered, pageRequest);
-        // Simulate network delay (300ms)
-        return of(paginated).pipe(delay(300));
+    searchBooks(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        let params = new HttpParams()
+            .set('page', (pageRequest?.page || 0).toString())
+            .set('size', (pageRequest?.size || 10).toString());
+
+        if (filters.query?.trim()) {
+            params = params.set('query', filters.query.trim());
+        }
+
+        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number; first: boolean; last: boolean }>>(this.baseUrl, { params }).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    const data = response.data;
+                    return {
+                        content: (data.content || []).map(mapApiBookToBook),
+                        totalElements: data.totalElements,
+                        totalPages: data.totalPages,
+                        size: data.size,
+                        number: data.page,
+                        first: data.first,
+                        last: data.last,
+                        empty: !data.content || data.content.length === 0
+                    };
+                }
+                return {
+                    content: [],
+                    totalElements: 0,
+                    totalPages: 0,
+                    size: pageRequest?.size || 10,
+                    number: pageRequest?.page || 0,
+                    first: true,
+                    last: true,
+                    empty: true
+                };
+            }),
+            catchError(error => {
+                console.error('Error searching books:', error);
+                return of({
+                    content: [],
+                    totalElements: 0,
+                    totalPages: 0,
+                    size: pageRequest?.size || 10,
+                    number: pageRequest?.page || 0,
+                    first: true,
+                    last: true,
+                    empty: true
+                });
+            })
+        );
     }
 
+
     /**
-     * Get a single book by ID
-     * @param bookId - The book ID to search for
+     * Get a single book by public ID
+     * @param bookId - The book's public ID
      * @returns Observable of the book or undefined
      */
-    static getBookById(bookId: string): Observable<Book | undefined> {
-        const book = MOCK_BOOKS.find(b => b.bookId === bookId);
-        return of(book).pipe(delay(200));
+    getBookById(bookId: string): Observable<Book | undefined> {
+        // Fetch all books and find the one with matching ID
+        return this.getAllBooks().pipe(
+            map(books => books.find(book => book.bookId === bookId)),
+            catchError(error => {
+                console.error('Error fetching book:', error);
+                return of(undefined);
+            })
+        );
     }
 
     /**
-     * Get all books
-     * @param pageRequest - Pagination parameters
-     * @returns Observable of paginated result of all books
-     */
-    static getAllBooks(pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        const paginated = this.paginate([...MOCK_BOOKS], pageRequest);
-        return of(paginated).pipe(delay(300));
-    }
-
-    /**
-     * Filter books based on search criteria
-     * @param filters - Search filters
-     * @returns Filtered array of books
-     */
-    private static filterBooks(filters: BookSearchFilters): Book[] {
-        let results = [...MOCK_BOOKS];
-
-        // Filter by book ID (exact match)
-        if (filters.bookId?.trim()) {
-            results = results.filter(book =>
-                book.bookId.toLowerCase() === filters.bookId!.toLowerCase().trim()
-            );
-        }
-
-        // Filter by title (partial match, case-insensitive)
-        if (filters.title?.trim()) {
-            const titleQuery = filters.title.toLowerCase().trim();
-            results = results.filter(book =>
-                book.title.toLowerCase().includes(titleQuery)
-            );
-        }
-
-        // Filter by author (partial match, case-insensitive)
-        if (filters.author?.trim()) {
-            const authorQuery = filters.author.toLowerCase().trim();
-            results = results.filter(book =>
-                book.author.toLowerCase().includes(authorQuery)
-            );
-        }
-
-        // Filter by category (exact match)
-        if (filters.category?.trim()) {
-            results = results.filter(book =>
-                book.category === filters.category
-            );
-        }
-
-        return results;
-    }
-
-    /**
-     * Paginate the results
+     * Client-side pagination helper (deprecated for main search, kept for admin compatibility)
      * @param items - Array of items to paginate
      * @param pageRequest - Pagination parameters
      * @returns PageResult containing the slice of items and metadata
      */
-    private static paginate<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
+    paginateClientSide<T>(items: T[], pageRequest?: PageRequest): PageResult<T> {
         const page = pageRequest?.page || 0;
-        const size = pageRequest?.size || 1000; // Default to return all if no pagination
+        const size = pageRequest?.size || 10;
         const totalElements = items.length;
         const totalPages = Math.ceil(totalElements / size);
 
+        // If generic T is Book, simply slice. Admin helper might use this.
+        // For server-side search, this is no longer used by searchBooks
         const startIndex = page * size;
         const endIndex = Math.min(startIndex + size, totalElements);
         const content = items.slice(startIndex, endIndex);
@@ -247,7 +184,10 @@ export class BookApiService {
             totalElements,
             totalPages,
             size,
-            number: page
+            number: page,
+            first: page === 0,
+            last: page >= totalPages - 1,
+            empty: content.length === 0
         };
     }
 
@@ -255,24 +195,10 @@ export class BookApiService {
      * Get the set of book IDs borrowed by the current user
      * @returns Observable of borrowed book IDs
      */
-    static getUserBorrowedBookIds(): Observable<Set<string>> {
-        return of(new Set(USER_BORROWED_BOOKS.map(b => b.bookId))).pipe(delay(100));
-    }
-
-    /**
-     * Get the list of books borrowed by the current user
-     * @returns Observable of borrowed books
-     */
-    static getUserBorrowedBooks(): Observable<BorrowedBook[]> {
-        return of([...USER_BORROWED_BOOKS]).pipe(delay(200));
-    }
-
-    /**
-     * Get the history of books borrowed by the current user
-     * @returns Observable of borrowed books history
-     */
-    static getUserBorrowHistory(): Observable<BorrowedBook[]> {
-        return of([...USER_BORROW_HISTORY]).pipe(delay(200));
+    getUserBorrowedBookIds(): Observable<Set<string>> {
+        // Return the client-side tracked set for now
+        // TODO: Fetch from API when endpoint is available
+        return of(this.userBorrowedBookIds);
     }
 
     /**
@@ -280,218 +206,570 @@ export class BookApiService {
      * @param bookId - The book ID to check
      * @returns Observable of boolean
      */
-    static isBookBorrowedByUser(bookId: string): Observable<boolean> {
-        const isBorrowed = USER_BORROWED_BOOKS.some(b => b.bookId === bookId);
-        return of(isBorrowed).pipe(delay(100));
+    isBookBorrowedByUser(bookId: string): Observable<boolean> {
+        return of(this.userBorrowedBookIds.has(bookId));
     }
 
     /**
      * Borrow a book for the current user
-     * @param bookId - The book ID to borrow
+     * @param bookPublicId - The book's public ID to borrow
      * @returns Observable of borrow result
      */
-    static borrowBook(bookId: string): Observable<BorrowResult> {
-        // Import FineApiService dynamically to avoid circular dependencies
-        // In a real app, this would be handled by dependency injection
-        // For now, we'll use a simple check
+    borrowBook(bookPublicId: string): Observable<BorrowResult> {
+        // Get user's public ID from AuthService (extracted from JWT token)
+        const userPublicId = this.authService.getUserPublicId();
 
-        // Check if user has unpaid fines (this should be called from the component level)
-        // The component should check before calling this method
+        if (!userPublicId) {
+            return of({
+                success: false,
+                message: 'Unable to borrow: User ID not found. Please log in again.'
+            });
+        }
 
         // Check if already borrowed by user
-        if (USER_BORROWED_BOOKS.some(b => b.bookId === bookId)) {
+        if (this.userBorrowedBookIds.has(bookPublicId)) {
             return of({
                 success: false,
                 message: 'You have already borrowed this book.'
-            }).pipe(delay(300));
+            });
         }
 
-        // Find the book
-        const bookIndex = MOCK_BOOKS.findIndex(b => b.bookId === bookId);
-        if (bookIndex === -1) {
-            return of({
-                success: false,
-                message: 'Book not found.'
-            }).pipe(delay(300));
-        }
-
-        const book = MOCK_BOOKS[bookIndex];
-
-        // Check if book is available
-        if (book.availabilityStatus !== AvailabilityStatus.AVAILABLE) {
-            return of({
-                success: false,
-                message: 'This book is not available for borrowing.'
-            }).pipe(delay(300));
-        }
-
-        // Borrow the book - update status and add to user's borrowed list
-        MOCK_BOOKS[bookIndex] = {
-            ...book,
-            availabilityStatus: AvailabilityStatus.BORROWED,
-            borrowedUntil: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() // 14 days from now
+        const issueRequest = {
+            bookPublicId,
+            userPublicId
         };
 
-        USER_BORROWED_BOOKS.push({
-            bookId: bookId,
-            borrowedDate: new Date().toISOString()
-        });
+        return this.http.post<ApiResponse<any>>(`${this.borrowUrl}/issue`, issueRequest).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS') {
+                    this.userBorrowedBookIds.add(bookPublicId);
+                    return {
+                        success: true,
+                        message: response.message || 'Book borrowed successfully!'
+                    };
+                }
+                return {
+                    success: false,
+                    message: response.message || 'Failed to borrow book.'
+                };
+            }),
+            catchError(error => {
+                console.error('Error borrowing book:', error);
+                const errorMessage = error.error?.message || 'An error occurred while borrowing the book.';
+                return of({
+                    success: false,
+                    message: errorMessage
+                });
+            })
+        );
+    }
 
-        return of({
-            success: true,
-            message: 'Book borrowed successfully! Due date is in 14 days.',
-            book: MOCK_BOOKS[bookIndex]
-        }).pipe(delay(500));
+    /**
+     * Get the list of books currently borrowed by the current user
+     * @returns Observable of borrowed books
+     */
+    getUserBorrowedBooks(): Observable<BorrowedBook[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data.map(record => this.mapApiBorrowRecordToBorrowedBook(record));
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrowed books:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
+     * Get the raw API borrow records for currently borrowed books
+     * @returns Observable of raw API borrow records
+     */
+    getUserBorrowedBooksRaw(): Observable<ApiBorrowRecord[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data;
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrowed books:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
+     * Get the history of books borrowed by the current user
+     * @returns Observable of borrowed books history
+     */
+    getUserBorrowHistory(): Observable<BorrowedBook[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my/history`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data.map(record => this.mapApiBorrowRecordToBorrowedBook(record));
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrow history:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
+     * Get the raw API borrow records for borrow history
+     * @returns Observable of raw API borrow records
+     */
+    getUserBorrowHistoryRaw(): Observable<ApiBorrowRecord[]> {
+        return this.http.get<ApiResponse<ApiBorrowRecord[]>>(`${this.borrowUrl}/my/history`).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS' && response.data) {
+                    return response.data;
+                }
+                return [];
+            }),
+            catchError(error => {
+                console.error('Error fetching borrow history:', error);
+                return of([]);
+            })
+        );
+    }
+
+    /**
+     * Map API borrow record to frontend BorrowedBook model
+     */
+    private mapApiBorrowRecordToBorrowedBook(record: ApiBorrowRecord): BorrowedBook {
+        return {
+            bookId: record.book?.publicId || '',
+            borrowedDate: record.borrowedDate || record.issueDate,
+            dueDate: record.dueDate,
+            returnedDate: record.returnDate || undefined
+        };
     }
 }
 
 /**
- * Mock data for books borrowed by the current user
- * In a real app, this would come from the backend based on user session
- */
-const USER_BORROWED_BOOKS: BorrowedBook[] = [];
-
-/**
- * Mock data for book borrowing history
- */
-const USER_BORROW_HISTORY: BorrowedBook[] = [
-    {
-        bookId: 'B001',
-        borrowedDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days ago
-        returnedDate: new Date(Date.now() - 16 * 24 * 60 * 60 * 1000).toISOString() // 16 days ago
-    },
-    {
-        bookId: 'B003',
-        borrowedDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(), // 60 days ago
-        returnedDate: new Date(Date.now() - 53 * 24 * 60 * 60 * 1000).toISOString() // 53 days ago
-    }
-];
-
-/**
- * Mock data for current book borrowers (for admin view)
- */
-const MOCK_BORROWERS: { [bookId: string]: BookBorrower[] } = {
-    'B002': [
-        {
-            memberId: 'M001',
-            memberName: 'John Smith',
-            borrowedDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-            expectedReturnDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-        }
-    ],
-    'B005': [
-        {
-            memberId: 'M002',
-            memberName: 'Emily Johnson',
-            borrowedDate: new Date(Date.now() - 11 * 24 * 60 * 60 * 1000).toISOString(),
-            expectedReturnDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
-        }
-    ],
-    'B010': [
-        {
-            memberId: 'M003',
-            memberName: 'Michael Brown',
-            borrowedDate: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-            expectedReturnDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
-        }
-    ],
-    'B015': [
-        {
-            memberId: 'M004',
-            memberName: 'Sarah Davis',
-            borrowedDate: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
-            expectedReturnDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString()
-        }
-    ]
-};
-
-/**
  * Admin API service for book management operations
+ * Uses mock data for admin operations until admin API endpoints are integrated
  */
+@Injectable({
+    providedIn: 'root'
+})
 export class AdminBookApiService {
-    /**
-     * Get all books for admin view (no pagination by default)
-     * @param pageRequest - Optional pagination parameters
-     * @returns Observable of paginated result of all books
-     */
-    static getAllBooksForAdmin(pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        const paginated = BookApiService['paginate']([...MOCK_BOOKS], pageRequest);
-        return of(paginated).pipe(delay(300));
-    }
+    private readonly bookApiService = inject(BookApiService);
 
     /**
-     * Search books for admin (uses same logic as regular search)
-     * @param filters - Search criteria
+     * Search books for admin with client-side filtering
+     * @param filters - Search criteria (title, author, category)
      * @param pageRequest - Pagination parameters
      * @returns Observable of paginated result of filtered books
      */
-    static searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
-        return BookApiService.searchBooks(filters, pageRequest);
+    searchBooksForAdmin(filters: BookSearchFilters, pageRequest?: PageRequest): Observable<PageResult<Book>> {
+        return this.bookApiService.getAllBooks().pipe(
+            map((books: Book[]) => {
+                // Client-side filtering for admin
+                let filtered = [...books];
+
+                if (filters.title?.trim()) {
+                    const titleQuery = filters.title.toLowerCase().trim();
+                    filtered = filtered.filter((book: Book) =>
+                        book.title.toLowerCase().includes(titleQuery)
+                    );
+                }
+
+                if (filters.author?.trim()) {
+                    const authorQuery = filters.author.toLowerCase().trim();
+                    filtered = filtered.filter((book: Book) =>
+                        book.author.toLowerCase().includes(authorQuery)
+                    );
+                }
+
+                if (filters.category?.trim()) {
+                    filtered = filtered.filter((book: Book) =>
+                        book.category === filters.category
+                    );
+                }
+
+                return this.bookApiService.paginateClientSide(filtered, pageRequest);
+            })
+        );
     }
 
     /**
-     * Check if a book can be edited (no active borrowers)
+     * Check if a book can be edited (mock: always returns true for now)
      * @param bookId - The book ID to check
      * @returns Observable of boolean indicating if book can be edited
      */
-    static canEditBook(bookId: string): Observable<boolean> {
-        const hasBorrowers = MOCK_BORROWERS[bookId] && MOCK_BORROWERS[bookId].length > 0;
-        return of(!hasBorrowers).pipe(delay(100));
+    canEditBook(bookId: string): Observable<boolean> {
+        // TODO: Implement actual API call when admin endpoint is available
+        return of(true);
     }
 
     /**
-     * Get list of members currently borrowing a book
+     * Get list of members currently borrowing a book (mock: returns empty for now)
      * @param bookId - The book ID
      * @returns Observable of array of borrowers
      */
-    static getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
-        const borrowers = MOCK_BORROWERS[bookId] || [];
-        return of([...borrowers]).pipe(delay(200));
+    getBookBorrowers(bookId: string): Observable<BookBorrower[]> {
+        // TODO: Implement actual API call when admin endpoint is available
+        return of([]);
     }
 
     /**
-     * Update book details (admin only)
+     * Update book details (mock implementation)
      * @param bookId - The book ID to update
      * @param updateData - The updated book information
      * @returns Observable of update result
      */
-    static updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
-        // Find the book
-        const bookIndex = MOCK_BOOKS.findIndex(b => b.bookId === bookId);
-        if (bookIndex === -1) {
-            return of({
-                success: false,
-                message: 'Book not found.'
-            }).pipe(delay(300));
-        }
-
-        // Check if book has active borrowers
-        const hasBorrowers = MOCK_BORROWERS[bookId] && MOCK_BORROWERS[bookId].length > 0;
-        if (hasBorrowers) {
-            return of({
-                success: false,
-                message: 'Cannot edit book details while it is currently borrowed by members.'
-            }).pipe(delay(300));
-        }
-
-        const existingBook = MOCK_BOOKS[bookIndex];
-
-        // Update the book
-        MOCK_BOOKS[bookIndex] = {
-            ...existingBook,
-            title: updateData.title,
-            author: updateData.author,
-            category: updateData.category,
-            description: updateData.description
-        };
-
-        const updatedBook = MOCK_BOOKS[bookIndex];
-
+    updateBook(bookId: string, updateData: BookUpdateRequest): Observable<UpdateResult> {
+        // TODO: Implement actual API call when admin endpoint is available
+        // For now, return a mock success response
         return of({
             success: true,
-            message: `${updatedBook.bookId}, (${updatedBook.title}, ${updatedBook.author}) details are updated successfully.`,
-            book: updatedBook
-        }).pipe(delay(500));
+            message: `Book ${bookId} updated successfully (mock).`,
+            book: {
+                id: 1,
+                publicId: bookId,
+                bookId: bookId,
+                bookTitle: updateData.title,
+                title: updateData.title,
+                author: updateData.author,
+                category: updateData.category,
+                description: updateData.description,
+                totalCopies: 5,
+                availabilityStatus: AvailabilityStatus.AVAILABLE,
+                totalAvailableCopies: 5
+            }
+        });
     }
 }
 
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminBookService {
+    private apiUrl = `${environment.apiBaseUrl}/admin`;
+
+    constructor(private http: HttpClient) { }
+
+    getAllBooks(pageRequest: PageRequest): Observable<PageResult<Book>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (pageRequest.sort) {
+            params = params.set('sortBy', pageRequest.sort);
+        }
+        if (pageRequest.direction) {
+            params = params.set('direction', pageRequest.direction);
+        }
+
+        return this.http.get<any>(`${this.apiUrl}/books`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    searchBooks(filters: BookSearchFilters, pageRequest: PageRequest): Observable<PageResult<Book>> {
+        return this.http.get<any>(`${this.apiUrl}/books`, {
+            params: new HttpParams()
+                .set('page', '0')
+                .set('size', '1000')
+        }).pipe(
+            map(response => {
+                let books: Book[] = response.data?.content || [];
+
+                if (filters.title) {
+                    const titleLower = filters.title.toLowerCase();
+                    books = books.filter(b => b.bookTitle?.toLowerCase().includes(titleLower));
+                }
+                if (filters.author) {
+                    const authorLower = filters.author.toLowerCase();
+                    books = books.filter(b => {
+                        const authorName = b.author || (b.authors && b.authors.length > 0 ? b.authors.map((a: any) => a.name).join(', ') : '');
+                        return authorName.toLowerCase().includes(authorLower);
+                    });
+                }
+                if (filters.category) {
+                    books = books.filter(b => b.category === filters.category);
+                }
+                if (filters.bookId) {
+                    const idLower = filters.bookId.toLowerCase();
+                    books = books.filter(b => b.publicId?.toLowerCase().includes(idLower));
+                }
+
+                const start = pageRequest.page * pageRequest.size;
+                const end = start + pageRequest.size;
+                const paginatedBooks = books.slice(start, end);
+
+                return {
+                    content: paginatedBooks,
+                    totalElements: books.length,
+                    totalPages: Math.ceil(books.length / pageRequest.size),
+                    size: pageRequest.size,
+                    number: pageRequest.page,
+                    first: pageRequest.page === 0,
+                    last: pageRequest.page >= Math.ceil(books.length / pageRequest.size) - 1,
+                    empty: paginatedBooks.length === 0
+                };
+            })
+        );
+    }
+
+    getBookBorrowers(bookId: number): Observable<BookBorrower[]> {
+        return this.http.get<any>(`${this.apiUrl}/books/${bookId}/borrowers`).pipe(
+            map(response => response.data)
+        );
+    }
+
+    canEditBook(bookId: number): Observable<boolean> {
+        return this.http.get<any>(`${this.apiUrl}/books/${bookId}/can-edit`).pipe(
+            map(response => response.data)
+        );
+    }
+
+    updateBook(bookId: number, updateData: BookUpdateRequest): Observable<UpdateResult> {
+        return this.http.put<any>(`${this.apiUrl}/books/${bookId}`, updateData).pipe(
+            map(response => {
+                return {
+                    success: response.success,
+                    message: response.message,
+                    book: response.data
+                };
+            })
+        );
+    }
+
+    addBook(bookData: any): Observable<UpdateResult> {
+        return this.http.post<any>(`${this.apiUrl}/books`, bookData).pipe(
+            map(response => {
+                return {
+                    success: response.success !== false,
+                    message: response.message || 'Book added successfully',
+                    book: response.data
+                };
+            })
+        );
+    }
+
+    deleteBook(bookId: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/books/${bookId}`);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminUserService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/users`;
+
+    constructor(private http: HttpClient) { }
+
+    getAllUsers(pageRequest: PageRequest): Observable<PageResult<User>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (pageRequest.sort) {
+            params = params.set('sortBy', pageRequest.sort);
+        }
+        if (pageRequest.direction) {
+            params = params.set('direction', pageRequest.direction);
+        }
+
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    searchUsers(name: string, pageRequest: PageRequest): Observable<PageResult<User>> {
+        const params = new HttpParams()
+            .set('name', name)
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        return this.http.get<any>(`${this.apiUrl}/search`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    deleteUser(publicId: string): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/${publicId}`);
+    }
+
+    addUser(userData: UserCreateRequest): Observable<any> {
+        return this.http.post<any>(this.apiUrl, userData);
+    }
+
+    updateUserRole(publicId: string, role: string): Observable<any> {
+        const params = new HttpParams().set('role', role);
+        return this.http.put<any>(`${this.apiUrl}/${publicId}/role`, null, { params });
+    }
+
+    toggleDefaulter(publicId: string, isDefaulter: boolean): Observable<any> {
+        const params = new HttpParams().set('isDefaulter', isDefaulter.toString());
+        return this.http.put<any>(`${this.apiUrl}/${publicId}/defaulter`, null, { params });
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminDonationService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/donations`;
+
+    constructor(private http: HttpClient) { }
+
+    getPendingDonations(): Observable<BookDonation[]> {
+        return this.http.get<any>(this.apiUrl).pipe(
+            map(response => response.data)
+        );
+    }
+
+    getAllDonations(pageRequest: PageRequest): Observable<PageResult<BookDonation>> {
+        const params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        return this.http.get<any>(`${this.apiUrl}/all`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    approveDonation(donationId: number, approvalDetail: DonationApprovalRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${donationId}/approve`, approvalDetail);
+    }
+
+    rejectDonation(donationId: number, adminNotes: string): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${donationId}/reject`, adminNotes);
+    }
+}
+
+export interface ComplaintFilters {
+    searchTerm?: string;
+    category?: string;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminComplaintService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/complaints`;
+
+    constructor(private http: HttpClient) { }
+
+    getAllComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        if (filters.searchTerm) params = params.set('searchTerm', filters.searchTerm);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.status) params = params.set('status', filters.status);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    getEscalatedComplaints(filters: ComplaintFilters, pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        if (filters.searchTerm) params = params.set('searchTerm', filters.searchTerm);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.status) params = params.set('status', filters.status);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        return this.http.get<any>(`${this.apiUrl}/escalated`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    getAssignedComplaints(pageRequest: PageRequest): Observable<PageResult<Complaint>> {
+        const params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString())
+            .set('sortBy', pageRequest.sort || 'createdAt')
+            .set('direction', pageRequest.direction || 'desc');
+
+        return this.http.get<any>(`${environment.apiBaseUrl}/staff/complaints`, { params }).pipe(
+            map(response => response.data)
+        );
+    }
+
+    resolveComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${complaintId}/resolve`, action);
+    }
+
+    rejectComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${complaintId}/reject`, action);
+    }
+
+    getComplaintDetails(complaintId: string): Observable<Complaint> {
+        return this.http.get<any>(`${this.apiUrl}/${complaintId}`).pipe(
+            map(response => response.data)
+        );
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminDashboardService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/dashboard`;
+
+    constructor(private http: HttpClient) { }
+
+    getStats(): Observable<DashboardStats> {
+        return this.http.get<any>(this.apiUrl).pipe(
+            map(response => response.data)
+        );
+    }
+}
+
+export interface BorrowedBooksFilters {
+    memberName?: string;
+    category?: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminBorrowedBooksService {
+    private apiUrl = `${environment.apiBaseUrl}/admin/borrowed-books`;
+
+    constructor(private http: HttpClient) { }
+
+    getAllBorrowedBooks(filters: BorrowedBooksFilters, pageRequest: PageRequest): Observable<PageResult<AdminBorrowedBook>> {
+        let params = new HttpParams()
+            .set('page', pageRequest.page.toString())
+            .set('size', pageRequest.size.toString());
+
+        if (filters.memberName) params = params.set('memberName', filters.memberName);
+        if (filters.category) params = params.set('category', filters.category);
+        if (filters.startDate) params = params.set('startDate', filters.startDate);
+        if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+        return this.http.get<any>(this.apiUrl, { params }).pipe(
+            map(response => response.data || { content: [], totalElements: 0, totalPages: 0, size: pageRequest.size, number: pageRequest.page, first: pageRequest.page === 0, last: false, empty: true })
+        );
+    }
+}
