@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AdminBorrowedBook, PageRequest } from '../../books/models';
@@ -9,7 +9,7 @@ import { AdminBorrowedBooksService, BorrowedBooksFilters, BOOK_CATEGORIES } from
 
 @Component({
     selector: 'app-borrowed-books',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './borrowed-books.html',
     styleUrls: ['./borrowed-books.css'],
 })
@@ -123,7 +123,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         this.loadBorrowedBooks();
     }
 
-    formatDate(dateString?: string): string {
+    formatDate(dateString?: string | null): string {
         if (!dateString) return '-';
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
