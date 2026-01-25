@@ -97,27 +97,43 @@ export class AdminProfile implements OnInit {
         this.updateError.set(null);
 
         const formValue = this.profileForm.getRawValue();
-        const result = this.authService.updateProfile({
-            name: formValue.name,
-            email: formValue.email,
+
+        const addressParts = [
+            formValue.addressLine1,
+            formValue.addressLine2,
+            formValue.city,
+            formValue.state,
+            formValue.pincode
+        ].filter(part => part && part.trim().length > 0);
+
+        const fullAddress = addressParts.join(', ');
+
+        const requestData = {
+            customerName: formValue.name,
             countryCode: formValue.countryCode,
             mobileNumber: formValue.mobileNumber,
-            addressLine1: formValue.addressLine1,
-            addressLine2: formValue.addressLine2 || '',
-            city: formValue.city,
-            state: formValue.state,
-            pincode: formValue.pincode,
+            address: fullAddress
+        };
+
+        this.authService.updateProfile(requestData).subscribe({
+            next: (response) => {
+                this.isSubmitting.set(false);
+                if (response.status === 'SUCCESS') {
+                    this.isEditing.set(false);
+                    this.updateSuccess.set(true);
+                    setTimeout(() => this.updateSuccess.set(false), 3000);
+                    // Note: Local currentUser signal is not updated here as API returns UserProfile 
+                    // which differs from CurrentUser structure (address fields).
+                    // A page reload would refresh the data.
+                } else {
+                    this.updateError.set(response.message || 'Failed to update profile. Please try again.');
+                }
+            },
+            error: (err) => {
+                this.isSubmitting.set(false);
+                this.updateError.set(err.message || 'Failed to update profile. Please try again.');
+            }
         });
-
-        this.isSubmitting.set(false);
-
-        if (result.success) {
-            this.isEditing.set(false);
-            this.updateSuccess.set(true);
-            setTimeout(() => this.updateSuccess.set(false), 3000);
-        } else {
-            this.updateError.set(result.error || 'Failed to update profile. Please try again.');
-        }
     }
 
     protected logout(): void {

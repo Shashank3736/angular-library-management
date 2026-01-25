@@ -217,7 +217,7 @@
         <div class="modal-body">
             <!-- Modal icons based on type -->
             <div class="modal-icon" [ngClass]="{
-                    'icon-unavailable': modalState.type === 'unavailable',
+                    'icon-unavailable': modalState.type === 'unavailable' || modalState.type === 'fines',
                     'icon-borrowed': modalState.type === 'borrowed',
                     'icon-borrow': modalState.type === 'borrow',
                     'icon-success': modalState.type === null
@@ -251,6 +251,14 @@
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="9 12 12 15 16 10"></polyline>
                 </svg>
+                <!-- Fines icon -->
+                <svg *ngIf="modalState.type === 'fines'" xmlns="http://www.w3.org/2000/svg" width="48" height="48"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
             </div>
             <p class="modal-message">{{ modalState.message }}</p>
         </div>
@@ -269,7 +277,10 @@
                 </button>
             </ng-container>
             <!-- Single button for other modal types -->
-            <button *ngIf="modalState.type !== 'borrow'" class="btn btn-primary" (click)="closeModal()">Got it</button>
+            <button *ngIf="modalState.type !== 'borrow' && modalState.type !== 'fines'" class="btn btn-primary"
+                (click)="closeModal()">Got it</button>
+            <button *ngIf="modalState.type === 'fines'" class="btn btn-primary" (click)="navigateToFines()">Pay
+                Fines</button>
         </div>
     </div>
 </div>

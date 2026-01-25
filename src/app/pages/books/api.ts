@@ -98,11 +98,14 @@ export class BookApiService {
             .set('page', (pageRequest?.page || 0).toString())
             .set('size', (pageRequest?.size || 10).toString());
 
+        let endpoint = this.baseUrl;
+
         if (filters.query?.trim()) {
-            params = params.set('query', filters.query.trim());
+            params = params.set('q', filters.query.trim());
+            endpoint = `${this.baseUrl}/search`;
         }
 
-        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number; first: boolean; last: boolean }>>(this.baseUrl, { params }).pipe(
+        return this.http.get<ApiResponse<{ content: ApiBook[]; page: number; totalPages: number; totalElements: number; size: number; first: boolean; last: boolean }>>(endpoint, { params }).pipe(
             map(response => {
                 if (response.status === 'SUCCESS' && response.data) {
                     const data = response.data;

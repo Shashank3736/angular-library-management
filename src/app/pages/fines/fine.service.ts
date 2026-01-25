@@ -49,7 +49,7 @@ export class FineService {
             `${this.baseUrl}`,
             { headers: this.getHeaders() }
         ).pipe(
-            map(response => response.data || [])
+            map(response => (response.data || []).filter(fine => !fine.paid))
         );
     }
 
