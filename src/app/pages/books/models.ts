@@ -136,7 +136,8 @@ export interface BorrowedBook {
     bookId: string;
     borrowedDate: string; // ISO date string
     dueDate?: string; // ISO date string for when book is due
-    returnedDate?: string; // ISO date string, optional
+
+    returnDate?: string | null; // ISO date string from API
 }
 
 /**

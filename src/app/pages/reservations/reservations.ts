@@ -35,7 +35,7 @@ export class Reservations implements OnInit {
                         bookId: record.book?.publicId || '',
                         borrowedDate: record.borrowedDate || record.issueDate,
                         dueDate: record.dueDate,
-                        returnedDate: record.returnDate || undefined,
+                        returnDate: record.returnDate || undefined,
                         book: mapApiBookToBook(record.book)
                     }));
                 this.isLoading = false;
@@ -56,7 +56,7 @@ export class Reservations implements OnInit {
                         bookId: record.book?.publicId || '',
                         borrowedDate: record.borrowedDate || record.issueDate,
                         dueDate: record.dueDate,
-                        returnedDate: record.returnDate || undefined,
+                        returnDate: record.returnDate || undefined,
                         book: mapApiBookToBook(record.book)
                     }));
             },

@@ -1,7 +1,7 @@
 <nav class="navbar">
     <div class="navbar-container">
         <!-- Logo & Brand -->
-        <a routerLink="/admin" class="navbar-brand">
+        <a [routerLink]="dashboardLink()" class="navbar-brand">
             <div class="logo">
                 <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <!-- Shield Icon for Admin -->
@@ -10,15 +10,15 @@
                     <path d="M16 20 L18 22 L24 16" stroke="white" stroke-width="2" stroke-linecap="round" />
                 </svg>
             </div>
-            <span class="brand-name">{{ libraryName }}</span>
+            <span class="brand-name">{{ libraryName() }}</span>
         </a>
 
         <!-- Desktop Navigation Links -->
         <ul class="nav-links">
-            @for (link of navLinks; track link.path) {
+            @for (link of navLinks(); track link.path) {
             <li>
                 <a [routerLink]="link.path" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: link.path === '/admin' }" class="nav-link">
+                    [routerLinkActiveOptions]="{ exact: link.path === dashboardLink() }" class="nav-link">
                     @if (link.icon) { <span class="nav-icon">{{ link.icon }}</span> }
                     {{ link.label }}
                 </a>
@@ -51,10 +51,10 @@
     <!-- Mobile Navigation -->
     <div class="mobile-nav" [class.open]="isMobileMenuOpen()">
         <ul class="mobile-nav-links">
-            @for (link of navLinks; track link.path) {
+            @for (link of navLinks(); track link.path) {
             <li>
                 <a [routerLink]="link.path" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: link.path === '/admin' }" class="mobile-nav-link"
+                    [routerLinkActiveOptions]="{ exact: link.path === dashboardLink() }" class="mobile-nav-link"
                     (click)="toggleMobileMenu()">
                     @if (link.icon) { <span class="nav-icon">{{ link.icon }}</span> }
                     {{ link.label }}

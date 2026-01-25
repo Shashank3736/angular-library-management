@@ -104,7 +104,13 @@ export class MembersManagement implements OnInit, OnDestroy {
 
         this.adminUserService.getAllUsers(pageRequest).subscribe({
             next: (pageResult) => {
-                this.members = pageResult.content;
+                const isUserAdmin = this.authService.isAdmin();
+                this.members = pageResult.content.filter(user => {
+                    if (isUserAdmin) {
+                        return !user.roles.includes('ADMIN');
+                    }
+                    return !user.roles.includes('ADMIN') && !user.roles.includes('STAFF');
+                });
                 this.totalElements = pageResult.totalElements;
                 this.totalPages = pageResult.totalPages;
                 this.isLoading = false;
@@ -130,7 +136,13 @@ export class MembersManagement implements OnInit, OnDestroy {
         const pageRequest: PageRequest = { page: this.currentPage, size: this.pageSize };
         this.adminUserService.searchUsers(name, pageRequest).subscribe({
             next: (pageResult) => {
-                this.members = pageResult.content;
+                const isUserAdmin = this.authService.isAdmin();
+                this.members = pageResult.content.filter(user => {
+                    if (isUserAdmin) {
+                        return !user.roles.includes('ADMIN');
+                    }
+                    return !user.roles.includes('ADMIN') && !user.roles.includes('STAFF');
+                });
                 this.totalElements = pageResult.totalElements;
                 this.totalPages = pageResult.totalPages;
                 this.isLoading = false;
