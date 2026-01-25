@@ -39,9 +39,42 @@
                         <span class="info-value">{{ formattedMobile }}</span>
                     </div>
 
+                    <div class="info-item">
+                        <span class="info-label">Date of Birth</span>
+                        <span class="info-value">{{ memberData().dateOfBirth | date:'mediumDate' }}</span>
+                    </div>
+
                     <div class="info-item info-item-full">
                         <span class="info-label">Address</span>
                         <span class="info-value">{{ formattedAddress }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h2 class="section-title">Library Statistics</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Current Borrows</span>
+                        <span class="info-value">{{ memberData().currentBorrows }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total History</span>
+                        <span class="info-value">{{ memberData().totalBorrowHistory }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Overdue Books</span>
+                        <span class="info-value">{{ memberData().overdueBooks }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Unpaid Fines</span>
+                        <span class="info-value">{{ memberData().totalUnpaidFine | currency:'INR' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Status</span>
+                        <span class="info-value" [class.defaulter]="memberData().isDefaulter">
+                            {{ memberData().isDefaulter ? 'Defaulter' : 'Active' }}
+                        </span>
                     </div>
                 </div>
             </div>

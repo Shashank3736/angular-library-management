@@ -141,6 +141,7 @@ export interface BorrowedBook {
     dueDate?: string; // ISO date string for when book is due
 
     returnDate?: string | null; // ISO date string from API
+    status?: string; // Status of the borrowed book
 }
 
 /**
@@ -317,6 +318,7 @@ export interface DashboardStats {
  * Extended Borrowed Book with full book details for admin view
  */
 export interface AdminBorrowedBook extends BorrowedBook {
+    id?: number; // Borrow record ID
     user: {
         publicId: string;
         customerName: string;
@@ -399,7 +401,7 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
             totalCopies: apiBook.totalCopies || 0,
             coverUrl: apiBook.coverUrl,
             coverImage: apiBook.coverUrl,
-            availabilityStatus: (apiBook.totalCopies || 0) > 0
+            availabilityStatus: (apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0) > 0
                 ? AvailabilityStatus.AVAILABLE
                 : AvailabilityStatus.UNAVAILABLE,
             totalAvailableCopies: apiBook.totalAvailableCopies ?? apiBook.totalCopies ?? 0,

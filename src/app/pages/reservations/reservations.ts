@@ -5,6 +5,7 @@ import { BorrowedBook, Book, AvailabilityStatus, ApiBorrowRecord, mapApiBookToBo
 
 interface ExtendedBorrowedBook extends BorrowedBook {
     book: Book;
+    status?: string;
 }
 
 @Component({
@@ -24,6 +25,30 @@ export class Reservations implements OnInit {
         this.loadData();
     }
 
+    onReturnBook(bookId: string) {
+        if (!confirm('Are you sure you want to return this book?')) {
+            return;
+        }
+
+        this.isLoading = true;
+        this.bookApiService.returnBook(bookId).subscribe({
+            next: (result) => {
+                if (result.success) {
+                    alert(result.message);
+                    this.loadData(); // Refresh list to show updated status
+                } else {
+                    alert(result.message);
+                    this.isLoading = false;
+                }
+            },
+            error: (error) => {
+                console.error('Error returning book:', error);
+                alert('An error occurred while returning the book.');
+                this.isLoading = false;
+            }
+        });
+    }
+
     private loadData() {
         this.isLoading = true;
 
@@ -36,6 +61,7 @@ export class Reservations implements OnInit {
                         borrowedDate: record.borrowedDate || record.issueDate,
                         dueDate: record.dueDate,
                         returnDate: record.returnDate || undefined,
+                        status: record.status,
                         book: mapApiBookToBook(record.book)
                     }));
                 this.isLoading = false;
@@ -51,7 +77,7 @@ export class Reservations implements OnInit {
         this.bookApiService.getUserBorrowHistoryRaw().subscribe({
             next: (historyBooks) => {
                 this.borrowingHistory = historyBooks
-                    .filter(record => record.status !== 'BORROWED')
+                    .filter(record => record.status !== 'BORROWED' && record.status !== 'RETURN_INITIATED')
                     .map(record => ({
                         bookId: record.book?.publicId || '',
                         borrowedDate: record.borrowedDate || record.issueDate,

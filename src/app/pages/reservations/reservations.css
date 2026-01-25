@@ -161,3 +161,39 @@
 .empty-message {
     color: #718096;
 }
+
+.actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-return {
+    background-color: var(--primary-color, #3b82f6);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-return:hover {
+    background-color: var(--primary-hover, #2563eb);
+}
+
+.status-initiated {
+    background-color: #fffaf0;
+    color: #dd6b20;
+    border: 1px solid #fbd38d;
+}
+
+.return-pending-msg {
+    color: #718096;
+    font-size: 0.875rem;
+    font-style: italic;
+    padding: 0.5rem 0;
+}

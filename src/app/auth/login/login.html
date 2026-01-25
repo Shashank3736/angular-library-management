@@ -6,7 +6,7 @@
     <app-alert type="success" title="Login successful!" message="Redirecting to your dashboard..." />
     } @else {
     @if (loginError()) {
-    <app-alert type="error" [title]="loginError()!" message="Please check your credentials and try again." />
+    <app-alert type="error" title="Login Failed" [message]="loginError()!" />
     }
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
         <app-form-input inputId="email" label="Email Address" type="email" placeholder="you@example.com"

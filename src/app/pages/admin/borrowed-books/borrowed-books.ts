@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AdminBorrowedBook, PageRequest } from '../../books/models';
@@ -9,7 +9,7 @@ import { AdminBorrowedBooksService, BorrowedBooksFilters, BOOK_CATEGORIES } from
 
 @Component({
     selector: 'app-borrowed-books',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './borrowed-books.html',
     styleUrls: ['./borrowed-books.css'],
 })
@@ -49,6 +49,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         this.filterForm = this.fb.group({
             memberName: [''],
             category: [''],
+            status: [''],
             startDate: [''],
             endDate: ['']
         });
@@ -76,6 +77,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         return {
             memberName: formValue.memberName?.trim() || undefined,
             category: formValue.category?.trim() || undefined,
+            status: formValue.status?.trim() || undefined,
             startDate: formValue.startDate || undefined,
             endDate: formValue.endDate || undefined
         };
@@ -110,6 +112,27 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         });
     }
 
+    approveReturn(recordId: number) {
+        if (!confirm('Are you sure you want to approve this return?')) return;
+
+        this.isLoading = true;
+        this.cdr.markForCheck();
+
+        this.borrowedBooksService.approveReturn(recordId).subscribe({
+            next: () => {
+                this.isLoading = false;
+                this.loadBorrowedBooks(this.getFiltersFromForm());
+                alert('Return approved successfully!');
+            },
+            error: (err) => {
+                console.error('Error approving return:', err);
+                this.isLoading = false;
+                this.cdr.markForCheck();
+                alert('Failed to approve return. Please try again.');
+            }
+        });
+    }
+
     onPageChange(page: number) {
         if (page >= 0 && page < this.totalPages) {
             this.currentPage = page;
@@ -123,7 +146,7 @@ export class BorrowedBooks implements OnInit, OnDestroy {
         this.loadBorrowedBooks();
     }
 
-    formatDate(dateString: any): string {
+    formatDate(dateString?: string | null): string {
         if (!dateString) return '-';
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });

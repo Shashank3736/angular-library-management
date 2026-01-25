@@ -211,18 +211,24 @@ export class Register {
 
     const formValue = this.registerForm.getRawValue();
 
+    // Construct full address from components
+    const addressParts = [
+      formValue.addressLine1,
+      formValue.addressLine2,
+      formValue.city,
+      formValue.state,
+      formValue.pincode
+    ].filter(part => part && part.trim().length > 0);
+
+    const fullAddress = addressParts.join(', ');
+
     // Map form fields to match backend SignupRequest interface
     const signupRequest = {
       customerName: formValue.memberName,
       email: formValue.email,
       countryCode: formValue.countryCode,
       mobileNumber: formValue.mobileNumber,
-      address: formValue.addressLine1, // Using addressLine1 as main address
-      addressLine1: formValue.addressLine1,
-      addressLine2: formValue.addressLine2,
-      city: formValue.city,
-      state: formValue.state,
-      pinCode: formValue.pincode,
+      address: fullAddress,
       dateOfBirth: formValue.dateOfBirth,
       password: formValue.password,
       confirmPassword: formValue.confirmPassword,
