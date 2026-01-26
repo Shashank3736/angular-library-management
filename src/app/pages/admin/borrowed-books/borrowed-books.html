@@ -71,11 +71,11 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let borrowed of borrowedBooks" [class.overdue-row]="borrowed.status === 'OVERDUE'">
-                        <td class="book-title">{{ borrowed.book?.bookTitle || borrowed.book?.title || '-' }}</td>
-                        <td>{{ borrowed.book?.author || '-' }}</td>
-                        <td><span class="category-badge">{{ borrowed.book?.category || '-' }}</span></td>
-                        <td>{{ borrowed.user?.customerName || '-' }}</td>
-                        <td class="member-id">{{ borrowed.user?.publicId || '-' }}</td>
+                        <td class="book-title">{{ borrowed.book.bookTitle || borrowed.book.title || '-' }}</td>
+                        <td>{{ borrowed.book.author || '-' }}</td>
+                        <td><span class="category-badge">{{ borrowed.book.category || '-' }}</span></td>
+                        <td>{{ borrowed.user.customerName || '-' }}</td>
+                        <td class="member-id">{{ borrowed.user.publicId || '-' }}</td>
                         <td>{{ formatDate(borrowed.borrowedDate) }}</td>
                         <td>{{ formatDate(borrowed.returnDate) }}</td>
                         <td [class.overdue]="borrowed.status === 'OVERDUE'">
