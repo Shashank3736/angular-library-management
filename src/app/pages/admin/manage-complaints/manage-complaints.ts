@@ -200,8 +200,10 @@ export class ManageComplaints implements OnInit {
         };
 
         let obs;
-        if (this.isStaff && this.modalState.type === 'resolve') {
-            obs = this.adminComplaintService.resolveComplaintStaff(this.selectedComplaint.complaintId, action);
+        if (this.isStaff) {
+            obs = this.modalState.type === 'resolve'
+                ? this.adminComplaintService.resolveComplaintStaff(this.selectedComplaint.complaintId, action)
+                : this.adminComplaintService.rejectComplaintStaff(this.selectedComplaint.complaintId, action);
         } else {
             obs = this.modalState.type === 'resolve'
                 ? this.adminComplaintService.resolveComplaint(this.selectedComplaint.complaintId, action)

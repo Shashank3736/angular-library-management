@@ -1,0 +1,18 @@
+<div class="popup-container" [ngClass]="data.type || 'info'">
+    <div class="popup-header">
+        <h3 class="popup-title">{{ data.title || (data.type | titlecase) || 'Alert' }}</h3>
+    </div>
+
+    <div class="popup-content">
+        <p class="popup-message">{{ data.message }}</p>
+    </div>
+
+    <div class="popup-actions">
+        <button *ngIf="data.type === 'confirm'" class="btn-cancel" (click)="onCancel()">
+            {{ data.cancelText || 'Cancel' }}
+        </button>
+        <button class="btn-confirm" (click)="onConfirm()">
+            {{ data.confirmText || 'OK' }}
+        </button>
+    </div>
+</div>
