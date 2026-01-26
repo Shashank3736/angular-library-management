@@ -43,6 +43,9 @@ export const BOOK_CATEGORIES: BookCategory[] = [
     { value: 'ACTION', label: 'Action' },
     { value: 'SCIENCE', label: 'Science' },
     { value: 'OTHER', label: 'Other' }
+    { value: 'SCIENCE', label: 'Science' },
+    { value: 'HISTORY', label: 'History' },
+    { value: 'BIOGRAPHY', label: 'Biography' },
 ];
 
 
