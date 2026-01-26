@@ -2,8 +2,9 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Complaint, ComplaintStatus, PageRequest, ComplaintActionRequest } from '../../books/models';
-import { AdminComplaintService, ComplaintFilters } from '../../books/api';
+import { AdminComplaintService, ComplaintFilters, AdminUserService } from '../../books/api';
 import { AuthService } from '../../../auth/auth.service';
+import { User } from '../../books/models';
 
 interface ModalState {
     isOpen: boolean;
@@ -25,6 +26,7 @@ export class ManageComplaints implements OnInit {
     activeTab: 'all' | 'escalated' = 'all';
     isLoading = false;
     isSaving = false;
+    staffMembers: User[] = [];
 
     // Pagination
     currentPage = 0;
@@ -50,6 +52,7 @@ export class ManageComplaints implements OnInit {
         private fb: FormBuilder,
         private cdr: ChangeDetectorRef,
         private adminComplaintService: AdminComplaintService,
+        private adminUserService: AdminUserService,
         public authService: AuthService
     ) { }
 
@@ -68,6 +71,43 @@ export class ManageComplaints implements OnInit {
             endDate: ['']
         });
         this.loadComplaints();
+        this.loadStaffMembers();
+    }
+
+    loadStaffMembers() {
+        if (!this.isAdmin) return;
+
+        // Fetch all users and filter separately or search if API supports role filtering
+        // Using getAllUsers with large size then filtering client side for now as per plan
+        const pageRequest: PageRequest = { page: 0, size: 1000, sort: 'customerName', direction: 'asc' };
+        this.adminUserService.getAllUsers(pageRequest).subscribe({
+            next: (data) => {
+                // Filter users with 'staff' role
+                this.staffMembers = data.content.filter(u =>
+                    u.roles.some(r => r.toLowerCase() === 'staff')
+                );
+            },
+            error: (err) => console.error('Error loading staff', err)
+        });
+    }
+
+    onAssignStaff(complaint: Complaint, event: Event) {
+        const select = event.target as HTMLSelectElement;
+        const newStaffId = select.value;
+
+        if (!newStaffId || !complaint.complaintId) return;
+
+        this.adminComplaintService.assignComplaint(complaint.complaintId, newStaffId).subscribe({
+            next: () => {
+                this.showMessageModal('Success', 'Complaint re-assigned successfully.');
+                this.loadComplaints(); // Reload to refresh state
+            },
+            error: (err) => {
+                this.showMessageModal('Error', err.error?.message || 'Failed to re-assign complaint.');
+                // Revert selection if needed (could reload complaints)
+                this.loadComplaints();
+            }
+        });
     }
 
     setTab(tab: 'all' | 'escalated') {

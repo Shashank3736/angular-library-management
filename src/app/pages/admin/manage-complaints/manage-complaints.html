@@ -98,7 +98,19 @@
                                 {{ complaint.status.replace('_', ' ') }}
                             </span>
                         </td>
-                        <td>{{ complaint.assignedStaffName || '-' }}</td>
+                        <td>
+                            <ng-container *ngIf="complaint.status !== 'RESOLVED' && complaint.status !== 'REJECTED' && complaint.status !== 'CLOSED' && isAdmin; else staticStaff">
+                                <select (change)="onAssignStaff(complaint, $event)" class="form-select-sm">
+                                    <option value="" disabled [selected]="!complaint.assignedStaffId">Select Staff</option>
+                                    <option *ngFor="let staff of staffMembers" [value]="staff.publicId" [selected]="staff.customerName === complaint.assignedStaffName">
+                                        {{ staff.customerName }}
+                                    </option>
+                                </select>
+                            </ng-container>
+                            <ng-template #staticStaff>
+                                {{ complaint.assignedStaffName || 'Unassigned' }}
+                            </ng-template>
+                        </td>
                         <td>{{ formatDate(complaint.createdAt) }}</td>
                         <td class="actions-cell">
                             <button (click)="viewDetails(complaint)" class="btn btn-view btn-small">View</button>

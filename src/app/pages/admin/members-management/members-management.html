@@ -70,10 +70,6 @@
                                 [title]="member.defaulter ? 'Remove from defaulters' : 'Mark as defaulter'">
                                 {{ member.defaulter ? '✅ Normal' : '🚫 Mark Defaulter' }}
                             </button>
-                            <button type="button" (click)="promoteToAdmin(member)" class="btn btn-small btn-view"
-                                title="Change Role">
-                                🛠️ {{ member.roles.includes('ADMIN') ? 'Revoke Admin' : 'Make Admin' }}
-                            </button>
                             <button type="button" (click)="confirmDelete(member)" class="btn btn-small btn-edit"
                                 title="Delete user">
                                 🗑️ Delete
