@@ -203,11 +203,7 @@ export interface UpdateResult {
 
 export interface BookDonation {
     id: number;
-    user: {
-        publicId: string;
-        customerName: string;
-        email: string;
-    };
+    donorName: string;
     bookTitle: string;
     author: string;
     quantityOffered: number;

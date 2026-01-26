@@ -5,6 +5,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ApiResponse, PaymentMethod, PaymentReceipt } from './models';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../auth/auth.service';
+import { PopupService } from '../../shared/services/popup.service';
 
 @Component({
     selector: 'app-payment-receipt',
@@ -18,6 +19,7 @@ export class PaymentReceiptComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly authService = inject(AuthService);
     private readonly http = inject(HttpClient);
+    private readonly popupService = inject(PopupService);
 
     receipt = signal<PaymentReceipt | null>(null);
     isLoading = signal<boolean>(true);
@@ -99,7 +101,10 @@ export class PaymentReceiptComponent implements OnInit {
         console.log('Email receipt requested to:', receipt.userEmail);
         console.log('Receipt data:', receipt);
 
-        alert(`Receipt has been sent to ${receipt.userEmail} (simulated)`);
+        console.log('Email receipt requested to:', receipt.userEmail);
+        console.log('Receipt data:', receipt);
+
+        this.popupService.alert(`Receipt has been sent to ${receipt.userEmail} (simulated)`, 'Email Sent', 'success');
     }
 
     /**

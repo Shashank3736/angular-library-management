@@ -6,6 +6,7 @@ import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AdminBorrowedBook, PageRequest } from '../../books/models';
 import { AdminBorrowedBooksService, BorrowedBooksFilters, BOOK_CATEGORIES } from '../../books/api';
+import { PopupService } from '../../../shared/services/popup.service';
 
 @Component({
     selector: 'app-borrowed-books',
@@ -32,7 +33,8 @@ export class BorrowedBooks implements OnInit, OnDestroy {
     constructor(
         private fb: FormBuilder,
         private cdr: ChangeDetectorRef,
-        private borrowedBooksService: AdminBorrowedBooksService
+        private borrowedBooksService: AdminBorrowedBooksService,
+        private popupService: PopupService
     ) { }
 
     ngOnInit() {
@@ -113,24 +115,27 @@ export class BorrowedBooks implements OnInit, OnDestroy {
     }
 
     approveReturn(recordId: number) {
-        if (!confirm('Are you sure you want to approve this return?')) return;
+        this.popupService.confirm('Are you sure you want to approve this return?')
+            .subscribe((confirmed) => {
+                if (!confirmed) return;
 
-        this.isLoading = true;
-        this.cdr.markForCheck();
-
-        this.borrowedBooksService.approveReturn(recordId).subscribe({
-            next: () => {
-                this.isLoading = false;
-                this.loadBorrowedBooks(this.getFiltersFromForm());
-                alert('Return approved successfully!');
-            },
-            error: (err) => {
-                console.error('Error approving return:', err);
-                this.isLoading = false;
+                this.isLoading = true;
                 this.cdr.markForCheck();
-                alert('Failed to approve return. Please try again.');
-            }
-        });
+
+                this.borrowedBooksService.approveReturn(recordId).subscribe({
+                    next: () => {
+                        this.isLoading = false;
+                        this.loadBorrowedBooks(this.getFiltersFromForm());
+                        this.popupService.alert('Return approved successfully!', 'Success', 'success');
+                    },
+                    error: (err) => {
+                        console.error('Error approving return:', err);
+                        this.isLoading = false;
+                        this.cdr.markForCheck();
+                        this.popupService.alert('Failed to approve return. Please try again.', 'Error', 'error');
+                    }
+                });
+            });
     }
 
     onPageChange(page: number) {

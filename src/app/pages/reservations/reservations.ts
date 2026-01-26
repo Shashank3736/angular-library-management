@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { BookApiService } from '../books/api';
 import { BorrowedBook, Book, AvailabilityStatus, ApiBorrowRecord, mapApiBookToBook } from '../books/models';
+import { PopupService } from '../../shared/services/popup.service';
 
 interface ExtendedBorrowedBook extends BorrowedBook {
     book: Book;
@@ -20,33 +21,38 @@ export class Reservations implements OnInit {
     borrowingHistory: ExtendedBorrowedBook[] = [];
     isLoading = true;
     private readonly bookApiService = inject(BookApiService);
+    private readonly popupService = inject(PopupService);
 
     ngOnInit() {
         this.loadData();
     }
 
     onReturnBook(bookId: string) {
-        if (!confirm('Are you sure you want to return this book?')) {
-            return;
-        }
-
-        this.isLoading = true;
-        this.bookApiService.returnBook(bookId).subscribe({
-            next: (result) => {
-                if (result.success) {
-                    alert(result.message);
-                    this.loadData(); // Refresh list to show updated status
-                } else {
-                    alert(result.message);
-                    this.isLoading = false;
+        this.popupService.confirm('Are you sure you want to return this book?', 'Confirm Return')
+            .subscribe((confirmed) => {
+                if (!confirmed) {
+                    return;
                 }
-            },
-            error: (error) => {
-                console.error('Error returning book:', error);
-                alert('An error occurred while returning the book.');
-                this.isLoading = false;
-            }
-        });
+
+                this.isLoading = true;
+                this.bookApiService.returnBook(bookId).subscribe({
+                    next: (result) => {
+                        if (result.success) {
+                            this.popupService.alert(result.message, 'Success', 'success').subscribe(() => {
+                                this.loadData(); // Refresh list to show updated status
+                            });
+                        } else {
+                            this.popupService.alert(result.message, 'Error', 'error');
+                            this.isLoading = false;
+                        }
+                    },
+                    error: (error) => {
+                        console.error('Error returning book:', error);
+                        this.popupService.alert('An error occurred while returning the book.', 'Error', 'error');
+                        this.isLoading = false;
+                    }
+                });
+            });
     }
 
     private loadData() {
