@@ -159,9 +159,14 @@ export class ManageComplaints implements OnInit {
             response: this.actionForm.value.response
         };
 
-        const obs = this.modalState.type === 'resolve'
-            ? this.adminComplaintService.resolveComplaint(this.selectedComplaint.complaintId, action)
-            : this.adminComplaintService.rejectComplaint(this.selectedComplaint.complaintId, action);
+        let obs;
+        if (this.isStaff && this.modalState.type === 'resolve') {
+            obs = this.adminComplaintService.resolveComplaintStaff(this.selectedComplaint.complaintId, action);
+        } else {
+            obs = this.modalState.type === 'resolve'
+                ? this.adminComplaintService.resolveComplaint(this.selectedComplaint.complaintId, action)
+                : this.adminComplaintService.rejectComplaint(this.selectedComplaint.complaintId, action);
+        }
 
         obs.subscribe({
             next: (res) => {

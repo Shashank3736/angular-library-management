@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+
 import { BookDonation, PageRequest } from '../../books/models';
 import { AdminDonationService } from '../../books/api';
 
@@ -14,7 +14,7 @@ interface ModalState {
 
 @Component({
     selector: 'app-donations',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './donations.html',
     styleUrl: './donations.css',
 })
@@ -258,7 +258,7 @@ export class Donations implements OnInit {
                 const matchesSearch = !searchTerm ||
                     d.bookTitle.toLowerCase().includes(searchTerm) ||
                     d.author.toLowerCase().includes(searchTerm) ||
-                    (d.user?.customerName?.toLowerCase() || '').includes(searchTerm);
+                    d.donorName.toLowerCase().includes(searchTerm);
 
                 const matchesDate = (!filters.startDate || new Date(d.createdAt) >= new Date(filters.startDate)) &&
                     (!filters.endDate || new Date(d.createdAt) <= new Date(filters.endDate));
@@ -270,7 +270,7 @@ export class Donations implements OnInit {
                 const matchesSearch = !searchTerm ||
                     d.bookTitle.toLowerCase().includes(searchTerm) ||
                     d.author.toLowerCase().includes(searchTerm) ||
-                    (d.user?.customerName?.toLowerCase() || '').includes(searchTerm);
+                    d.donorName.toLowerCase().includes(searchTerm);
 
                 const matchesStatus = !filters.status || d.status === filters.status;
 
@@ -303,7 +303,7 @@ export class Donations implements OnInit {
         const headers = ['Date', 'Donor', 'Book Title', 'Author', 'Quantity Offered', 'Quantity Approved', 'Status'];
         const rows = donations.map(d => [
             this.formatDate(d.createdAt),
-            d.user.customerName,
+            d.donorName,
             d.bookTitle,
             d.author,
             d.quantityOffered.toString(),

@@ -753,6 +753,10 @@ export class AdminComplaintService {
         return this.http.post<any>(`${this.apiUrl}/${complaintId}/resolve`, action);
     }
 
+    resolveComplaintStaff(complaintId: string, action: ComplaintActionRequest): Observable<any> {
+        return this.http.post<any>(`${environment.apiBaseUrl}/staff/complaints/${complaintId}/resolve`, action);
+    }
+
     rejectComplaint(complaintId: string, action: ComplaintActionRequest): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/${complaintId}/reject`, action);
     }

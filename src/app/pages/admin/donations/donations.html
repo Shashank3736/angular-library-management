@@ -20,13 +20,8 @@
       <form [formGroup]="searchForm" class="search-form">
         <div class="search-inputs">
           <div class="form-group">
-            <input
-              type="text"
-              formControlName="searchTerm"
-              placeholder="Search by book title, author, or donor name..."
-              (input)="onSearchChange()"
-              class="form-input"
-            />
+            <input type="text" formControlName="searchTerm" placeholder="Search by book title, author, or donor name..."
+              (input)="onSearchChange()" class="form-input" />
           </div>
           <div class="form-group" *ngIf="activeTab === 'history'">
             <select formControlName="status" (change)="onSearchChange()" class="form-input">
@@ -37,22 +32,12 @@
             </select>
           </div>
           <div class="form-group">
-            <input
-              type="date"
-              formControlName="startDate"
-              placeholder="Start Date"
-              (change)="onSearchChange()"
-              class="form-input"
-            />
+            <input type="date" formControlName="startDate" placeholder="Start Date" (change)="onSearchChange()"
+              class="form-input" />
           </div>
           <div class="form-group">
-            <input
-              type="date"
-              formControlName="endDate"
-              placeholder="End Date"
-              (change)="onSearchChange()"
-              class="form-input"
-            />
+            <input type="date" formControlName="endDate" placeholder="End Date" (change)="onSearchChange()"
+              class="form-input" />
           </div>
           <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
           <button type="button" (click)="exportDonations()" class="btn btn-primary">
@@ -72,9 +57,9 @@
       <div *ngIf="!isLoading && filteredPendingDonations.length === 0" class="empty-state">
         <p class="empty-message">
           {{
-            pendingDonations.length === 0
-              ? 'No pending donation requests'
-              : 'No donations match your filters'
+          pendingDonations.length === 0
+          ? 'No pending donation requests'
+          : 'No donations match your filters'
           }}
         </p>
       </div>
@@ -91,8 +76,7 @@
             <hr />
             <div class="donor-info">
               <p>
-                <strong>Donor:</strong> {{ donation.user?.customerName || 'Unknown' }}
-                <small>({{ donation.user?.publicId || 'N/A' }})</small>
+                <strong>Donor:</strong> {{ donation.donorName }}
               </p>
               <p><strong>Quantity:</strong> {{ donation.quantityOffered }} copies</p>
             </div>
@@ -130,20 +114,15 @@
           <tr *ngFor="let donation of getPaginatedDonationHistory()">
             <td>{{ formatDate(donation.createdAt) }}</td>
             <td>
-              <strong>{{ donation.bookTitle }}</strong
-              ><br />
+              <strong>{{ donation.bookTitle }}</strong><br />
               <small>{{ donation.author }}</small>
             </td>
-            <td>{{ donation.user?.customerName || 'Unknown' }}</td>
+            <td>{{ donation.donorName }}</td>
             <td>
-              <span
-                class="status-badge"
-                [ngClass]="{
+              <span class="status-badge" [ngClass]="{
                   'status-approved': donation.status === 'APPROVED',
                   'status-rejected': donation.status === 'REJECTED'
-                }"
-                >{{ donation.status }}</span
-              >
+                }">{{ donation.status }}</span>
             </td>
             <td>
               <button (click)="viewDetails(donation)" class="btn btn-link">View Details</button>
@@ -153,19 +132,12 @@
       </table>
 
       <div *ngIf="!isLoading && totalPages > 1" class="pagination">
-        <button
-          (click)="onPageChange(currentPage - 1)"
-          [disabled]="currentPage === 0"
-          class="btn btn-pagination"
-        >
+        <button (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0" class="btn btn-pagination">
           ←
         </button>
         <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-        <button
-          (click)="onPageChange(currentPage + 1)"
-          [disabled]="currentPage === totalPages - 1"
-          class="btn btn-pagination"
-        >
+        <button (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1"
+          class="btn btn-pagination">
           →
         </button>
       </div>
@@ -174,11 +146,7 @@
 </div>
 
 <!-- Approve Modal -->
-<div
-  *ngIf="modalState.isOpen && modalState.type === 'approve'"
-  class="modal-overlay"
-  (click)="closeModal()"
->
+<div *ngIf="modalState.isOpen && modalState.type === 'approve'" class="modal-overlay" (click)="closeModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>Approve Donation</h2>
@@ -209,11 +177,7 @@
 </div>
 
 <!-- Reject Modal -->
-<div
-  *ngIf="modalState.isOpen && modalState.type === 'reject'"
-  class="modal-overlay"
-  (click)="closeModal()"
->
+<div *ngIf="modalState.isOpen && modalState.type === 'reject'" class="modal-overlay" (click)="closeModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>Reject Donation</h2>
@@ -223,17 +187,11 @@
       <div class="modal-body">
         <p>
           Are you sure you want to reject the donation of
-          <strong>{{ selectedDonation?.bookTitle }}</strong
-          >?
+          <strong>{{ selectedDonation?.bookTitle }}</strong>?
         </p>
         <div class="form-group">
           <label>Rejection Reason (Notes)</label>
-          <textarea
-            formControlName="adminNotes"
-            class="form-input"
-            rows="3"
-            placeholder="Explain why..."
-          ></textarea>
+          <textarea formControlName="adminNotes" class="form-input" rows="3" placeholder="Explain why..."></textarea>
         </div>
       </div>
       <div class="modal-actions">
@@ -247,11 +205,7 @@
 </div>
 
 <!-- Details Modal -->
-<div
-  *ngIf="modalState.isOpen && modalState.type === 'details'"
-  class="modal-overlay"
-  (click)="closeModal()"
->
+<div *ngIf="modalState.isOpen && modalState.type === 'details'" class="modal-overlay" (click)="closeModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>Donation Details</h2>
@@ -263,9 +217,7 @@
         <div class="detail-item"><strong>Author:</strong> {{ selectedDonation.author }}</div>
         <div class="detail-item"><strong>Status:</strong> {{ selectedDonation.status }}</div>
         <div class="detail-item">
-          <strong>Donor:</strong> {{ selectedDonation.user?.customerName || 'Unknown' }} ({{
-            selectedDonation.user?.email || 'N/A'
-          }})
+          <strong>Donor:</strong> {{ selectedDonation.donorName }}
         </div>
         <div class="detail-item">
           <strong>Offered:</strong> {{ selectedDonation.quantityOffered }}
@@ -292,11 +244,7 @@
 </div>
 
 <!-- Message Modal -->
-<div
-  *ngIf="modalState.isOpen && modalState.type === 'message'"
-  class="modal-overlay"
-  (click)="closeModal()"
->
+<div *ngIf="modalState.isOpen && modalState.type === 'message'" class="modal-overlay" (click)="closeModal()">
   <div class="modal-content modal-message" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>{{ modalState.title }}</h2>
