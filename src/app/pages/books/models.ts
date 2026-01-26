@@ -196,7 +196,8 @@ export interface BookBorrower {
  * Result of a book update operation
  */
 export interface UpdateResult {
-    success: boolean;
+    status: string;
+    // success: boolean;
     message: string;
     book?: Book;
 }

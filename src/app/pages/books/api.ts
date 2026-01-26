@@ -467,7 +467,7 @@ export class AdminBookApiService {
         // TODO: Implement actual API call when admin endpoint is available
         // For now, return a mock success response
         return of({
-            success: true,
+            status: 'SUCCESS',
             message: `Book ${bookId} updated successfully (mock).`,
             book: {
                 id: 1,
@@ -573,7 +573,7 @@ export class AdminBookService {
         return this.http.put<any>(`${this.apiUrl}/books/${bookId}`, updateData).pipe(
             map(response => {
                 return {
-                    success: response.success,
+                    status: response.status,
                     message: response.message,
                     book: response.data
                 };
@@ -585,7 +585,7 @@ export class AdminBookService {
         return this.http.post<any>(`${this.apiUrl}/books`, bookData).pipe(
             map(response => {
                 return {
-                    success: response.success !== false,
+                    status: response.status,
                     message: response.message || 'Book added successfully',
                     book: response.data
                 };

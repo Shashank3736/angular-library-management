@@ -240,7 +240,7 @@ export class BookManagement implements OnInit, OnDestroy {
                     this.editForm.patchValue({
                         bookId: book.publicId, // Use publicId for display
                         title: book.bookTitle, // Use bookTitle
-                        author: book.author || (book.authors && book.authors.length > 0 ? book.authors[0].name : ''),
+                        author: book.authorName || (book.authors && book.authors.length > 0 ? book.authors[0].name : ''),
                         category: book.category,
                         description: book.description
                     });
@@ -297,7 +297,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.adminBookService.updateBook(this.selectedBook.id, this.pendingUpdateData).subscribe({
             next: (result: UpdateResult) => {
                 this.isSaving = false;
-                if (result.success) {
+                if (result.status === "SUCCESS") {
                     const currentBook = this.selectedBook!;
                     // Update the book in the list
                     const bookIndex = this.books.findIndex(b => b.id === currentBook.id);
@@ -468,7 +468,7 @@ export class BookManagement implements OnInit, OnDestroy {
         this.adminBookService.addBook(bookData).subscribe({
             next: (result: UpdateResult) => {
                 this.isSaving = false;
-                if (result.success && result.book) {
+                if (result.status === 'SUCCESS' && result.book) {
                     const bookId = result.book.publicId || result.book.bookId || 'N/A';
                     const bookTitle = result.book.bookTitle || formValue.title;
                     const author = formValue.author;
