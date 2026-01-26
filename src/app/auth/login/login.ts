@@ -55,7 +55,9 @@ export class Login {
           console.log('Login successful for:', email);
 
           // Navigate based on user role
-          if (this.authService.isAdmin()) {
+          if (this.authService.isStaff()) {
+            this.router.navigate(['/staff']);
+          } else if (this.authService.isAdmin()) {
             this.router.navigate(['/admin']);
           } else {
             this.router.navigate(['/']);

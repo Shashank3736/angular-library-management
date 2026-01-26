@@ -71,10 +71,7 @@ export class ForgotPassword {
 
     const { email } = this.emailForm.getRawValue();
 
-    // Simulate API delay
-    setTimeout(() => {
-      const result = this.authService.getUserSecurityQuestion(email);
-
+    this.authService.getUserSecurityQuestion(email).subscribe(result => {
       this.isSubmitting.set(false);
 
       if (result.success && result.question) {
@@ -84,7 +81,7 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'User not found');
       }
-    }, 800);
+    });
   }
 
   protected onSecuritySubmit(): void {
@@ -98,9 +95,7 @@ export class ForgotPassword {
 
     const { answer } = this.securityForm.getRawValue();
 
-    setTimeout(() => {
-      const result = this.authService.verifySecretAnswer(this.verifiedEmail(), answer);
-
+    this.authService.verifySecretAnswer(this.verifiedEmail(), answer).subscribe(result => {
       this.isSubmitting.set(false);
 
       if (result.success) {
@@ -108,27 +103,26 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'Incorrect answer');
       }
-    }, 800);
+    });
   }
 
   protected onPasswordSubmit(): void {
     if (this.passwordForm.invalid) {
-        // Handle cross-field validation error for confirmPassword
-        if (this.passwordForm.errors?.['passwordMismatch']) {
-             this.passwordForm.controls.confirmPassword.setErrors({ passwordMismatch: true });
-        }
-        this.passwordForm.markAllAsTouched();
-        return;
+      // Handle cross-field validation error for confirmPassword
+      if (this.passwordForm.errors?.['passwordMismatch']) {
+        this.passwordForm.controls.confirmPassword.setErrors({ passwordMismatch: true });
+      }
+      this.passwordForm.markAllAsTouched();
+      return;
     }
 
     this.isSubmitting.set(true);
     this.stepError.set(null);
 
     const { newPassword } = this.passwordForm.getRawValue();
+    const { answer } = this.securityForm.getRawValue();
 
-    setTimeout(() => {
-      const result = this.authService.resetPassword(this.verifiedEmail(), newPassword);
-
+    this.authService.resetPassword(this.verifiedEmail(), newPassword, answer).subscribe(result => {
       this.isSubmitting.set(false);
 
       if (result.success) {
@@ -136,7 +130,7 @@ export class ForgotPassword {
       } else {
         this.stepError.set(result.error || 'Failed to reset password');
       }
-    }, 800);
+    });
   }
 
   protected navigateToLogin(): void {

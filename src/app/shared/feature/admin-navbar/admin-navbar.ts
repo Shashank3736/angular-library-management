@@ -19,19 +19,32 @@ export class AdminNavbar {
     private readonly authService = inject(AuthService);
     private readonly router = inject(Router);
 
-    readonly navLinks: NavLink[] = [
-        { label: 'Dashboard', path: '/admin', icon: '🏠' },
-        { label: 'Book Management', path: '/admin/books', icon: '📖' },
-        { label: 'Borrowed Books', path: '/admin/borrowed-books', icon: '📚' },
-        { label: 'Members Management', path: '/admin/members', icon: '👥' },
-        { label: 'Reports & Analytics', path: '/admin/reports', icon: '📊' },
-        { label: 'Book Donations', path: '/admin/donations', icon: '🎁' },
-        { label: 'Manage Complaints', path: '/admin/complaints', icon: '📋' },
-        { label: 'Profile', path: '/admin/profile', icon: '👤' },
-    ];
+    /** Computed user role helpers */
+    private readonly isStaff = computed(() => this.authService.isStaff());
+
+    /** Base path for the current portal */
+    readonly basePath = computed(() => this.isStaff() ? '/staff' : '/admin');
+
+    /** Dashboard link */
+    readonly dashboardLink = this.basePath;
+
+    /** Navigation links based on role */
+    readonly navLinks = computed<NavLink[]>(() => {
+        const prefix = this.basePath();
+        return [
+            { label: 'Dashboard', path: `${prefix}`, icon: '🏠' },
+            { label: 'Book Management', path: `${prefix}/books`, icon: '📖' },
+            { label: 'Borrowed Books', path: `${prefix}/borrowed-books`, icon: '📚' },
+            { label: 'Members Management', path: `${prefix}/members`, icon: '👥' },
+            { label: 'Reports & Analytics', path: `${prefix}/reports`, icon: '📊' },
+            { label: 'Book Donations', path: `${prefix}/donations`, icon: '🎁' },
+            { label: 'Manage Complaints', path: `${prefix}/complaints`, icon: '📋' },
+            { label: 'Profile', path: `${prefix}/profile`, icon: '👤' },
+        ];
+    });
 
     /** Library name displayed in the navbar */
-    readonly libraryName = 'Admin Portal';
+    readonly libraryName = computed(() => this.isStaff() ? 'Staff Portal' : 'Admin Portal');
 
     /** Current user from AuthService */
     readonly currentUser = computed(() => this.authService.currentUser());

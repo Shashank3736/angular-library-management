@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FormInput, Button, Alert } from '../../shared';
@@ -6,7 +7,7 @@ import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, FormInput, Button, Alert],
+  imports: [CommonModule, ReactiveFormsModule, FormInput, Button, Alert],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,11 +23,20 @@ export class Profile implements OnInit {
     email: '',
     countryCode: '',
     mobileNumber: '',
+    address: '', // New field for single string address
     addressLine1: '',
     addressLine2: '',
     city: '',
     state: '',
     pincode: '',
+    dateOfBirth: '',
+    role: '',
+    currentBorrows: 0,
+    totalBorrowHistory: 0,
+    overdueBooks: 0,
+    totalUnpaidFine: 0,
+    isDefaulter: false,
+    memberSince: '',
   });
 
   protected readonly isEditing = signal(false);
@@ -76,27 +86,48 @@ export class Profile implements OnInit {
   }
 
   private loadUserData(): void {
-    const user = this.authService.currentUser();
-    if (user) {
-      this.memberData.set({
-        name: user.name,
-        email: user.email,
-        countryCode: user.countryCode,
-        mobileNumber: user.mobileNumber,
-        addressLine1: user.addressLine1,
-        addressLine2: user.addressLine2,
-        city: user.city,
-        state: user.state,
-        pincode: user.pincode,
-      });
-    } else {
-      // Redirect to login if not authenticated
-      this.router.navigate(['/login']);
-    }
+    this.authService.getProfile().subscribe({
+      next: (response) => {
+        if (response.status === 'SUCCESS' && response.data) {
+          const data = response.data;
+          this.memberData.set({
+            name: data.customerName,
+            email: data.email,
+            countryCode: data.countryCode,
+            mobileNumber: data.mobileNumber,
+            address: data.address,
+            // Map address to addressLine1 for form compatibility if needed, 
+            // but keep original fields empty as we don't have them split
+            addressLine1: data.address,
+            addressLine2: '',
+            city: '',
+            state: '',
+            pincode: '',
+            dateOfBirth: data.dateOfBirth || '',
+            role: data.role,
+            currentBorrows: data.currentBorrows,
+            totalBorrowHistory: data.totalBorrowHistory,
+            overdueBooks: data.overdueBooks,
+            totalUnpaidFine: data.totalUnpaidFine,
+            isDefaulter: data.isDefaulter,
+            memberSince: data.memberSince || ''
+          });
+        }
+      },
+      error: (err) => {
+        console.error('Failed to load profile', err);
+        // Fallback or redirect could happen here
+      }
+    });
   }
 
   protected get formattedAddress(): string {
     const data = this.memberData();
+    // If we have the full address from API, use it
+    if (data.address) {
+      return data.address;
+    }
+    // Fallback to parts if using the old way or if address is empty
     const parts = [
       data.addressLine1,
       data.addressLine2,
@@ -144,33 +175,43 @@ export class Profile implements OnInit {
     this.isSubmitting.set(true);
     this.updateError.set(null);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const formValue = this.profileForm.getRawValue();
-      const result = this.authService.updateProfile({
-        name: formValue.name,
-        email: formValue.email,
-        countryCode: formValue.countryCode,
-        mobileNumber: formValue.mobileNumber,
-        addressLine1: formValue.addressLine1,
-        addressLine2: formValue.addressLine2 || '',
-        city: formValue.city,
-        state: formValue.state,
-        pincode: formValue.pincode,
-      });
+    const formValue = this.profileForm.getRawValue();
 
-      this.isSubmitting.set(false);
+    // Construct address string from parts
+    const addressParts = [
+      formValue.addressLine1,
+      formValue.addressLine2,
+      formValue.city,
+      formValue.state,
+      formValue.pincode
+    ].filter(part => part && part.trim().length > 0);
 
-      if (result.success) {
-        // Reload user data
-        this.loadUserData();
-        this.isEditing.set(false);
-        this.updateSuccess.set(true);
-        console.log('Profile updated successfully');
-      } else {
-        this.updateError.set(result.error || 'Failed to update profile. Please try again.');
+    const fullAddress = addressParts.join(', ');
+
+    const requestData = {
+      customerName: formValue.name,
+      countryCode: formValue.countryCode,
+      mobileNumber: formValue.mobileNumber,
+      address: fullAddress
+    };
+
+    this.authService.updateProfile(requestData).subscribe({
+      next: (response) => {
+        this.isSubmitting.set(false);
+        if (response.status === 'SUCCESS') {
+          // Reload user data
+          this.loadUserData();
+          this.isEditing.set(false);
+          this.updateSuccess.set(true);
+        } else {
+          this.updateError.set(response.message || 'Failed to update profile. Please try again.');
+        }
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.updateError.set(err.message || 'Failed to update profile. Please try again.');
       }
-    }, 800);
+    });
   }
 
   protected logout(): void {

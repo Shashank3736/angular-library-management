@@ -1,10 +1,11 @@
+/* Borrowed Books Management Styles */
 .page {
     min-height: calc(100vh - 60px);
     background: var(--color-slate-50);
 }
 
 .page-container {
-    max-width: 1280px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: var(--space-8) var(--space-6);
 }
@@ -26,48 +27,223 @@
     color: var(--color-slate-600);
 }
 
-.placeholder-content {
+.search-section {
     background: var(--color-white);
     border-radius: var(--radius-xl);
-    padding: var(--space-8);
-    box-shadow: var(--shadow-sm);
-}
-
-.feature-list {
+    padding: var(--space-6);
     margin-bottom: var(--space-6);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-slate-200);
 }
 
-.feature-list h3 {
-    margin: 0 0 var(--space-4);
-    font-size: var(--font-size-xl);
-    color: var(--color-slate-800);
+.search-form {
+    width: 100%;
 }
 
-.feature-list ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.search-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    align-items: end;
 }
 
-.feature-list li {
-    padding: var(--space-2) 0;
-    color: var(--color-slate-700);
-    font-size: var(--font-size-base);
+.form-group {
+    display: flex;
+    flex-direction: column;
 }
 
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-slate-100);
-    color: var(--color-slate-700);
-    text-decoration: none;
+.form-input {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-slate-300);
     border-radius: var(--radius-md);
-    font-weight: 500;
+    font-size: var(--font-size-base);
     transition: all var(--transition-fast);
 }
 
-.back-link:hover {
-    background: var(--color-slate-200);
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-blue-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.table-container {
+    background: var(--color-white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-slate-200);
+    overflow-x: auto;
+}
+
+.loading-state,
+.empty-state {
+    text-align: center;
+    padding: var(--space-12);
+}
+
+.spinner {
+    border: 3px solid var(--color-slate-200);
+    border-top-color: var(--color-blue-500);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto var(--space-4);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.empty-message {
+    font-size: var(--font-size-lg);
+    color: var(--color-slate-600);
+    margin: 0;
+}
+
+.empty-subtitle {
+    font-size: var(--font-size-base);
+    color: var(--color-slate-500);
+    margin: var(--space-2) 0 0;
+}
+
+.borrowed-books-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.borrowed-books-table thead {
+    background: var(--color-slate-100);
+}
+
+.borrowed-books-table th {
+    padding: var(--space-4);
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.borrowed-books-table td {
+    padding: var(--space-4);
+    border-top: 1px solid var(--color-slate-200);
+    color: var(--color-slate-700);
+}
+
+.borrowed-books-table tbody tr:hover {
+    background: var(--color-slate-50);
+}
+
+.overdue-row {
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.overdue-row:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.book-title {
+    font-weight: 600;
     color: var(--color-slate-900);
+}
+
+.member-id {
+    font-family: monospace;
+    font-size: var(--font-size-sm);
+    color: var(--color-slate-600);
+}
+
+.category-badge {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-blue-100);
+    color: var(--color-blue-700);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-borrowed {
+    background: var(--color-yellow-100);
+    color: var(--color-yellow-800);
+}
+
+.status-returned {
+    background: var(--color-green-100);
+    color: var(--color-green-800);
+}
+
+.overdue {
+    color: var(--color-red-600);
+    font-weight: 600;
+}
+
+.fine-warning {
+    color: var(--color-red-600);
+    font-weight: 600;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    padding: var(--space-4);
+}
+
+.btn {
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-slate-300);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-slate-700);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--color-slate-50);
+    border-color: var(--color-slate-400);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: var(--color-slate-100);
+    border-color: var(--color-slate-300);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--color-slate-200);
+}
+
+.btn-pagination {
+    min-width: 40px;
+}
+
+.btn-pagination.active {
+    background: var(--color-blue-500);
+    color: var(--color-white);
+    border-color: var(--color-blue-500);
+}
+
+.btn-pagination.active:hover {
+    background: var(--color-blue-600);
 }

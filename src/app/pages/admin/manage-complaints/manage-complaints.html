@@ -2,24 +2,246 @@
     <div class="page-container">
         <header class="page-header">
             <h1 class="page-title">📋 Manage Complaints</h1>
-            <p class="page-subtitle">Handle member complaints and feedback</p>
+            <p class="page-subtitle">Handle member complaints and escalated issues</p>
         </header>
 
-        <div class="placeholder-content">
-            <div class="feature-list">
-                <h3>Coming Soon:</h3>
-                <ul>
-                    <li>📝 View all complaints</li>
-                    <li>🔄 Change complaint status</li>
-                    <li>💬 Write replies to complaints</li>
-                    <li>🔍 Filter by status (Pending, In Progress, Resolved)</li>
-                    <li>⏰ View complaint timestamps</li>
-                    <li>👤 View complainant details</li>
-                    <li>📊 Complaint analytics</li>
-                </ul>
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+                All Complaints
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'escalated'" (click)="setTab('escalated')">
+                Escalated to Admin
+            </button>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-section">
+            <form [formGroup]="searchForm" class="search-form">
+                <div class="search-inputs">
+                    <div class="form-group">
+                        <input type="text" formControlName="searchTerm" placeholder="Search by ID, subject, or staff name..."
+                            (input)="onSearchChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <select formControlName="category" (change)="onSearchChange()" class="form-input">
+                            <option value="">All Categories</option>
+                            <option value="BOOK_DAMAGE">Book Damage</option>
+                            <option value="FINE_DISPUTE">Fine Dispute</option>
+                            <option value="STAFF_BEHAVIOR">Staff Behavior</option>
+                            <option value="BORROW_ISSUE">Borrow Issue</option>
+                            <option value="SYSTEM_ERROR">System Error</option>
+                            <option value="FACILITY">Facility</option>
+                            <option value="DONATION_ISSUE">Donation Issue</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select formControlName="status" (change)="onSearchChange()" class="form-input">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="ASSIGNED">Assigned</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="ESCALATED_TO_ADMIN">Escalated to Admin</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="startDate" placeholder="Start Date"
+                            (change)="onSearchChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="endDate" placeholder="End Date"
+                            (change)="onSearchChange()" class="form-input">
+                    </div>
+                    <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tab-content">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading complaints...</p>
             </div>
 
-            <a routerLink="/admin" class="back-link">← Back to Dashboard</a>
+            <div *ngIf="!isLoading && complaints.length === 0" class="empty-state">
+                <p class="empty-message">No complaints found in this category.</p>
+            </div>
+
+            <table *ngIf="!isLoading && complaints.length > 0" class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer Name</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Assigned Staff</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let complaint of complaints">
+                        <td><code class="cmp-id">{{ complaint.complaintId }}</code></td>
+                        <td>{{ complaint.complainantName || 'N/A' }}</td>
+                        <td>
+                            <div class="subject-cell">
+                                <strong>{{ complaint.subject }}</strong>
+                            </div>
+                        </td>
+                        <td><span class="category-tag">{{ complaint.category }}</span></td>
+                        <td>
+                            <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+                                {{ complaint.status.replace('_', ' ') }}
+                            </span>
+                        </td>
+                        <td>
+                            <ng-container *ngIf="complaint.status !== 'RESOLVED' && complaint.status !== 'REJECTED' && complaint.status !== 'CLOSED' && isAdmin; else staticStaff">
+                                <select (change)="onAssignStaff(complaint, $event)" class="form-select-sm">
+                                    <option value="" disabled [selected]="!complaint.assignedStaffId">Select Staff</option>
+                                    <option *ngFor="let staff of staffMembers" [value]="staff.publicId" [selected]="staff.customerName === complaint.assignedStaffName">
+                                        {{ staff.customerName }}
+                                    </option>
+                                </select>
+                            </ng-container>
+                            <ng-template #staticStaff>
+                                {{ complaint.assignedStaffName || 'Unassigned' }}
+                            </ng-template>
+                        </td>
+                        <td>{{ formatDate(complaint.createdAt) }}</td>
+                        <td class="actions-cell">
+                            <button (click)="viewDetails(complaint)" class="btn btn-view btn-small">View</button>
+                            <ng-container *ngIf="complaint.status === 'ESCALATED_TO_ADMIN' || activeTab === 'all'">
+                                <button (click)="openResolveModal(complaint)" class="btn btn-success btn-small" 
+                                    *ngIf="complaint.status !== 'RESOLVED' && complaint.status !== 'REJECTED' && complaint.status !== 'CLOSED'">
+                                    Resolve
+                                </button>
+                                <button (click)="openRejectModal(complaint)" class="btn btn-danger btn-small"
+                                    *ngIf="complaint.status !== 'RESOLVED' && complaint.status !== 'REJECTED' && complaint.status !== 'CLOSED'">
+                                    Reject
+                                </button>
+                            </ng-container>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div *ngIf="!isLoading && totalPages > 1" class="pagination">
+                <button (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0" class="btn btn-pagination">←</button>
+                <span class="page-info">Page {{currentPage + 1}} of {{totalPages}}</span>
+                <button (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1" class="btn btn-pagination">→</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'details'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>Complaint Details - {{selectedComplaint?.complaintId}}</h2>
+            <button (click)="closeModal()" class="modal-close">×</button>
+        </div>
+        <div class="modal-body" *ngIf="selectedComplaint">
+            <div class="complaint-info">
+                <div class="info-row">
+                    <strong>Subject:</strong> {{selectedComplaint.subject}}
+                </div>
+                <div class="info-row">
+                    <strong>Category:</strong> {{selectedComplaint.category}}
+                </div>
+                <div class="info-row">
+                    <strong>Status:</strong> <span class="status-badge" [ngClass]="getStatusClass(selectedComplaint.status)">{{selectedComplaint.status}}</span>
+                </div>
+                <div class="info-description">
+                    <strong>Description:</strong>
+                    <p>{{selectedComplaint.description}}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="history-section">
+                <h3>Processing History</h3>
+                <div class="history-item" *ngIf="selectedComplaint.staffResponse">
+                    <strong>Staff Performance:</strong>
+                    <p>{{selectedComplaint.staffResponse}}</p>
+                    <small>By: {{selectedComplaint.assignedStaffName}}</small>
+                </div>
+                <div class="history-item" *ngIf="selectedComplaint.secondStaffResponse">
+                    <strong>Second Staff Review:</strong>
+                    <p>{{selectedComplaint.secondStaffResponse}}</p>
+                    <small>By: {{selectedComplaint.secondStaffName}}</small>
+                </div>
+                <div class="history-item" *ngIf="selectedComplaint.adminResponse" class="admin-response">
+                    <strong>Admin (Your) Response:</strong>
+                    <p>{{selectedComplaint.adminResponse}}</p>
+                </div>
+                <div class="history-item" *ngIf="selectedComplaint.rejectionReason">
+                    <strong>Final Rejection Reason:</strong>
+                    <p class="text-danger">{{selectedComplaint.rejectionReason}}</p>
+                </div>
+                <div class="history-item" *ngIf="selectedComplaint.resolutionNotes">
+                    <strong>Resolution Notes:</strong>
+                    <p class="text-success">{{selectedComplaint.resolutionNotes}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Action Modal (Resolve/Reject) -->
+<div *ngIf="modalState.isOpen && (modalState.type === 'resolve' || modalState.type === 'reject')" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{modalState.title}}</h2>
+            <button (click)="closeModal()" class="modal-close">×</button>
+        </div>
+        <form [formGroup]="actionForm" (ngSubmit)="onSubmitAction()">
+            <div class="modal-body">
+                <p>{{modalState.message}}</p>
+                <div class="form-group">
+                    <label>Your Response <span class="required">*</span></label>
+                    <textarea formControlName="response" class="form-input" rows="5" placeholder="Detailed response for the member..."></textarea>
+                    <small *ngIf="actionForm.get('response')?.dirty && actionForm.get('response')?.errors?.['required']" class="error">
+                        Response is required.
+                    </small>
+                    <small *ngIf="actionForm.get('response')?.dirty && actionForm.get('response')?.errors?.['minlength']" class="error">
+                        Please provide at least 10 characters.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" [disabled]="actionForm.invalid || isSaving" 
+                    [class.btn-success]="modalState.type === 'resolve'"
+                    [class.btn-danger]="modalState.type === 'reject'"
+                    class="btn">
+                    {{ isSaving ? 'Processing...' : (modalState.type === 'resolve' ? 'Final Resolve' : 'Final Reject') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div *ngIf="modalState.isOpen && modalState.type === 'message'" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content modal-message" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>{{ modalState.title }}</h2>
+        </div>
+        <div class="modal-body">
+            <p>{{ modalState.message }}</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-primary">OK</button>
         </div>
     </div>
 </div>

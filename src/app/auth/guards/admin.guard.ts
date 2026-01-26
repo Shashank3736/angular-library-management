@@ -5,7 +5,7 @@ import { AuthService } from '../auth.service';
 /**
  * Guard to protect admin routes.
  * Redirects to /login if not logged in.
- * Redirects to / if logged in but not admin.
+ * Redirects to / if logged in but not admin or staff.
  */
 export const adminGuard: CanActivateFn = (route, state) => {
     const authService = inject(AuthService);
@@ -17,8 +17,8 @@ export const adminGuard: CanActivateFn = (route, state) => {
         return false;
     }
 
-    // Check if user is admin
-    if (!authService.isAdmin()) {
+    // Check if user is admin or staff
+    if (!authService.isAdmin() && !authService.isStaff()) {
         router.navigate(['/']);
         return false;
     }

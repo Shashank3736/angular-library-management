@@ -5,21 +5,118 @@
             <p class="page-subtitle">Track and manage all borrowed books</p>
         </header>
 
-        <div class="placeholder-content">
-            <div class="feature-list">
-                <h3>Coming Soon:</h3>
-                <ul>
-                    <li>📋 View all borrowed books</li>
-                    <li>📅 Filter by date range</li>
-                    <li>🏷️ Filter by category</li>
-                    <li>👤 Filter by member name</li>
-                    <li>📄 Pagination for large datasets</li>
-                    <li>📊 Export borrowed books data</li>
-                    <li>🔔 View overdue books</li>
-                </ul>
+        <!-- Filter Section -->
+        <div class="search-section">
+            <form [formGroup]="filterForm" class="search-form">
+                <div class="search-inputs">
+                    <div class="form-group">
+                        <input type="text" formControlName="memberName" placeholder="Search by member name..."
+                            (input)="onFilterChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <select formControlName="category" (change)="onFilterChange()" class="form-input">
+                            <option value="">All Categories</option>
+                            <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select formControlName="status" (change)="onFilterChange()" class="form-input">
+                            <option value="">All Statuses</option>
+                            <option value="BORROWED">Borrowed</option>
+                            <option value="RETURNED">Returned</option>
+                            <option value="OVERDUE">Overdue</option>
+                            <option value="RETURN_INITIATED">Return Initiated</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="startDate" placeholder="Start Date"
+                            (change)="onFilterChange()" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="date" formControlName="endDate" placeholder="End Date" (change)="onFilterChange()"
+                            class="form-input">
+                    </div>
+                    <button type="button" (click)="clearFilters()" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Borrowed Books Table -->
+        <div class="table-container">
+            <div *ngIf="isLoading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading borrowed books...</p>
             </div>
 
-            <a routerLink="/admin" class="back-link">← Back to Dashboard</a>
+            <div *ngIf="!isLoading && borrowedBooks.length === 0" class="empty-state">
+                <p class="empty-message">No borrowed books found</p>
+                <p class="empty-subtitle">Try adjusting your filters</p>
+            </div>
+
+            <table *ngIf="!isLoading && borrowedBooks.length > 0" class="borrowed-books-table">
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Member Name</th>
+                        <th>Member ID</th>
+                        <th>Borrowed Date</th>
+                        <th>Returned Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let borrowed of borrowedBooks" [class.overdue-row]="borrowed.status === 'OVERDUE'">
+                        <td class="book-title">{{ borrowed.book.bookTitle || borrowed.book.title || '-' }}</td>
+                        <td>{{ borrowed.book.author || '-' }}</td>
+                        <td><span class="category-badge">{{ borrowed.book.category || '-' }}</span></td>
+                        <td>{{ borrowed.user.customerName || '-' }}</td>
+                        <td class="member-id">{{ borrowed.user.publicId || '-' }}</td>
+                        <td>{{ formatDate(borrowed.borrowedDate) }}</td>
+                        <td>{{ formatDate(borrowed.returnDate) }}</td>
+                        <td [class.overdue]="borrowed.status === 'OVERDUE'">
+                            {{ formatDate(borrowed.dueDate) }}
+                        </td>
+                        <td>
+                            <span class="status-badge"
+                                [ngClass]="borrowed.status === 'BORROWED' ? 'status-borrowed' : 'status-returned'">
+                                {{ borrowed.status }}
+                            </span>
+                        </td>
+                        <td [class.fine-warning]="(borrowed.fineAmount || 0) > 0">
+                            ₹{{ (borrowed.fineAmount || 0) | number:'1.2-2' }}
+                        </td>
+                        <td>
+                            <button *ngIf="borrowed.status === 'RETURN_INITIATED'" (click)="approveReturn(borrowed.id!)"
+                                class="btn btn-sm btn-primary">
+                                Approve Return
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="!isLoading && totalPages > 1" class="pagination">
+            <button type="button" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 0"
+                class="btn btn-pagination">
+                ← Prev
+            </button>
+
+            <button type="button" *ngFor="let page of getPages()" (click)="onPageChange(page)"
+                [class.active]="page === currentPage" class="btn btn-pagination btn-page">
+                {{ page + 1 }}
+            </button>
+
+            <button type="button" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages - 1"
+                class="btn btn-pagination">
+                Next →
+            </button>
         </div>
     </div>
 </div>

@@ -11,7 +11,13 @@ import {
     SignupResponse,
     ApiResponse,
     CurrentUser,
-    JwtPayload
+    JwtPayload,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    VerifySecretAnswerRequest,
+    ResetPasswordRequest,
+    UserProfile,
+    UpdateProfileRequest
 } from '../models/auth.models';
 
 const AUTH_TOKEN_KEY = 'auth_token';
@@ -190,16 +196,22 @@ export class AuthService {
                 return { success: true };
             }),
             catchError((error: HttpErrorResponse) => {
-                // Handle 400 Bad Request (Incorrect Credentials)
-                if (error.status === 400) {
-                    const errorMessage = typeof error.error === 'string'
-                        ? error.error
-                        : 'Incorrect Credentials';
-                    return throwError(() => ({ success: false, error: errorMessage }));
+                let errorMessage: string;
+
+                if (error.error?.message) {
+                    // Start with specific message from server object response (e.g. "User account is locked")
+                    errorMessage = error.error.message;
+                } else if (typeof error.error === 'string') {
+                    // Handle string error responses
+                    errorMessage = error.error;
+                } else if (error.status === 400) {
+                    // Fallback for 400
+                    errorMessage = 'Incorrect Credentials';
+                } else {
+                    // Generic fallback
+                    errorMessage = 'Login failed. Please try again.';
                 }
 
-                // Handle other errors
-                const errorMessage = error.error?.message || 'Login failed. Please try again.';
                 return throwError(() => ({ success: false, error: errorMessage }));
             })
         );
@@ -263,6 +275,14 @@ export class AuthService {
     }
 
     /**
+     * Check if current user is staff
+     */
+    isStaff(): boolean {
+        const user = this._currentUser();
+        return user?.role === 'staff';
+    }
+
+    /**
      * Check if account is locked (kept for backward compatibility)
      * Note: Account locking is now handled by backend
      */
@@ -273,56 +293,110 @@ export class AuthService {
 
     /**
      * Update current user profile
-     * Note: This updates the local user state. The backend API for profile updates
-     * would need to be implemented separately when available.
      */
-    updateProfile(updates: Partial<CurrentUser>): { success: boolean; error?: string } {
-        const current = this._currentUser();
-        if (!current) {
-            return { success: false, error: 'No user logged in.' };
-        }
+    updateProfile(data: UpdateProfileRequest): Observable<ApiResponse<UserProfile>> {
+        return this.http.put<ApiResponse<UserProfile>>(`${environment.apiBaseUrl}/profile`, data)
+            .pipe(
+                catchError((error: HttpErrorResponse) => {
+                    const errorMessage = error.error?.message || 'Failed to update profile';
+                    return throwError(() => new Error(errorMessage));
+                })
+            );
+    }
 
-        // Update current user signal and localStorage
-        const updatedUser = { ...current, ...updates };
-        this._currentUser.set(updatedUser);
-
-        if (this.isBrowser) {
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
-        }
-
-        return { success: true };
+    /**
+     * Get user profile data
+     */
+    getProfile(): Observable<ApiResponse<UserProfile>> {
+        return this.http.get<ApiResponse<UserProfile>>(`${environment.apiBaseUrl}/profile`);
     }
 
     /**
      * Get user security question for password recovery
-     * Note: This is a placeholder. Backend API needs to be implemented.
      */
-    getUserSecurityQuestion(email: string): { success: boolean; question?: string; error?: string } {
-        // TODO: Implement actual API call when backend is ready
-        // For now, return a mock security question
-        return {
-            success: true,
-            question: 'What is your birthplace?'
-        };
+    getUserSecurityQuestion(email: string): Observable<{ success: boolean; question?: string; error?: string }> {
+        const payload: ForgotPasswordRequest = { email };
+
+        return this.http.post<ForgotPasswordResponse>(
+            `${environment.apiBaseUrl}${environment.auth.forgotPasswordEndpoint}`,
+            payload
+        ).pipe(
+            map(response => {
+                if (response.success && response.secretQuestion) {
+                    return { success: true, question: response.secretQuestion };
+                } else {
+                    return { success: false, error: response.message || 'Failed to retrieve security question' };
+                }
+            }),
+            catchError((error: HttpErrorResponse) => {
+                const errorMessage = error.error?.message || 'User not found';
+                return Promise.resolve({ success: false, error: errorMessage });
+            })
+        );
     }
 
     /**
      * Verify security answer for password recovery
-     * Note: This is a placeholder. Backend API needs to be implemented.
      */
-    verifySecretAnswer(email: string, answer: string): { success: boolean; error?: string } {
-        // TODO: Implement actual API call when backend is ready
-        // For now, always return success
-        return { success: true };
+    verifySecretAnswer(email: string, answer: string): Observable<{ success: boolean; error?: string }> {
+        const payload: VerifySecretAnswerRequest = {
+            email,
+            secretAnswer: answer
+        };
+
+        return this.http.post<ApiResponse<string>>(
+            `${environment.apiBaseUrl}${environment.auth.verifyAnswerEndpoint}`,
+            payload
+        ).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS') {
+                    return { success: true };
+                } else {
+                    return { success: false, error: response.message || 'Verification failed' };
+                }
+            }),
+            catchError((error: HttpErrorResponse) => {
+                const errorMessage = error.error?.message || 'Incorrect answer';
+                return Promise.resolve({ success: false, error: errorMessage });
+            })
+        );
     }
 
     /**
      * Reset password
-     * Note: This is a placeholder. Backend API needs to be implemented.
      */
-    resetPassword(email: string, newPassword: string): { success: boolean; error?: string } {
-        // TODO: Implement actual API call when backend is ready
-        // For now, always return success
-        return { success: true };
+    resetPassword(email: string, newPassword: string, secretAnswer?: string): Observable<{ success: boolean; error?: string }> {
+        // Note: The API typically requires the secretAnswer again for security, 
+        // or a token from the previous step. Based on the user request, 
+        // the reset endpoint takes email, secretAnswer, newPassword, confirmNewPassword.
+
+        // Use the passed secretAnswer or we might need to store it in the service if not passed
+        // For now, let's assume the component will pass it.
+
+        const payload: ResetPasswordRequest = {
+            email,
+            secretAnswer: secretAnswer || '', // This might be an issue if not passed
+            newPassword,
+            confirmNewPassword: newPassword
+        };
+
+        return this.http.post<ApiResponse<string>>(
+            `${environment.apiBaseUrl}${environment.auth.resetPasswordEndpoint}`,
+            payload
+        ).pipe(
+            map(response => {
+                if (response.status === 'SUCCESS') {
+                    return { success: true };
+                } else {
+                    return { success: false, error: response.message || 'Failed to reset password' };
+                }
+            }),
+            catchError((error: HttpErrorResponse) => {
+                const errorMessage = error.error?.message || 'Failed to reset password';
+                return Promise.resolve({ success: false, error: errorMessage });
+            })
+        );
     }
+
+
 }

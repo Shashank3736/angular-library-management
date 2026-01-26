@@ -1,83 +1,76 @@
-<div class="dashboard">
-    <div class="dashboard-container">
-        <!-- Header -->
-        <header class="dashboard-header">
-            <div>
-                <h1 class="dashboard-title">Welcome back, {{ currentUser()?.name }}!</h1>
-                <p class="dashboard-subtitle">Here's what's happening in your library.</p>
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1 class="welcome-text">
+                Welcome back, <span class="admin-name">{{ currentUser()?.name || 'Admin' }}</span>
+            </h1>
+            <p class="header-subtitle">System Overview and Management Console</p>
+        </div>
+        <div class="period-selector">
+            <button (click)="fetchStats()" class="btn btn-refresh" title="Refresh Statistics">
+                🔄 Refresh
+            </button>
+        </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        @for (stat of stats(); track stat.title) {
+        <div class="stat-card" [class]="stat.color">
+            <div class="stat-icon">{{ stat.icon }}</div>
+            <div class="stat-info">
+                <h3 class="stat-title">{{ stat.title }}</h3>
+                <div class="stat-value">{{ stat.value }}</div>
+                <p class="stat-description">{{ stat.description }}</p>
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="dashboard-main">
+
+
+        <!-- Quick Actions Sidebar -->
+        <div class="sidebar-section">
+            <div class="quick-actions-card">
+                <h3 class="section-title">Quick Management</h3>
+                <div class="actions-list">
+                    @for (action of quickActions; track action.title) {
+                    <a [routerLink]="action.path" class="action-item">
+                        <span class="action-icon">{{ action.icon }}</span>
+                        <div class="action-info">
+                            <span class="action-title">{{ action.title }}</span>
+                            <span class="action-desc">{{ action.description }}</span>
+                        </div>
+                        <span class="action-arrow">→</span>
+                    </a>
+                    }
+                </div>
             </div>
 
-            <!-- Time Period Filters -->
-            <div class="period-filters">
-                <button class="filter-btn" [class.active]="selectedPeriod() === 'daily'"
-                    (click)="selectPeriod('daily')">
-                    Daily
-                </button>
-                <button class="filter-btn" [class.active]="selectedPeriod() === 'weekly'"
-                    (click)="selectPeriod('weekly')">
-                    Weekly
-                </button>
-                <button class="filter-btn" [class.active]="selectedPeriod() === 'monthly'"
-                    (click)="selectPeriod('monthly')">
-                    Monthly
-                </button>
-            </div>
-        </header>
-
-        <!-- Statistics Cards -->
-        <section class="stats-section">
-            @for (stat of stats(); track stat.title) {
-            <div class="stat-card" [attr.data-color]="stat.color">
-                <div class="stat-icon">{{ stat.icon }}</div>
-                <div class="stat-content">
-                    <p class="stat-title">{{ stat.title }}</p>
-                    <p class="stat-value">{{ stat.value }}</p>
-                    <p class="stat-description">{{ stat.description }}</p>
+            @if (dashboardData(); as data) {
+            <div class="info-card">
+                <h3 class="section-title">System Metrics</h3>
+                <div class="metric-list">
+                    <div class="metric-item">
+                        <span>Total Registered Users</span>
+                        <span class="metric-value">{{ data.totalUsers }}</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Total Library Books</span>
+                        <span class="metric-value">{{ data.totalBooks }}</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Overdue Books</span>
+                        <span class="metric-value danger">{{ data.overdueBooks }}</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Unpaid Fines</span>
+                        <span class="metric-value">₹{{ data.totalUnpaidFines | number:'1.2-2' }}</span>
+                    </div>
                 </div>
             </div>
             }
-        </section>
-
-        <!-- Charts Section -->
-        <section class="charts-section">
-            <div class="chart-container">
-                <h2 class="chart-title">📈 Borrowed Books Trend</h2>
-                <div class="chart-wrapper">
-                    <canvas baseChart [data]="borrowedBooksChartData()" [options]="borrowedBooksChartOptions"
-                        type="line">
-                    </canvas>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <h2 class="chart-title">📊 Complaints Status</h2>
-                <div class="chart-wrapper">
-                    <canvas baseChart [data]="complaintsChartData" [options]="complaintsChartOptions" type="doughnut">
-                    </canvas>
-                </div>
-            </div>
-        </section>
-
-        <!-- Quick Actions -->
-        <section class="actions-section">
-            <h2 class="section-title">Quick Actions</h2>
-            <div class="actions-grid">
-                @for (action of quickActions; track action.path) {
-                <a [routerLink]="action.path" class="action-card">
-                    <div class="action-icon">{{ action.icon }}</div>
-                    <div class="action-content">
-                        <h3 class="action-title">{{ action.title }}</h3>
-                        <p class="action-description">{{ action.description }}</p>
-                    </div>
-                    <div class="action-arrow">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
-                </a>
-                }
-            </div>
-        </section>
+        </div>
     </div>
 </div>

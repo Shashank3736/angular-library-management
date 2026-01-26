@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Book, BookSearchFilters, AvailabilityStatus } from './models';
@@ -11,7 +12,7 @@ interface ModalState {
   isOpen: boolean;
   title: string;
   message: string;
-  type: 'unavailable' | 'borrowed' | 'borrow' | null;
+  type: 'unavailable' | 'borrowed' | 'borrow' | 'fines' | null;
 }
 
 @Component({
@@ -25,6 +26,7 @@ export class Books implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly bookApiService = inject(BookApiService);
   private readonly fineService = inject(FineService);
+  private readonly router = inject(Router);
 
   searchForm!: FormGroup;
   books: Book[] = [];
@@ -255,8 +257,8 @@ export class Books implements OnInit, OnDestroy {
           this.modalState = {
             isOpen: true,
             title: 'Cannot Borrow - Unpaid Fines',
-            message: 'You have unpaid fines. Please pay all fines before borrowing books. Click OK to go to the fines page.',
-            type: 'unavailable'
+            message: 'You have unpaid fines. Please pay all fines before borrowing books. Click the button below to go to the fines page.',
+            type: 'fines'
           };
           this.cdr.markForCheck();
         } else {
@@ -390,6 +392,14 @@ export class Books implements OnInit, OnDestroy {
   }
 
   /**
+   * Navigate to fines page
+   */
+  navigateToFines() {
+    this.closeModal();
+    this.router.navigate(['/fines']);
+  }
+
+  /**
    * Close the modal
    */
   closeModal() {
@@ -428,7 +438,7 @@ export class Books implements OnInit, OnDestroy {
       case AvailabilityStatus.BORROWED:
         return 'Borrowed';
       case AvailabilityStatus.UNAVAILABLE:
-        return 'Unavailable';
+        return 'Not Available';
       default:
         return '';
     }
