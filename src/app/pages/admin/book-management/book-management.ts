@@ -6,7 +6,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AuthService } from '../../../auth/auth.service';
 import { Book, BookSearchFilters, BookUpdateRequest, BookBorrower, PageResult, UpdateResult } from '../../books/models';
 import { AdminBookService, BOOK_CATEGORIES } from '../../books/api';
-import { RouterLink } from '@angular/router';
+
 
 interface ModalState {
     isOpen: boolean;
@@ -18,7 +18,7 @@ interface ModalState {
 @Component({
     selector: 'app-book-management',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule],
     templateUrl: './book-management.html',
     styleUrl: './book-management.css',
 })

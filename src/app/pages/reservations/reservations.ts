@@ -17,6 +17,9 @@ interface ExtendedBorrowedBook extends BorrowedBook {
     styleUrl: './reservations.css',
 })
 export class Reservations implements OnInit {
+    private readonly STORAGE_KEY_CURRENT = 'reservations_currently_borrowed';
+    private readonly STORAGE_KEY_HISTORY = 'reservations_borrowing_history';
+
     currentlyBorrowed: ExtendedBorrowedBook[] = [];
     borrowingHistory: ExtendedBorrowedBook[] = [];
     isLoading = true;
