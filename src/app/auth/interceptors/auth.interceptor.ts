@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -14,6 +15,8 @@ const AUTH_TOKEN_KEY = 'auth_token';
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const router = inject(Router);
+    const platformId = inject(PLATFORM_ID);
+    const isBrowser = isPlatformBrowser(platformId);
 
     // Skip adding authorization header for auth endpoints
     const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/signup');
@@ -21,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     // Only add token to requests destined for our API
     const isApiRequest = req.url.startsWith(environment.apiBaseUrl);
 
-    if (!isAuthEndpoint && isApiRequest) {
+    if (!isAuthEndpoint && isApiRequest && isBrowser) {
         // Get token from localStorage
         const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
@@ -39,7 +42,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
             // Handle 401 Unauthorized - auto logout
-            if (error.status === 401) {
+            if (error.status === 401 && isBrowser) {
                 localStorage.removeItem(AUTH_TOKEN_KEY);
                 localStorage.removeItem('current_user');
                 router.navigate(['/login']);
